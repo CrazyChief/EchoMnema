@@ -137,7 +137,7 @@ Every feature below is independently shippable and decomposed into atomic tasks 
 - SHA-256 verified after download; mismatch → delete + explicit error.
 - Install layout: `Application Support/Models/<id>/<version>/…`; activation writes `InstalledModel`.
 - Only models matching the device's RAM class are offered by default ("Show all" toggle).
-- License text shown before download (OpenRAIL-M for Supertonic, Gemma terms for TranslateGemma, Apache-2.0 for Zonos).
+- License text shown before download (OpenRAIL-M for Supertonic and Piper-compatible voices, Gemma terms for Gemma 4 E2B / TranslateGemma, Apache-2.0 for Qwen3).
 - Model rows show: size, installed state, RAM class, "Active" selector, Delete.
 - Deleting the active model warns and requires choosing a replacement.
 
@@ -196,7 +196,7 @@ Every feature below is independently shippable and decomposed into atomic tasks 
 **What.** Translate text on device, with an optional extra prompt to make translation context-aware.
 
 **Rules.**
-- Three engines behind `TranslationEngine`: Apple (fast, plain, no prompt), Qwen3-1.7B / 0.6B (promptable), TranslateGemma 4B (optional quality).
+- Engines behind `TranslationEngine`: Apple (fast, plain, no prompt), Qwen3-1.7B / 0.6B (promptable, default for context-aware use), and one **quality tier** — Gemma 4 E2B (Q4_K_M, **3.27 GB**) or TranslateGemma 4B (≈2.5–3 GB), whichever wins T046, offered only on ≥ 8 GB devices (`00-analysis.md` §2.3b).
 - `TranslationContext` passed to promptable engines: target language, previous 2–3 source sentences, chapter title, book title/author, a user glossary (`term=переклад` lines), and the free-text `extraPrompt` (per book, persisted).
 - Prompt is assembled in `TranslationPrompt.swift` — one place, testable, never inline strings scattered in views.
 - Apple engine ignores `extraPrompt`; UI must say so instead of silently discarding it ("This engine does not support extra instructions").
@@ -250,21 +250,29 @@ Every feature below is independently shippable and decomposed into atomic tasks 
 
 ---
 
-## F14 — Voice cloning
+## F14 — Custom voice (record → train → import)
 
-**What.** Capture/enable a reference recording of the owner's voice, store it as a `VoiceProfile`, and narrate with it. **Highest-risk feature (RK1) — gated by a spike.**
+**What.** Turn the owner's own voice into a narrating voice: the app records a training corpus, exports it, and imports the resulting fine-tuned VITS ONNX. R2/R6 are satisfied by a **two-machine workflow**, because zero-shot on-device cloning is not deliverable on an iPhone — measured in `00-analysis.md` §2.2b: ZONOS3-Mini needs 2.7–6.6 GB of runtime assets (codec alone is 2.1 GB, the cloning encoder 3.8 GB) alongside the translator, which does not fit. Rejected by the owner, on measurement.
 
 **Rules.**
-- Reference audio: guided 15–30 s capture (read a fixed passage) or import an existing recording; normalised to mono, peak −3 dBFS, trimmed silence, saved as 24 kHz WAV.
-- Profile = name + reference file + engine + created date. Multiple profiles allowed.
-- Cloned voice appears in the voice picker grouped as "My voices", selectable per book.
-- Engine: **ZONOS3-Mini** (Apache-2.0, 43 languages incl. `uk`, zero-shot from a reference clip, native GGML runtime).
-- **Gate:** if the spike (T047) cannot produce intelligible Ukrainian from a 15 s clip on device, this feature ships as "preset voices only" and cloning moves to v2. The `VoiceProfile` model and UI stay (they cost nothing).
-- Legal/ethical: the app is personal-use; no upload of profiles, no sharing. A one-line notice on the capture screen: cloned voices must only be your own voice.
+- **Corpus capture:** guided fixed passages; **20–30 min** total across several sessions; mono 24 kHz WAV, peak −3 dBFS, silence-trimmed; saved under `Voices/<id>/corpus/` with a `metadata.csv` in Piper's `wav|text` format. Progress is visible and resumable — this is a chore that spans days.
+- **Export:** one tap → ZIP (wavs + `metadata.csv`) shared through Files/AirDrop. The app has **no network upload path at all**.
+- **Import:** `.onnx` + `tokens.txt` (+ optional `config.json`) via the document picker → validated (must load and synthesise one probe sentence) → appears as a `CustomVoice` under "My voices".
+- **Engine:** `CustomVoiceEngine` uses the *same* sherpa-onnx VITS path as Piper, pointed at the imported model. No new runtime, no new memory class — a `medium` fine-tune is 60–80 MB. Inference only.
+- **Training is off-device** (Piper VITS fine-tune from a `uk_UA` checkpoint per `piper1-gpl/docs/TRAINING.md`). The app never trains and never claims to; the Voice studio says the phone only runs inference.
+- Voice picker groups "Preset" and "My voices"; a custom voice is selectable per book and falls back to the preset voice with a toast if its file is missing.
+- Legal/ethical: personal use, owner's own voice only. A notice on the capture screen says so. No sharing of voices.
 
-**Acceptance (only reachable if the spike passes).** A saved profile narrates a Ukrainian sentence in a recognisably similar timbre; switching back to a preset voice works without restarting playback.
+**Acceptance.**
+- Recording 5 minutes of corpus, force-quitting, relaunching → capture resumes and counts recorded minutes accurately.
+- Export produces a ZIP whose `metadata.csv` line count equals the recorded passage count, with UTF-8 Ukrainian text intact.
+- A fine-tuned ONNX trained on the Mac narrates a Ukrainian sentence in a recognisably similar timbre; switching back to a preset voice works without restarting playback.
+- A corrupt or foreign ONNX fails validation with a specific message and never appears in the picker.
+- With no custom voice installed, the Voice studio explains the three steps — never a disabled mystery button.
 
-**Tasks.** T047 (gate) · T048 · T049 · T050
+**Edge cases.** Only 3 minutes recorded (warn that ≥15 min is recommended, allow export); noisy-room corpus (the app cannot judge quality — say so plainly instead of pretending); `tokens.txt` mismatch with a different base voice; custom voice deleted while a book references it; corpus recorded across two languages (blocked — one voice, one language).
+
+**Tasks.** T047 (desktop gate) · T048 · T049 · T050
 
 ---
 
@@ -299,11 +307,11 @@ Full detail in `03-design-spec.md`. Acceptance summary: no hardcoded colours/spa
 | R | F | Tasks |
 |---|---|---|
 | R1 import | F1, F2 | T009–T016 |
-| R2 clone voice | F14 | T047–T050 |
+| R2 custom voice | F14 | T047–T050 |
 | R3 TTS reads | F9, F10 | T031–T038 |
 | R4 translate + read | F11, F12 | T039–T046 |
 | R5 download models | F8 | T032, T051 |
-| R6 upload cloned voice | F14 | T048, T049 |
+| R6 upload/import trained voice | F14 | T048, T049 |
 | R7 gallery | F3, F4 | T017, T023, T024 |
 | R8 categorize/tag | F5, F6 | T019, T020 |
 | R9 filter | F7 | T021, T022 |

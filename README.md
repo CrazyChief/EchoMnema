@@ -1,10 +1,10 @@
 # book_reader — specification
 
-An iOS app that reads books to you: import EPUB/TXT/PDF/FB2, narrate on device in English and Ukrainian, translate on the fly with an optional context prompt, and — if the one risky bet pays off — narrate in a cloned voice.
+An iOS app that reads books to you: import EPUB/TXT/PDF/FB2, narrate on device in English and Ukrainian, translate on the fly with an optional context prompt, and narrate in **your own voice** through a voice trained on the Mac and imported as an ONNX model.
 
-**Status:** specification complete. No code written yet. Nothing here has been built or run; every model and platform claim is sourced in `docs/00-analysis.md` §7.
+**Status:** specification complete. No code written yet. Nothing here has been built or run; every model and platform claim is sourced in `docs/00-analysis.md` §7, and every model size was read from the Hugging Face API rather than estimated.
 
-**Owner:** Dima · **Started:** 2026-11-20 · **Target:** personal iPhone install (free Apple Account + sideload)
+**Owner:** Dima · **Started:** 2026-11-20 · **Target:** personal iPhone install (free Apple Account + sideload) · **Rule:** iPhone first — a model is eligible only if its measured footprint fits a real device (`docs/00-analysis.md` §2.3b).
 
 ---
 
@@ -12,10 +12,11 @@ An iOS app that reads books to you: import EPUB/TXT/PDF/FB2, narrate on device i
 
 | Doc | What it answers |
 |---|---|
-| [`docs/00-analysis.md`](docs/00-analysis.md) | What was verified about the platform and the models, what was rejected and why, the risks, and the **3 decisions waiting on you** |
+| [`docs/00-analysis.md`](docs/00-analysis.md) | What was verified about the platform and the models, what was rejected **and at what measured cost**, the RAM envelope per device class, the risks, and the decisions taken |
 | [`docs/01-architecture.md`](docs/01-architecture.md) | Module map, data model, the narration pipeline, engine protocols, performance targets |
 | [`docs/02-features.md`](docs/02-features.md) | 16 features with rules, acceptance criteria and edge cases — plus the requirement → task traceability table |
-| [`docs/03-design-spec.md`](docs/03-design-spec.md) | The "Ember" design system: tokens, verified contrast ratios, glow, screens, motion, banned patterns |
+| [`docs/03-design-spec.md`](docs/03-design-spec.md) | The "Ember" design system: tokens, computed contrast ratios, glow, screens, motion, banned patterns, and the divergence log against the visual reference |
+| [`design/index.html`](design/index.html) | The rendered design reference — open it in a browser. Canonical for visual composition; `03-design-spec.md` is its implementation half |
 | [`roadmap/TASKS.md`](roadmap/TASKS.md) | 55 atomic tasks, phases, critical path, definition of done |
 | [`roadmap/`](roadmap/) | One file per task: objective, files, steps, verification |
 
@@ -27,25 +28,25 @@ An iOS app that reads books to you: import EPUB/TXT/PDF/FB2, narrate on device i
 |---|---|---|
 | UI | SwiftUI + FlexNative `swiftui-flx` | Every hard part of the app is a C/C++ runtime; native keeps them out of a bridge layer, and the component library was the owner's stated preference |
 | TTS (primary) | **Supertonic 3** (ONNX, 31 languages incl. `uk`) | Best quality-per-compute with Ukrainian; official iOS + Swift samples in the repo |
-| TTS (fallback) | **Piper** `uk_UA-ukrainian_tts-medium` via sherpa-onnx | 77 MB, actively maintained runtime, guaranteed to work |
-| TTS (cloning) | **ZONOS3-Mini** (Apache-2.0, 43 languages, zero-shot) | The only cloning model that also has Ukrainian — **gated by a spike (T047)** |
+| TTS (fallback) | **Piper** `uk_UA-ukrainian_tts-medium` via sherpa-onnx | **77 MB**, maintained runtime, and the same code path that runs a custom voice |
+| Voice (custom) | **Piper VITS fine-tune, trained on the Mac → ONNX imported on the phone** | The only voice path that fits an iPhone. Zero-shot cloning does not: ZONOS3-Mini's runtime assets measure 2.7 GB minimum, 6.6 GB with the cloning encoder (`00-analysis.md` §2.2b) |
 | Translation (default) | Apple Translation framework | Free, instant, on device, no download |
-| Translation (context-aware) | **Qwen3-1.7B** GGUF via llama.cpp | An instruct LLM, so a free-form context prompt works |
-| Translation (quality tier) | TranslateGemma 4B | Purpose-built MT, opt-in because it is ~3 GB |
+| Translation (context-aware) | **Qwen3-1.7B** IQ4_XS via llama.cpp | **964 MB** measured; an instruct LLM, so a free-form context prompt works |
+| Translation (quality tier) | **Gemma 4 E2B** Q4_K_M (3.27 GB) or TranslateGemma 4B (≈2.5–3 GB) | Opt-in, ≥ 8 GB devices only; chosen by measurement in T046. E2B is ~3× Qwen3-1.7B, so it is a tier, never a default |
 | Parsing | ZIPFoundation + XMLParser + PDFKit | We need text with stable sentence IDs, not paginated layout |
 | Persistence | SwiftData + file caches | Structured state in the DB, big purgeable blobs on disk |
 
-Rejected on evidence: XTTS-v2, Chatterbox, Kokoro (no Ukrainian), Readium (too much toolkit for the need), Opus-MT (no prompting).
+Rejected on evidence: **ZONOS3-Mini** (does not fit — measured), XTTS-v2, Chatterbox, Kokoro (no Ukrainian), Readium (too much toolkit for the need), Opus-MT (no prompting).
 
 ---
 
-## Three decisions for you
+## Decisions taken
 
-Full context in `docs/00-analysis.md` §6. If you say nothing, I proceed with the recommendation.
+Full reasoning in `docs/00-analysis.md` §6. These are settled; changing one is a manifest edit, not a rewrite.
 
-1. **TTS engine of record** — Supertonic 3 (better, archived) vs Piper (simpler, maintained). Recommend: Supertonic primary, Piper always wired as fallback.
-2. **Voice cloning** — keep it as a 3-day spike with a preset-voice fallback, or cut to v2? Recommend: keep the spike, it is isolated behind the `TTSEngine` protocol.
-3. **Translation default** — Apple (instant, no prompt support) vs Qwen3 (context prompt, ~1.1 GB, slower). Recommend: Apple default + per-book override, then decide with task 046's measurements.
+1. **TTS engine of record** — Supertonic 3 primary, Piper always wired as fallback (Supertonic's repo is archived: quality now, no future fixes, and the fallback exists).
+2. **Voice** — no zero-shot cloning on device. **Record → train on the Mac → import the ONNX.** The risk moves off iOS entirely; T047 is the desktop gate, and a failed gate costs the app nothing.
+3. **Translation default** — Apple for instant plain translation, Qwen3-1.7B for promptable context-aware work, and one RAM-gated quality tier chosen by T046's measurements.
 
 ---
 
@@ -61,7 +62,7 @@ Full context in `docs/00-analysis.md` §6. If you say nothing, I proceed with th
 | P3 Reader | 025–030 | Tappable sentences, highlight, autoscroll, exact resume |
 | P4 TTS & playback | 031–038 | Gapless narration in en + uk, background audio |
 | P5 Translation | 039–046 | Translate ahead, speak the translation, cursor follows |
-| P6 Voice cloning | 047–050 | Spike gate, then cloned narration or a clean fallback |
+| P6 Custom voice | 047–050 | Desktop fine-tune gate, corpus capture, ONNX import, fallback |
 | P7 Ops & polish | 051–055 | Settings, storage, performance, sideloading, acceptance |
 
 ---
@@ -70,6 +71,7 @@ Full context in `docs/00-analysis.md` §6. If you say nothing, I proceed with th
 
 - DRM removal — unsupported, won't be added.
 - OCR for scanned PDFs — detected and refused, not fixed.
+- Zero-shot voice cloning on device — impossible within the iPhone memory envelope, and the app says so instead of pretending.
 - Sync, accounts, cloud, sharing, analytics, telemetry.
 - App Store distribution and paid-account features (push, TestFlight).
 - Text-to-speech for languages outside the 31 the TTS model supports.
@@ -78,7 +80,9 @@ Full context in `docs/00-analysis.md` §6. If you say nothing, I proceed with th
 
 ## Constraints that shaped the design
 
+- **iPhone first.** `ramClass` on every model in the manifest; the UI filters by `ProcessInfo.physicalMemory`. This single rule rejected ZONOS3-Mini and demoted Gemma 4 E2B from "small model" to "8 GB tier".
 - **The 7-day signature.** Free-account provisioning expires weekly; SideStore refreshes on device. Data survives re-signing — the app is re-provisioned, not reinstalled.
 - **No borders.** Verified in FlexNative source: the `.outline` button variant draws a stroke, so it is banned; the `border` token is set equal to the background so any stray stroke is invisible.
+- **Two measured contrast corrections** to the visual reference: `accentForeground` on `accent` is 6.08:1 (not 7.4:1) and black on `emeraldDim` is 4.82:1 (not 5.6:1). Both remain AA; `docs/03-design-spec.md` §9 lists them.
 - **Sentence is the unit** of cursor, TTS chunk, translation and cache key — that is what makes "the cursor moves" feel right instead of lagging a paragraph behind.
 - **Translation must run ahead of the voice**, so it is a prefetch pipeline with a 12-sentence window, not an on-demand call.

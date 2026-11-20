@@ -448,11 +448,11 @@
         </article>
         <article class="rule">
           <h3>Honest system states</h3>
-          <p>Model downloads, unsupported instructions, translation delays, corrupt imports, missing text, and unavailable cloning are named in plain language. Never replace a failed operation with silence.</p>
+          <p>Model downloads, unsupported instructions, translation delays, corrupt imports, missing text, and unavailable voices are named in plain language. Never replace a failed operation with silence.</p>
         </article>
         <article class="rule">
           <h3>Personal and private by default</h3>
-          <p>No account or upload affordances. Voice capture states that only the owner’s own voice may be cloned. Storage controls explain what can be purged and what will be regenerated.</p>
+          <p>No account or upload affordances. Voice capture states that only the owner’s own voice may be trained. Storage controls explain what can be purged and what will be regenerated.</p>
         </article>
         <article class="rule">
           <h3>Capability before promise</h3>
@@ -464,7 +464,7 @@
     <section id="foundations" aria-labelledby="foundations-title">
       <span class="section-number">02</span>
       <h2 id="foundations-title">Foundations and tokens</h2>
-      <p class="section-intro measure">All visual decisions resolve to a small semantic token set. Feature code consumes theme tokens rather than literal values. The ratios below are carried forward from the supplied design specification; they are not a claim of a new audit.</p>
+      <p class="section-intro measure">All visual decisions resolve to a small semantic token set. Feature code consumes theme tokens rather than literal values. Every contrast ratio below was computed with the WCAG 2.x relative-luminance formula (revised 2026-11-20); see <code>docs/03-design-spec.md</code> §9 for the two corrected values.</p>
 
       <h3>Color</h3>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable color token table">
@@ -482,11 +482,11 @@
             <tr><td><span class="swatch swatch-secondary" aria-hidden="true"></span><code>secondary</code></td><td class="token">#F2EDDC</td><td>Milk secondary actions and neutral chips</td><td>Black on milk: 17.92:1</td></tr>
             <tr><td><code>secondaryForeground</code></td><td class="token">#000000</td><td>Label on milk</td><td>Always pair with secondary</td></tr>
             <tr><td><span class="swatch swatch-accent" aria-hidden="true"></span><code>accent</code></td><td class="token">#12291F</td><td>Emerald-tinted selected rows</td><td>Use with accentForeground</td></tr>
-            <tr><td><code>accentForeground</code></td><td class="token">#10B981</td><td>Text on selected accent surface</td><td>Approximately 7.4:1 on accent</td></tr>
+            <tr><td><code>accentForeground</code></td><td class="token">#10B981</td><td>Text on selected accent surface</td><td>6.08:1 on accent (AA; not 7:1)</td></tr>
             <tr><td><span class="swatch swatch-muted" aria-hidden="true"></span><code>muted</code> / <code>input</code></td><td class="token">#1F1F1F</td><td>Progress tracks, inactive surfaces, field fill</td><td>Not a text color</td></tr>
             <tr><td><span class="swatch swatch-destructive" aria-hidden="true"></span><code>destructive</code></td><td class="token">#FF6B5A</td><td>Delete, stop recording, destructive feedback</td><td>Black on destructive: 7.50:1</td></tr>
             <tr><td><span class="swatch swatch-warning" aria-hidden="true"></span><code>warning</code></td><td class="token">#FFB648</td><td>Warnings with explanatory text and symbol</td><td>Black on warning: 12.04:1</td></tr>
-            <tr><td><span class="swatch swatch-emerald-dim" aria-hidden="true"></span><code>emeraldDim</code></td><td class="token">#0C8A61</td><td>Pressed primary surface</td><td>Black on emeraldDim: 5.6:1</td></tr>
+            <tr><td><span class="swatch swatch-emerald-dim" aria-hidden="true"></span><code>emeraldDim</code></td><td class="token">#0C8A61</td><td>Pressed primary surface</td><td>Black on emeraldDim: 4.82:1</td></tr>
           </tbody>
         </table>
       </div>
@@ -904,14 +904,14 @@ Text(sentence.text)
         </article>
 
         <article class="screen-card">
-          <span class="screen-label">GATED CAPABILITY</span>
-          <h3>Voice capture</h3>
-          <p><strong>Order:</strong> own-voice notice → serif instructions → fixed passage card → 15–30 second recording and emerald waveform → Listen back → Save voice.</p>
+          <span class="screen-label">TWO-MACHINE WORKFLOW</span>
+          <h3>Voice studio</h3>
+          <p><strong>Order:</strong> own-voice notice → serif instructions → three steps: <em>Record a corpus</em> (guided passages, 20–30 min across sessions, resumable) → <em>Export for training</em> (ZIP of wavs + <code>metadata.csv</code> to the Mac) → <em>Import the trained voice</em> (<code>.onnx</code> + <code>tokens.txt</code> via Files).</p>
           <ul>
             <li>Record is primary; Stop uses destructive styling. Audio is normalized, trimmed, and stored locally.</li>
-            <li>Saved profiles appear under “My voices” only when the cloning engine is available.</li>
-            <li>If the capability gate fails, show preset voices and an honest unavailable explanation; never simulate a successful clone.</li>
-            <li>No upload or sharing controls appear.</li>
+            <li>Copy states plainly that training happens on the Mac and the phone only runs inference — zero-shot cloning does not fit an iPhone (<code>docs/00-analysis.md</code> §2.2b, measured).</li>
+            <li>Trained voices appear under “My voices”; with none installed the screen explains the three steps instead of offering a disabled control.</li>
+            <li>No upload or sharing controls appear; only the owner’s own voice may be trained.</li>
           </ul>
         </article>
 
@@ -937,7 +937,7 @@ Text(sentence.text)
       <h3>Voice and writing</h3>
       <div class="rule-grid">
         <article class="rule"><h3>Calm and specific</h3><p>Say what happened, what is preserved, and what the user can do next. Prefer “The model file failed verification. Download it again.” over “Something went wrong.”</p></article>
-        <article class="rule"><h3>No capability theater</h3><p>Do not claim a model is installed, a voice is cloned, a translation is ready, or OCR is possible unless that capability actually exists.</p></article>
+        <article class="rule"><h3>No capability theater</h3><p>Do not claim a model is installed, a voice is trained, a translation is ready, or OCR is possible unless that capability actually exists.</p></article>
         <article class="rule"><h3>Units and estimates</h3><p>Label listening time as estimated, identify MB/GB and RAM classes, use localized percentages, and distinguish sentence progress from elapsed audio time.</p></article>
         <article class="rule"><h3>One action per label</h3><p>Use verbs: Import books, Continue, Start over, Download model, Purge audio cache. Avoid vague “OK” or “Proceed” when a specific verb fits.</p></article>
       </div>
@@ -1090,7 +1090,7 @@ Text(sentence.text)
         <li><a href="03-design-spec.md">03 — Design specification</a>: Ember concept, color ratios, FlexNative mapping, typography, screens, motion, accessibility, and design lint.</li>
       </ol>
       <div class="callout warning-callout">
-        <strong>Remaining product constraint:</strong> on-device Ukrainian voice cloning is not yet a proven capability in the supplied analysis. The design supports capture and voice profiles, but the interface must keep the feature honestly gated until the device spike succeeds. This does not block the preset-voice reading experience.
+        <strong>Settled constraint (not an open question):</strong> zero-shot Ukrainian voice cloning does not fit an iPhone — ZONOS3-Mini's runtime assets measure 2.7 GB minimum and 6.6 GB with the cloning encoder (<code>docs/00-analysis.md</code> §2.2b, read from the HF API). The voice feature is therefore a two-machine workflow: record a corpus on the phone, fine-tune a VITS voice on the Mac, import the exported ONNX back into the app. The interface names all three steps and never simulates a clone. This does not affect the preset-voice reading experience.
       </div>
       <p class="measure muted">Confirmed scope: personal single-user iPhone app, adaptive iPad as a bonus, dark-only appearance, English and Ukrainian narration, DRM-free imports, no account or cloud sync, SwiftUI with FlexNative, system sans for UI, and system serif for reading.</p>
     </section>

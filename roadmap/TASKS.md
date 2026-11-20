@@ -16,7 +16,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | P3 — Reader | 025–030 | 6 |
 | P4 — TTS & playback | 031–038 | 8 |
 | P5 — Translation | 039–046 | 8 |
-| P6 — Voice cloning | 047–050 | 4 |
+| P6 — Custom voice | 047–050 | 4 |
 | P7 — Ops & polish | 051–055 | 5 |
 
 ---
@@ -97,14 +97,14 @@ Each task is one focused work session: a single objective, the files it touches,
 | [045](045-translate-and-speak.md) | Integrate translation into the narration pipeline | 034, 044 | 046, 053 |
 | [046](046-quality-bakeoff.md) | Bake off the translation engines with numbers | 045 | — |
 
-## P6 — Voice cloning
+## P6 — Custom voice
 
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
-| [047](047-zonos3-spike.md) | SPIKE (gate): ZONOS3-Mini voice cloning on iOS | 033 | 048 |
-| [048](048-reference-audio-capture.md) | Capture and normalise reference audio | 047 | 049 |
-| [049](049-voice-profiles.md) | Store voice profiles and expose them to TTS | 048 | 050 |
-| [050](050-cloning-e2e.md) | End-to-end cloned narration and graceful fallback | 049 | 053 |
+| [047](047-voice-finetune-gate.md) | GATE (desktop): fine-tune a Piper voice and load it on the device | 033 | 048 |
+| [048](048-voice-corpus-capture.md) | Corpus capture and export for training | 047 | 049 |
+| [049](049-custom-voice-import.md) | Import a trained ONNX voice and expose it to TTS | 048 | 050 |
+| [050](050-custom-voice-e2e.md) | End-to-end custom narration and graceful fallback | 049 | 053 |
 
 ## P7 — Ops & polish
 
@@ -154,7 +154,7 @@ Everything else either feeds this chain or can run in parallel:
 
 - **Parallel track A (library):** 019 → 020 → 021 → 022 → 023 → 024
 - **Parallel track B (readers):** 013 FB2 and 014 PDF after 010; 015 segmenter before 012 depends on it in practice
-- **Parallel track C (cloning spike):** 047 can start as soon as 033 works — it is independent by design and timeboxed to 3 days
+- **Parallel track C (custom voice):** 047 is a *desktop* gate — it can start as soon as 033 works, runs on the Mac, and cannot block the iOS path. 048 can start in parallel with it since corpus capture does not need a trained model
 - **Parallel track D (docs/ops):** 054 and 055 can be written long before the app is finished
 
 ---
@@ -164,6 +164,7 @@ Everything else either feeds this chain or can run in parallel:
 1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R18.
 2. A CP1251 Ukrainian novel is imported, translated to English (or read directly), and listened to for 30 minutes with the screen locked, resuming exactly where it stopped after a force-quit.
 3. The app reinstalls and re-signs on the owner's iPhone by following `docs/08-install-and-refresh.md` alone.
+4. Every model in `models.json` carries a `ramClass` that task 053 confirmed by measurement — no capability is offered on a device class where it does not fit.
 
 ---
 

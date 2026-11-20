@@ -17,7 +17,7 @@
 
 1. One numbered check per requirement mapped to its feature (docs/02-features.md traceability table).
 2. Each check: precondition, action, expected observable result, and space for pass/fail + notes.
-3. Include the hostile cases: CP1251 book, scanned PDF, 600-char sentence, voice deleted mid-book, model deleted mid-book, 40-minute background session, 7-day re-sign.
+3. Include the hostile cases: CP1251 book, scanned PDF, 600-char sentence, custom voice deleted mid-book, model deleted mid-book, 40-minute background session, 7-day re-sign.
 4. Run it end to end and record the actual results.
 
 ## Verification

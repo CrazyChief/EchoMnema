@@ -19,7 +19,7 @@
 
 ## Steps
 
-1. `models.json` entries: `id, kind, displayName, version, url, bytes, sha256, ramClass, license, licenseURL, files[]` — seed with `supertonic-3`, `piper-uk-medium`, `qwen3-1.7b-q4km`, `qwen3-0.6b-q4km`, `translategemma-4b-q4`.
+1. `models.json` entries: `id, kind, displayName, version, url, bytes, sha256, ramClass, license, licenseURL, files[]` — seed with `supertonic-3`, `piper-uk-medium`, `qwen3-1.7b-iq4xs` (964 MB), `qwen3-0.6b` (~400 MB) and `gemma-4-e2b-q4km` (3 269 MB, ramClass 8). Every `bytes` value must be copied from the HF API, and every `ramClass` must be justified by the RAM envelope in `docs/00-analysis.md` §2.3b, not guessed.
 2. Download with a `URLSession` download task, resumable (`resumeData`), with progress as `AsyncStream<Double>`.
 3. Verify SHA-256 after download; mismatch → delete the folder and throw `.checksumMismatch`.
 4. Install to `Application Support/Models/<id>/<version>/`; record an `InstalledModel` row.

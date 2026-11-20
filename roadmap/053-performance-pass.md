@@ -17,15 +17,17 @@
 ## Steps
 
 1. Measure on the oldest supported device: first-audio latency (warm/cold), sentence-boundary gaps, peak and steady memory for each engine combination, thermal behaviour over 20 minutes, battery drain per hour.
-2. Verify `didReceiveMemoryWarning` unloads the LLM before the OS kills the app.
-3. Measure translation throughput vs speaking rate for each engine and tier.
-4. Record everything in `docs/07-performance.md`; fix what misses the target, adjust what cannot.
+2. Measure each combination against the RAM envelope in `docs/00-analysis.md` §2.3b: Supertonic + Qwen3-1.7B on 8 GB, Piper + Qwen3-0.6B on 6 GB, and the quality tier alone on 8 GB.
+3. Verify `didReceiveMemoryWarning` unloads the LLM before the OS kills the app.
+4. Measure translation throughput vs speaking rate for each engine and tier.
+5. Record everything in `docs/07-performance.md`; fix what misses the target, adjust what cannot.
 
 ## Verification
 
 - [ ] Documented numbers for each stack combination on hardware
 - [ ] 20 minutes of translated playback: no jetsam kill, no thermal throttle visible to the user
 - [ ] First audio warm < 1.5 s, cold < 4 s (or a documented reason)
+- [ ] Every `ramClass` value in `models.json` is confirmed or corrected against measured peak
 
 ## Notes
 

@@ -6,7 +6,7 @@
 ┌──────────────────────────────────────────────────────────────────┐
 │ Presentation (SwiftUI, MainActor)                                │
 │  LibraryView · ReaderView · PlayerBar/NowPlaying · ModelsView     │
-│  FiltersSheet · VoiceCloneSheet · SettingsView                    │
+│  FiltersSheet · VoiceStudioSheet · SettingsView                   │
 └───────────────▲──────────────────────────────────────────────────┘
                 │ @Observable view models
 ┌───────────────┴──────────────────────────────────────────────────┐
@@ -20,8 +20,8 @@
 │ Ingestion│ │ TTS      │ │ Translation │ │ Library store  │
 │ actor    │ │ actor    │ │ actor       │ │ (SwiftData)    │
 │ epub/txt │ │ Supertonic│ │ Apple /     │ │ books, tags,   │
-│ pdf/fb2  │ │ Piper    │ │ Qwen3 /     │ │ progress,      │
-│          │ │ Zonos3   │ │ TranslateGemma│ models       │
+│ pdf/fb2  │ │ Piper +  │ │ Qwen3 /     │ │ progress,      │
+│          │ │ custom V │ │ quality tier│ models         │
 └───┬──────┘ └────┬─────┘ └──────┬──────┘ └─────┬──────────┘
     │             │              │              │
 ┌───▼─────────────▼──────────────▼──────────────▼──────────────────┐
@@ -72,14 +72,14 @@ book_reader/
 │   │   ├── TTSEngine.swift             // protocol: synthesize(text:voice:) -> PCM
 │   │   ├── SupertonicEngine.swift      // ONNX Runtime + Swift sample from supertonic/swift
 │   │   ├── PiperEngine.swift           // sherpa-onnx VITS
-│   │   ├── ZonosCloneEngine.swift      // Phase 6 spike only
+│   │   ├── CustomVoiceEngine.swift     // imported fine-tuned VITS — same sherpa-onnx path
 │   │   ├── AudioGraph.swift            // AVAudioEngine, gapless queue
 │   │   └── NowPlayingController.swift
 │   ├── Translation/
 │   │   ├── TranslationEngine.swift     // protocol
 │   │   ├── AppleTranslationEngine.swift
 │   │   ├── LlamaTranslationEngine.swift // Qwen3 GGUF via llama.swift
-│   │   ├── TranslateGemmaEngine.swift   // optional tier
+│   │   ├── QualityTranslationEngine.swift // Gemma 4 E2B (3.27 GB) or TranslateGemma 4B — RAM-gated
 │   │   └── TranslationPrompt.swift     // context window + glossary + style
 │   ├── Models/                         // model asset management (not SwiftData models)
 │   │   ├── ModelManifest.swift
@@ -138,27 +138,30 @@ Dependencies (SPM): `ZIPFoundation`, `sherpa-onnx` (or ONNX Runtime XCFramework 
 @Model final class BookSettings {              // per-book overrides
     var ttsModelID: String?
     var voiceID: String?
-    var translationEngine: String?  // apple | qwen3-1.7b | translategemma-4b | off
+    var translationEngine: String?  // apple | qwen3-1.7b | qwen3-0.6b | gemma-4-e2b | translategemma-4b | off
     var targetLanguage: String?
     var extraPrompt: String?
     var speakingRate: Float
 }
 
-@Model final class VoiceProfile {              // cloned voice (F14)
+@Model final class CustomVoice {               // F14: trained on the Mac, imported as ONNX
     var id: UUID; var name: String
-    var referencePath: String      // normalized 15–30 s wav
-    var engineID: String           // zonos3-mini
+    var modelPath: String          // Voices/<id>/voice.onnx + tokens.txt + config.json
+    var corpusPath: String?        // the recording corpus it was trained from (optional)
+    var baseVoiceID: String        // which Piper checkpoint it was fine-tuned from
+    var trainedOn: Date?           // set when the ONNX was imported
     var createdAt: Date
     var notes: String?
 }
 
 @Model final class InstalledModel {            // F8
-    var id: String                 // "supertonic-3", "qwen3-1.7b-q4km", "piper-uk-medium"
+    var id: String                 // "supertonic-3", "qwen3-1.7b-iq4xs", "gemma-4-e2b-q4km"
     var kind: String               // tts | llm | voice
     var version: String
     var localPath: String
     var bytes: Int64
     var sha256: String
+    var ramClassGB: Int            // minimum device RAM this model is offered for (§2.3b)
     var installedAt: Date
 }
 ```
@@ -219,7 +222,7 @@ Performance targets (verified in T053, not aspirations):
 - First audio after tapping Play: **< 1.5 s** warm, < 4 s cold (model load)
 - No audible gap between sentences (< 20 ms)
 - Translation lag never causes a pause after the first 30 s of playback
-- Steady-state memory: ≤ 1.9 GB with Qwen3-1.7B + TTS resident on an 8 GB device
+- Steady-state memory: ≤ 1.9 GB with Qwen3-1.7B + Supertonic on an 8 GB device; ≤ 1.1 GB with Qwen3-0.6B + Piper on a 6 GB device (`00-analysis.md` §2.3b)
 
 ## 6. Engine protocols (the seams that de-risk the project)
 
@@ -241,7 +244,7 @@ protocol TranslationEngine: AnyObject {
 // TranslationContext = { targetLanguage, previousSentences[], bookTitle, glossary[], extraPrompt }
 ```
 
-Because both are protocols with a manifest-driven model ID, Q1 (Supertonic vs Piper), Q2 (clone or not) and Q3 (translation tier) are **configuration changes, not rewrites**. That is the point of the design.
+Because both are protocols with a manifest-driven model ID, Q1 (Supertonic vs Piper), Q2 (preset vs custom voice) and Q3 (translation tier) are **configuration changes, not rewrites**. That is the point of the design.
 
 ## 7. Background audio contract
 
