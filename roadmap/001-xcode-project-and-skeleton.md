@@ -5,7 +5,7 @@
 | Phase | P0 — Foundations |
 | Depends on | — |
 | Unblocks | 002, 007 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** A single iOS app target with the folder structure from docs/01-architecture.md, under git, building clean for the iOS 17 simulator.
 
@@ -25,8 +25,8 @@
 
 ## Verification
 
-- [ ] `xcodebuild -scheme BookReader -destination 'generic/platform=iOS Simulator' build` → BUILD SUCCEEDED
-- [ ] `git status` clean after the first commit
+- [x] `xcodebuild -scheme BookReader -destination 'generic/platform=iOS Simulator' build` → BUILD SUCCEEDED
+- [x] `git status` clean after the first commit
 
 ## Notes
 
