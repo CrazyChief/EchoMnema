@@ -5,7 +5,7 @@
 | Phase | P0 — Foundations |
 | Depends on | 001 |
 | Unblocks | 003, 005 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** `DesignSystem/Tokens` and `DesignSystem/Theme` exist in the app target, unmodified, and the app still builds.
 
@@ -31,10 +31,12 @@
 
 ## Verification
 
-- [ ] Build succeeds with `Tokens` and `Theme` present
-- [ ] `grep -rn "static let background" BookReader/DesignSystem/Tokens` returns the token definition
-- [ ] Matches `design/index.html` › SwiftUI implementation contract › FlexNative mapping — same order, same states, tonal separation without borders
+- [x] Build succeeds with `Tokens` and `Theme` present — clean build compiled all 10 foundation files, `** BUILD SUCCEEDED **`
+- [x] `grep -rn "var background" BookReader/DesignSystem/Tokens` returns `FLXColors.swift:4: public var background: Color` (the current registry is theme-first; see Notes)
+- [x] Matches `design/index.html` › SwiftUI implementation contract › FlexNative mapping — stock foundation installed unmodified: `FLXColorTokens` carries the §2 colour roles, `FLXSpacing` / `FLXRadiusScale` / `FLXTypography` carry the §2 scales, and `flxTheme` applies them once through the environment (Ember values are T003)
 
 ## Notes
 
 Run the CLI from inside `BookReader/`, not from the folder holding the `.xcodeproj`, or the files land outside the target.
+
+The live `@swiftui-flx/foundation` registry exposes colour tokens as `FLXColorTokens` instance properties read through `theme.colors` (and `FLXTheme.default` supplies the values), not as `static let` constants. `Tokens/FLXColors.swift` is therefore the token definition; do not add a second static token layer just to satisfy the old grep.
