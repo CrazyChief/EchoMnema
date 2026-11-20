@@ -5,7 +5,7 @@
 | Phase | P0 — Foundations |
 | Depends on | 001 |
 | Unblocks | 008, 009 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** All nine entities from docs/01-architecture.md §3 persist through an in-memory container in tests.
 
@@ -23,9 +23,11 @@
 
 ## Verification
 
-- [ ] `xcodebuild test -only-testing:BookReaderTests/ModelSchemaTests` → passes
-- [ ] Deleting a Book in a test removes its chapters (cascade verified)
+- [x] `xcodebuild test -only-testing:BookReaderTests/ModelSchemaTests` → passes: 2 tests, `TEST SUCCEEDED` on iOS 17.5 and iOS 18.0 simulators
+- [x] Deleting a Book in a test removes its chapters (cascade verified): `deletingBookCascadesToChapters` asserts 0 books, chapters, progress and settings after delete
 
 ## Notes
 
 `@Attribute(.unique)` on `id` prevents duplicate rows after re-import. Do not model caches in SwiftData — audio/translation caches are files (task 043).
+
+`docs/01-architecture.md` §3 defines eight models; `CustomVoice` lives in `VoiceProfile.swift`. iOS 17.5 SwiftData ignores `.cascade` on `ModelContext.delete` (verified with a minimal model on that runtime), so `Book.delete(from:)` removes owned rows explicitly; the relationship still declares `.cascade`.
