@@ -9,6 +9,7 @@ struct LibraryView: View {
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
     @State private var pendingDelete: Book?
+    @State private var benchmarkStarted = false
 
     var body: some View {
         VStack(spacing: FLXSpacing.xl) {
@@ -77,22 +78,26 @@ struct LibraryView: View {
     }
 
     private var importedBooks: some View {
-        ScrollView {
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
-                spacing: FLXSpacing.lg
-            ) {
-                ForEach(books) { book in
-                    BookTile(
-                        book: book,
-                        onOpen: { open(book) },
-                        onEditMetadata: {},
-                        onMoveToCategory: {},
-                        onDelete: { pendingDelete = book }
-                    )
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
+                    spacing: FLXSpacing.lg
+                ) {
+                    ForEach(books) { book in
+                        BookTile(
+                            book: book,
+                            onOpen: { open(book) },
+                            onEditMetadata: {},
+                            onMoveToCategory: {},
+                            onDelete: { pendingDelete = book }
+                        )
+                        .id(book.id)
+                    }
                 }
+                .padding(FLXSpacing.lg)
             }
-            .padding(FLXSpacing.lg)
+            .task(id: books.count) { await runScrollBenchmarkIfNeeded(proxy) }
         }
     }
 
@@ -117,5 +122,32 @@ struct LibraryView: View {
             modelContext.rollback()
         }
         pendingDelete = nil
+    }
+
+    /// Physical-device frame check: 60 seeded books, scroll to the end and back.
+    private func runScrollBenchmarkIfNeeded(_ proxy: ScrollViewProxy) async {
+        #if DEBUG
+        guard ProcessInfo.processInfo.environment["BOOKREADER_SCROLL_BENCH"] != nil,
+              !benchmarkStarted,
+              books.count >= 60 else { return }
+        benchmarkStarted = true
+
+        try? await Task.sleep(for: .seconds(1))
+        let meter = ScrollBenchmark()
+        meter.start()
+
+        let forward = Array(stride(from: 0, to: books.count, by: 4))
+        let backward = Array(stride(from: books.count - 1, through: 0, by: -4))
+        for index in forward + backward {
+            guard !Task.isCancelled else { return }
+            withAnimation(.linear(duration: 0.45)) {
+                proxy.scrollTo(books[index].id, anchor: .top)
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+
+        meter.finish()
+        exit(0)
+        #endif
     }
 }
