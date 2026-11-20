@@ -229,6 +229,22 @@ actor ImportService {
         }
     }
 
+    /// Re-extracts the stored source with an explicit encoding (`nil` re-detects) and
+    /// returns what the new `text.json` would contain. The caller confirms the sentence
+    /// count before anything is written.
+    static func reextract(
+        sourcePath: String,
+        format: String,
+        bookID: UUID,
+        title: String,
+        encoding: String.Encoding?
+    ) throws -> BookDocument {
+        // EPUB and FB2 declare their own encoding; a PDF is already decoded.
+        guard format == "txt" else { throw ImportFailure.encodingUnsupported(format) }
+        let data = try Data(contentsOf: URL(fileURLWithPath: sourcePath), options: .mappedIfSafe)
+        return TxtImporter.parse(data: data, bookID: bookID, title: title, encoding: encoding)
+    }
+
     private static func writeCover(_ cover: Data?, to directory: URL) throws -> URL? {
         guard let cover, !cover.isEmpty else { return nil }
         let url = directory.appendingPathComponent("cover.\(coverExtension(for: cover))")
@@ -243,7 +259,7 @@ actor ImportService {
         return "jpg"
     }
 
-    private static func chapterRow(_ chapter: BookDocument.Chapter) -> Chapter {
+    static func chapterRow(_ chapter: BookDocument.Chapter) -> Chapter {
         Chapter(
             index: chapter.index,
             title: chapter.title,
@@ -254,15 +270,15 @@ actor ImportService {
         )
     }
 
-    private static func wordCount(of document: BookDocument) -> Int {
+    static func wordCount(of document: BookDocument) -> Int {
         document.chapters.reduce(0) { $0 + wordCount(of: $1) }
     }
 
-    private static func wordCount(of chapter: BookDocument.Chapter) -> Int {
+    static func wordCount(of chapter: BookDocument.Chapter) -> Int {
         chapter.paragraphs.reduce(0) { $0 + wordCount(of: $1) }
     }
 
-    private static func wordCount(of paragraph: Paragraph) -> Int {
+    static func wordCount(of paragraph: Paragraph) -> Int {
         paragraph.sentences.reduce(0) { total, sentence in
             total + sentence.text.split(whereSeparator: \.isWhitespace).count
         }
@@ -305,6 +321,8 @@ actor ImportService {
             return "The file is empty."
         case ImportFailure.unsupported(let format):
             return "\(format.uppercased()) files are not supported. Pick an EPUB, TXT, FB2 or PDF."
+        case ImportFailure.encodingUnsupported(let format):
+            return "Only TXT books can be re-encoded. \(format.uppercased()) carries its own encoding."
         case ImportError.needsOCR:
             return ImportError.needsOCR.localizedDescription
         case ImportError.unreadable:
@@ -334,4 +352,5 @@ enum ImportFailure: Error, Equatable {
     case emptyFile
     case unreadable
     case unsupported(String)
+    case encodingUnsupported(String)
 }
