@@ -11,7 +11,7 @@ BookReader is an iOS 17 SwiftUI app (bundle `com.crazychief.bookreader`) that im
 - Done means every **Verification** box is ticked with real output — and, for UI tasks, the **Design contract** is satisfied. "It compiles" is not done.
 - Never estimate a model size or `ramClass`; these are measured facts.
 - iPhone first: never offer a capability on a device class where it does not measurably fit.
-- Every time use `ub-mode` skill.
+- Every time use `ub-mode` skill — this is your discipline. `caveman` — this his how you talk. `ripwire`-related skills for effective navigation through the project + impact and blast radius analysis. `swiftui-ui-patterns`, `swiftui-pro`, `swiftui`, `swift-concurrency-expert` for Swift related work.
 - If you see during execution that you're repeating yourself, your actions, or perform mechanical work which is possible to transfer to a script or a skill, then create a request in `docs/agents/requests.md` file. Keep it structural.
 
 ## Build and test
