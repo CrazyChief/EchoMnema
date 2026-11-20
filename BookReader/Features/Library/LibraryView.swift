@@ -9,6 +9,8 @@ struct LibraryView: View {
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
     @State private var pendingDelete: Book?
+    @State private var selectedBook: Book?
+    @State private var editingBook: Book?
     @State private var benchmarkStarted = false
 
     var body: some View {
@@ -50,6 +52,14 @@ struct LibraryView: View {
         // The toast icon takes the environment tint: emerald for success, destructive
         // while a failure is on screen. Everything else uses explicit theme tokens.
         .tint(failureToast == nil ? theme.colors.tint : theme.colors.destructive)
+        .navigationDestination(item: $selectedBook) { book in
+            BookDetailView(book: book)
+        }
+        .flxSheet(isPresented: editingSheetPresented) {
+            if let editingBook {
+                MetadataEditorView(book: editingBook)
+            }
+        }
         .confirmationDialog(
             "Delete \(pendingDelete?.title ?? "book")?",
             isPresented: deleteConfirmation,
@@ -88,7 +98,7 @@ struct LibraryView: View {
                         BookTile(
                             book: book,
                             onOpen: { open(book) },
-                            onEditMetadata: {},
+                            onEditMetadata: { editingBook = book },
                             onMoveToCategory: {},
                             onDelete: { pendingDelete = book }
                         )
@@ -108,10 +118,19 @@ struct LibraryView: View {
         )
     }
 
+    private var editingSheetPresented: Binding<Bool> {
+        Binding(
+            get: { editingBook != nil },
+            set: { if !$0 { editingBook = nil } }
+        )
+    }
+
     private func open(_ book: Book) {
-        // T025 opens the reader; recency is recorded now so the T023 sort has its input.
+        // The detail screen records recency when an action starts; opening the
+        // grid tile is itself an open, so it is stamped here too.
         book.lastOpenedAt = .now
         try? modelContext.save()
+        selectedBook = book
     }
 
     private func delete(_ book: Book) {

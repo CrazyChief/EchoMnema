@@ -11,6 +11,8 @@ final class Book {
     var textPath: String?
     var coverPath: String?
     var sourceLanguage: String
+    /// Raw `SourceEncoding` case name; `nil` means detect on every extraction.
+    var encodingOverride: String?
     var importedAt: Date
     /// Bumped when metadata or the extracted cover changes; key for derived thumbnails.
     var updatedAt: Date = Date.now
@@ -41,6 +43,7 @@ final class Book {
         textPath: String? = nil,
         coverPath: String? = nil,
         sourceLanguage: String,
+        encodingOverride: String? = nil,
         importedAt: Date = .now,
         updatedAt: Date = .now,
         lastOpenedAt: Date? = nil,
@@ -54,6 +57,7 @@ final class Book {
         self.textPath = textPath
         self.coverPath = coverPath
         self.sourceLanguage = sourceLanguage
+        self.encodingOverride = encodingOverride
         self.importedAt = importedAt
         self.updatedAt = updatedAt
         self.lastOpenedAt = lastOpenedAt

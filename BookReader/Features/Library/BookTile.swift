@@ -40,6 +40,7 @@ struct BookTile: View {
             }
         }
         .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
         .contextMenu {
             // The reader and metadata/category surfaces arrive in T018/T019/T025;
             // the menu contract is fixed here so the tile never changes shape later.
@@ -51,6 +52,7 @@ struct BookTile: View {
         }
         .task(id: thumbnailKey) { await loadCover() }
         .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)
     }
