@@ -5,7 +5,7 @@
 | Phase | P1 — Ingestion |
 | Depends on | 009, 010 |
 | Unblocks | 016 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** FB2 books import, including windows-1251 files and the embedded cover.
 
@@ -25,8 +25,12 @@
 
 ## Verification
 
-- [ ] Both fixtures import; cp1251 text is not mojibake
-- [ ] Memory peak stays < 60 MB for a book with 20 MB of inline images
+- [x] Both fixtures import; cp1251 text is not mojibake
+  `xcodebuild test -only-testing:BookReaderTests/Fb2ImporterTests` → 6 tests passed, `TEST SUCCEEDED` (iPhone 15, iOS 17.5)
+  `utf8`: 3 chapters `["Розділ перший", "Розділ перший > Пісня", "Розділ другий"]`, first sentence `І чужому научайтесь, й свого не цурайтесь.`
+  `cp1251`: 2 chapters `["Розділ перший", "Розділ другий"]`, first sentence `Іван і Марічка йшли понад Черемошем.`, `!contains("\u{FFFD}")`
+- [x] Memory peak stays < 60 MB for a book with 20 MB of inline images
+  `twentyMegabytesOfInlineImagesStaysUnderBudget` → fixture 20 MB (21 `<binary>` bodies), measured growth **2 MB** above baseline (`phys_footprint` sampled every 5 ms during parse); only the cover binary is ever accumulated
 
 ## Notes
 

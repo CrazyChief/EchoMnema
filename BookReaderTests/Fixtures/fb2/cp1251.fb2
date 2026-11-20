@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+<description>
+  <title-info>
+    <book-title>Тіні забутих предків</book-title>
+    <author>
+      <first-name>Михайло</first-name>
+      <last-name>Коцюбинський</last-name>
+    </author>
+    <lang>uk</lang>
+  </title-info>
+</description>
+<body>
+  <section>
+    <title><p>Розділ перший</p></title>
+    <p>Іван і Марічка йшли понад Черемошем.</p>
+    <p>Осінь пахла димом і яблуками.</p>
+  </section>
+  <section>
+    <title><p>Розділ другий</p></title>
+    <p>Зима засипала гори білим снігом.</p>
+  </section>
+</body>
+</FictionBook>
