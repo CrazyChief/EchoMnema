@@ -6,11 +6,15 @@ struct LibraryView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Book.importedAt, order: .reverse) private var books: [Book]
+    @Query(sort: \Category.order) private var categories: [Category]
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
     @State private var pendingDelete: Book?
     @State private var selectedBook: Book?
     @State private var editingBook: Book?
+    @State private var categoryFilter: CategoryFilter = .all
+    @State private var showingCategories = false
+    @State private var moveTarget: MoveTarget?
     @State private var benchmarkStarted = false
 
     var body: some View {
@@ -52,12 +56,32 @@ struct LibraryView: View {
         // The toast icon takes the environment tint: emerald for success, destructive
         // while a failure is on screen. Everything else uses explicit theme tokens.
         .tint(failureToast == nil ? theme.colors.tint : theme.colors.destructive)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button { showingCategories = true } label: {
+                    Image(systemName: "folder")
+                }
+                .accessibilityLabel("Manage categories")
+            }
+        }
         .navigationDestination(item: $selectedBook) { book in
             BookDetailView(book: book)
         }
         .flxSheet(isPresented: editingSheetPresented) {
             if let editingBook {
                 MetadataEditorView(book: editingBook)
+            }
+        }
+        .flxSheet(isPresented: $showingCategories) {
+            CategoriesSheet()
+        }
+        .flxSheet(item: $moveTarget) { target in
+            MoveBooksSheet(books: target.books)
+        }
+        .onChange(of: categories.map(\.persistentModelID)) { _, ids in
+            // A deleted category must not leave the grid filtered by a dead object.
+            if case .category(let category) = categoryFilter, !ids.contains(category.persistentModelID) {
+                categoryFilter = .all
             }
         }
         .confirmationDialog(
@@ -88,27 +112,72 @@ struct LibraryView: View {
     }
 
     private var importedBooks: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
-                    spacing: FLXSpacing.lg
-                ) {
-                    ForEach(books) { book in
-                        BookTile(
-                            book: book,
-                            onOpen: { open(book) },
-                            onEditMetadata: { editingBook = book },
-                            onMoveToCategory: {},
-                            onDelete: { pendingDelete = book }
-                        )
-                        .id(book.id)
+        VStack(spacing: FLXSpacing.md) {
+            if !categories.isEmpty || effectiveFilter != .all {
+                CategoryChipBar(categories: categories, selection: $categoryFilter)
+            }
+
+            if !categories.isEmpty, effectiveFilter != .all, !filteredBooks.isEmpty {
+                HStack {
+                    FLXButton(
+                        "Move \(CategoryStore.bookCount(filteredBooks.count)) to…",
+                        variant: .secondary
+                    ) {
+                        moveTarget = MoveTarget(books: filteredBooks)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, FLXSpacing.lg)
+            }
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    if filteredBooks.isEmpty {
+                        VStack(spacing: FLXSpacing.md) {
+                            Text("No books in this category")
+                                .flxFont(.body)
+                                .foregroundStyle(theme.colors.mutedForeground)
+                            FLXButton("Show all books", variant: .secondary) {
+                                categoryFilter = .all
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(FLXSpacing.xxl)
+                    } else {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
+                            spacing: FLXSpacing.lg
+                        ) {
+                            ForEach(filteredBooks) { book in
+                                BookTile(
+                                    book: book,
+                                    onOpen: { open(book) },
+                                    onEditMetadata: { editingBook = book },
+                                    onMoveToCategory: {
+                                        moveTarget = MoveTarget(books: [book])
+                                    },
+                                    onDelete: { pendingDelete = book }
+                                )
+                                .id(book.id)
+                            }
+                        }
+                        .padding(FLXSpacing.lg)
                     }
                 }
-                .padding(FLXSpacing.lg)
+                .task(id: books.count) { await runScrollBenchmarkIfNeeded(proxy) }
             }
-            .task(id: books.count) { await runScrollBenchmarkIfNeeded(proxy) }
         }
+    }
+
+    private var effectiveFilter: CategoryFilter {
+        if case .category(let category) = categoryFilter, !categories.contains(category) {
+            return .all
+        }
+        return categoryFilter
+    }
+
+    private var filteredBooks: [Book] {
+        effectiveFilter == .all ? books : books.filter { effectiveFilter.matches($0) }
     }
 
     private var deleteConfirmation: Binding<Bool> {
@@ -169,4 +238,9 @@ struct LibraryView: View {
         exit(0)
         #endif
     }
+}
+
+private struct MoveTarget: Identifiable {
+    let id = UUID()
+    let books: [Book]
 }

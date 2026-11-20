@@ -149,7 +149,6 @@ struct MetadataEditorView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Category.order) private var categories: [Category]
 
     let book: Book
 
@@ -208,12 +207,7 @@ struct MetadataEditorView: View {
                     }
 
                     formField("Category") {
-                        FLXPicker(category?.name ?? "No category", selection: $category) {
-                            Text("No category").tag(Category?.none)
-                            ForEach(categories) { item in
-                                Text(item.name).tag(Category?.some(item))
-                            }
-                        }
+                        CategoryPicker(selection: $category)
                     }
                 }
                 .padding(FLXSpacing.xl)
