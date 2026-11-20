@@ -5,7 +5,7 @@
 | Phase | P1 — Ingestion |
 | Depends on | 009, 010 |
 | Unblocks | 016 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** EPUB books import with spine order, chapter titles from the nav document, and a cover.
 
@@ -27,9 +27,14 @@
 
 ## Verification
 
-- [ ] Both fixtures import with correct chapter counts and titles
-- [ ] `grep '<' text.json` finds no markup
-- [ ] OPF spine order is respected even when filenames sort differently
+- [x] Both fixtures import with correct chapter counts and titles
+  `epub2`: `chapters=3 titles=["Розділ дев'ятий", "Розділ перший", "Розділ другий"]`
+  `epub3`: `chapters=3 titles=["Chapter Two", "Chapter One", "Heading Three"]`
+  `Test run with 35 tests in 6 suites passed` (`TEST SUCCEEDED`)
+- [x] `grep '<' text.json` finds no markup
+  `grep '<' /tmp/epub2-text.json /tmp/epub3-text.json` → no output, exit 1
+- [x] OPF spine order is respected even when filenames sort differently
+  `epub2` spine `ch09, ch01, ch02` (file-name order would be `ch01, ch02, ch09`), `epub3` spine `p2, p1, notes(linear="no"), p3` → 3 chapters in `p2, p1, p3` order, `notes` absent
 
 ## Notes
 
