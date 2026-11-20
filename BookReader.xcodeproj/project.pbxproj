@@ -121,6 +121,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 813D0C7B965630D79BEA72E4 /* Build configuration list for PBXNativeTarget "BookReader" */;
 			buildPhases = (
+				5A1D9C0E4F2B7A6D8C3E1F04 /* Design lint */,
 				C4D373A88AE706F5AD9922DB /* Sources */,
 				F423D0B5B48E845C7B62DE47 /* Resources */,
 			);
@@ -185,6 +186,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		5A1D9C0E4F2B7A6D8C3E1F04 /* Design lint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Design lint";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"${SRCROOT}/Scripts/design-lint.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8FD59FD72E3719B427F7D264 /* Sources */ = {
