@@ -1,13 +1,14 @@
 import SwiftData
 import SwiftUI
-import UIKit
 
 /// Library root. T017 replaces the simple rows with the adaptive cover grid.
 struct LibraryView: View {
     @Environment(\.flxTheme) private var theme
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Book.importedAt, order: .reverse) private var books: [Book]
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
+    @State private var pendingDelete: Book?
 
     var body: some View {
         VStack(spacing: FLXSpacing.xl) {
@@ -48,6 +49,18 @@ struct LibraryView: View {
         // The toast icon takes the environment tint: emerald for success, destructive
         // while a failure is on screen. Everything else uses explicit theme tokens.
         .tint(failureToast == nil ? theme.colors.tint : theme.colors.destructive)
+        .confirmationDialog(
+            "Delete \(pendingDelete?.title ?? "book")?",
+            isPresented: deleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete book", role: .destructive) {
+                if let book = pendingDelete { delete(book) }
+            }
+            Button("Cancel", role: .cancel) { pendingDelete = nil }
+        } message: {
+            Text("Its source, extracted text, cover and caches will be removed. This cannot be undone.")
+        }
     }
 
     private var emptyState: some View {
@@ -65,42 +78,44 @@ struct LibraryView: View {
 
     private var importedBooks: some View {
         ScrollView {
-            LazyVStack(spacing: FLXSpacing.md) {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
+                spacing: FLXSpacing.lg
+            ) {
                 ForEach(books) { book in
-                    FLXCard {
-                        HStack(spacing: FLXSpacing.md) {
-                            cover(for: book)
-                            VStack(alignment: .leading, spacing: FLXSpacing.xs) {
-                                FLXCardTitle(book.title)
-                                FLXCardDescription(book.author ?? book.format.uppercased())
-                            }
-                            Spacer(minLength: 0)
-                        }
-                    }
+                    BookTile(
+                        book: book,
+                        onOpen: { open(book) },
+                        onEditMetadata: {},
+                        onMoveToCategory: {},
+                        onDelete: { pendingDelete = book }
+                    )
                 }
             }
-            .padding(FLXSpacing.xl)
+            .padding(FLXSpacing.lg)
         }
     }
 
-    @ViewBuilder
-    private func cover(for book: Book) -> some View {
-        if let path = book.coverPath, let image = UIImage(contentsOfFile: path) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 44, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-                .accessibilityHidden(true)
-        } else {
-            RoundedRectangle(cornerRadius: theme.radius.sm)
-                .fill(theme.colors.muted)
-                .frame(width: 44, height: 64)
-                .overlay {
-                    Image(systemName: "book.closed")
-                        .foregroundStyle(theme.colors.mutedForeground)
-                }
-                .accessibilityHidden(true)
+    private var deleteConfirmation: Binding<Bool> {
+        Binding(
+            get: { pendingDelete != nil },
+            set: { if !$0 { pendingDelete = nil } }
+        )
+    }
+
+    private func open(_ book: Book) {
+        // T025 opens the reader; recency is recorded now so the T023 sort has its input.
+        book.lastOpenedAt = .now
+        try? modelContext.save()
+    }
+
+    private func delete(_ book: Book) {
+        book.delete(from: modelContext)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
         }
+        pendingDelete = nil
     }
 }
