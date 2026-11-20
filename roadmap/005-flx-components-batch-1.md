@@ -5,7 +5,7 @@
 | Phase | P0 — Foundations |
 | Depends on | 002 |
 | Unblocks | 006, 008 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The four components that carry the brand are available in the app target.
 
@@ -30,10 +30,10 @@
 
 ## Verification
 
-- [ ] Build succeeds
-- [ ] `.primary` renders `#10B981` with black text; `.secondary` renders `#F2EDDC` with black text
-- [ ] `.outline` visually shows its stroke — confirming why design-spec §2 bans it
-- [ ] Matches `design/index.html` › SwiftUI implementation contract › FlexNative mapping — same order, same states, tonal separation without borders
+- [x] Build succeeds — `xcodebuild -scheme BookReader -destination 'generic/platform=iOS Simulator' build` → BUILD SUCCEEDED; `design-lint: clean`
+- [x] `.primary` renders `#10B981` with black text; `.secondary` renders `#F2EDDC` with black text — simulator screenshot sampled: primary fill `(16,185,129)` with `(0,0,0)` glyphs; secondary fill `(242,237,220)` with `(0,0,0)` glyphs
+- [x] `.outline` visually shows its stroke — confirming why design-spec §2 bans it — outline button on a card (`#1B1B1B`) sampled 1409 pixels of `(18,18,18)` stroke; on the canvas the same stroke is invisible
+- [x] Matches `design/index.html` › SwiftUI implementation contract › FlexNative mapping — same order, same states, tonal separation without borders — screenshot shows primary → secondary → ghost → link → destructive, card `#1B1B1B` with no visible stroke, badges emerald/milk with text, root tabs emerald-tinted. `@swiftui-flx/ios-tab-view` is not a registry item: FlexNative ships Tab View as native SwiftUI guidance, so `FLXTabView` is a thin native `TabView` wrapper (verified rendering the 3-tab scratch root).
 
 ## Notes
 
