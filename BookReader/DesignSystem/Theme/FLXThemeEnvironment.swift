@@ -1,7 +1,7 @@
 import SwiftUI
 
 private struct FLXThemeKey: EnvironmentKey {
-    static let defaultValue: FLXTheme = .default
+    static let defaultValue: FLXTheme = .ember
 }
 
 extension EnvironmentValues {

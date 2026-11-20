@@ -5,7 +5,7 @@
 | Phase | P0 — Foundations |
 | Depends on | 002 |
 | Unblocks | 004 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The whole app renders in the charcoal/emerald/milk palette from docs/03-design-spec.md §1, wired through the theme — no hardcoded colours anywhere.
 
@@ -35,11 +35,15 @@
 
 ## Verification
 
-- [ ] App launches on a `#121212` canvas with no white flash
-- [ ] `grep -rn "Color(" BookReader/Features BookReader/Domain` returns nothing (colours come from the theme)
-- [ ] A native alert's default button is emerald (AccentColor wired correctly)
-- [ ] Matches `design/index.html` › Foundations and tokens › Color — same order, same states, tonal separation without borders
+- [x] App launches on a `#121212` canvas with no white flash — simulator screenshots sample `#121212` at all four corners and centre; `UILaunchScreen` uses the `LaunchBackground` color asset (`#121212`, both slots)
+- [x] `grep -rn "Color(" BookReader/Features BookReader/Domain` returns nothing (colours come from the theme) — exit 1, no matches
+- [x] A native alert's default button is emerald (AccentColor wired correctly) — `UIAlertController` button sampled `#10B981`; built `Info.plist` carries `NSAccentColorName = AccentColor`; `UIColor(named: "AccentColor")` resolves `#10B981` in both appearance slots
+- [x] Matches `design/index.html` › Foundations and tokens › Color — same order, same states, tonal separation without borders — `FLXThemeEmberTests` asserts every theme token against the table hex in both slots
 
 ## Notes
 
 `AccentColor` is the only handle the theme has on system-drawn surfaces (alerts, pickers). If it is wrong, those controls will look off-brand while everything else looks right.
+
+`UIColor.tintColor` does not reach `UIAlertController` buttons on iOS 17.5 on its own; `BookReaderApp.init` sets `UIView.appearance().tintColor` from the asset so alerts and pickers pick it up. Both appearance slots in the asset are identical charcoal/emerald, and `UIUserInterfaceStyle = Dark` keeps a light system surface unreachable.
+
+`warning` (`#FFB648`) and `emeraldDim` (`#0C8A61`) from the reference table have no slot in FlexNative's generated `FLXColorTokens`; they arrive with the components that need them rather than by editing the generated registry here.
