@@ -5,7 +5,7 @@
 | Phase | P0 — Foundations |
 | Depends on | 005, 006, 007 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Three tabs (Library / Listening / Settings) with independent navigation stacks, the ember theme applied at the root, and a docked mini-player slot.
 
@@ -34,10 +34,10 @@
 
 ## Verification
 
-- [ ] Tabs switch and each keeps its own back stack
-- [ ] No tab shows a bordered container or a default system separator
-- [ ] Build + launch on simulator, no console warnings about the environment
-- [ ] Matches `design/index.html` › SwiftUI implementation contract › Theme once at the root — same order, same states, tonal separation without borders
+- [x] Tabs switch and each keeps its own back stack — on iPhone 15 / iOS 17.5: push "Listening detail", tab to Library (root), tab back to Listening → detail still pushed; same for Settings
+- [x] No tab shows a bordered container or a default system separator — tab and navigation bars configured opaque with `shadowColor == canvas`; screenshots show no hairline; content uses `FLXEmpty` + tonal fills only
+- [x] Build + launch on simulator, no console warnings about the environment — `** BUILD SUCCEEDED **`; 106-line unified-log capture, 0 matches for SwiftUI/AttributeGraph/SwiftData warnings
+- [x] Matches `design/index.html` › SwiftUI implementation contract › Theme once at the root — `WindowGroup { RootTabView().flxTheme(.ember) }` is the single call; `Scripts/design-lint.sh` → `design-lint: clean`
 
 ## Notes
 
