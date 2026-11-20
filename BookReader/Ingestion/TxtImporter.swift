@@ -81,7 +81,8 @@ enum TxtImporter {
 
     /// ICU sentence breaking covers initials, decimals and quotes. T015 swaps in the
     /// curated en/uk segmenter when the import pipeline is wired.
-    private static func sentences(in paragraph: String, bookID: UUID, chapter: Int) -> [Sentence] {
+    /// Shared with `EpubImporter` until T015 replaces ICU breaking with the curated segmenter.
+    static func sentences(in paragraph: String, bookID: UUID, chapter: Int) -> [Sentence] {
         var texts: [String] = []
         paragraph.enumerateSubstrings(in: paragraph.startIndex..., options: .bySentences) { substring, _, _, _ in
             guard let text = substring?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return }
