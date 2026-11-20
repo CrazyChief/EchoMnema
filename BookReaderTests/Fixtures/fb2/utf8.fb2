@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description>
+  <title-info>
+    <book-title>Кобзар</book-title>
+    <author>
+      <first-name>Тарас</first-name>
+      <last-name>Шевченко</last-name>
+    </author>
+    <lang>uk</lang>
+    <coverpage>
+      <image l:href="#cover.png"/>
+    </coverpage>
+  </title-info>
+</description>
+<body>
+  <title><p>Кобзар</p></title>
+  <section>
+    <title><p>Розділ перший</p></title>
+    <epigraph>
+      <p>І чужому научайтесь, й свого не цурайтесь.</p>
+    </epigraph>
+    <p>Реве та стогне Дніпр широкий.</p>
+    <poem>
+      <title><p>Думи мої</p></title>
+      <stanza>
+        <p>Серце в'яне, нудить світом.</p>
+      </stanza>
+    </poem>
+    <cite>
+      <p>Наша дума, наша пісня не вмре, не загине.</p>
+    </cite>
+    <section>
+      <title><p>Пісня</p></title>
+      <p>Зоре моя вечірняя.</p>
+    </section>
+  </section>
+  <section>
+    <title><p>Розділ другий</p></title>
+    <p>Мені тринадцятий минало.</p>
+  </section>
+</body>
+<binary id="cover.png" content-type="image/png">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMQaHD4DwADRAHQMo9CfwAAAABJRU5ErkJggg==</binary>
+<binary id="inline-broken.png" content-type="image/png">!!! this is not base64 and must never be decoded !!!</binary>
+</FictionBook>
