@@ -7,9 +7,12 @@ BookReader is an iOS 17 SwiftUI app (bundle `com.crazychief.bookreader`) that im
 ## Rules that apply to every task
 
 - One `roadmap/NNN-*.md` file is the contract. Read it fully, and finish its dependencies first (`roadmap/TASKS.md`).
+- Every new task is an every new branch where all the implementation should land until done. Only then merge the branch into master.
 - Done means every **Verification** box is ticked with real output — and, for UI tasks, the **Design contract** is satisfied. "It compiles" is not done.
 - Never estimate a model size or `ramClass`; these are measured facts.
 - iPhone first: never offer a capability on a device class where it does not measurably fit.
+- Every time use `ub-mode` skill.
+- If you see during execution that you're repeating yourself, your actions, or perform mechanical work which is possible to transfer to a script or a skill, then create a request in `docs/agents/requests.md` file. Keep it structural.
 
 ## Build and test
 
@@ -19,6 +22,21 @@ SwiftPM inside Xcode; there is no root `Package.swift`. `xcodebuild` is the only
 xcodebuild -scheme BookReader -destination 'generic/platform=iOS Simulator' build
 xcodebuild test -only-testing:BookReaderTests/<SuiteName>
 ```
+
+## Git
+
+> **HARD RULE**: UNDER ANY CIRCUMSTANCES DO NOT COMMIT INTO THE MASTER!!!
+
+### Branch naming convention
+
+1. Branch should start with `feature/` or `chore/` or `fix/` or `docs/` prefix
+2. Then the task number follows `XXX`, without any extras
+
+### Commit message convention
+
+1. Every commit message should start with `[XXX] `, where XXX is a task number
+2. No prose
+3. Only compressed translation of what have been done/achieved
 
 ## Details
 
