@@ -9,6 +9,15 @@
 
 **Objective.** Global defaults and per-book overrides are reachable and honest about storage.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Product screen blueprints › Settings and storage* · *Components and states › Lists and chapter rows*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Settings/SettingsView.swift`
@@ -26,6 +35,7 @@
 - [ ] Every setting persists and takes effect without relaunch (or says "applies to next play")
 - [ ] Storage numbers match the file system within 5 %
 - [ ] Purging audio keeps playback working (re-synthesises)
+- [ ] Matches `design/index.html` › Product screen blueprints › Settings and storage — same order, same states, tonal separation without borders
 
 ## Notes
 

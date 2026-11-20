@@ -9,6 +9,15 @@
 
 **Objective.** `DesignSystem/Tokens` and `DesignSystem/Theme` exist in the app target, unmodified, and the app still builds.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *SwiftUI implementation contract › FlexNative mapping* · *Foundations and tokens › Color*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create (via CLI): `BookReader/DesignSystem/Tokens/*` and `BookReader/DesignSystem/Theme/*`
@@ -24,6 +33,7 @@
 
 - [ ] Build succeeds with `Tokens` and `Theme` present
 - [ ] `grep -rn "static let background" BookReader/DesignSystem/Tokens` returns the token definition
+- [ ] Matches `design/index.html` › SwiftUI implementation contract › FlexNative mapping — same order, same states, tonal separation without borders
 
 ## Notes
 

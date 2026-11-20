@@ -9,6 +9,15 @@
 
 **Objective.** Three tabs (Library / Listening / Settings) with independent navigation stacks, the ember theme applied at the root, and a docked mini-player slot.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *SwiftUI implementation contract › Theme once at the root* · *Product and experience principles › Reading before chrome*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/App/BookReaderApp.swift`
@@ -28,6 +37,7 @@
 - [ ] Tabs switch and each keeps its own back stack
 - [ ] No tab shows a bordered container or a default system separator
 - [ ] Build + launch on simulator, no console warnings about the environment
+- [ ] Matches `design/index.html` › SwiftUI implementation contract › Theme once at the root — same order, same states, tonal separation without borders
 
 ## Notes
 

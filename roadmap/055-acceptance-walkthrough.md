@@ -9,6 +9,15 @@
 
 **Objective.** A script that proves each of R1–R18 works on device, with a pass/fail per line.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Anti-slop rules and five-dimension review* · *Anti-slop rules and five-dimension review › Design lint: banned by default*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `docs/09-acceptance.md`
@@ -24,6 +33,7 @@
 
 - [ ] Every R1–R18 has a recorded result
 - [ ] Any failure is filed as a task, not noted and forgotten
+- [ ] Matches `design/index.html` › Anti-slop rules and five-dimension review — same order, same states, tonal separation without borders
 
 ## Notes
 

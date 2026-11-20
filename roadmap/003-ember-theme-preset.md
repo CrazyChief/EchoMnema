@@ -9,6 +9,15 @@
 
 **Objective.** The whole app renders in the charcoal/emerald/milk palette from docs/03-design-spec.md §1, wired through the theme — no hardcoded colours anywhere.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Foundations and tokens › Color* · *Foundations and tokens › Typography* · *Content, localization, accessibility › Accessibility contract*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/DesignSystem/Theme/Presets/FLXTheme+Ember.swift`
@@ -29,6 +38,7 @@
 - [ ] App launches on a `#121212` canvas with no white flash
 - [ ] `grep -rn "Color(" BookReader/Features BookReader/Domain` returns nothing (colours come from the theme)
 - [ ] A native alert's default button is emerald (AccentColor wired correctly)
+- [ ] Matches `design/index.html` › Foundations and tokens › Color — same order, same states, tonal separation without borders
 
 ## Notes
 

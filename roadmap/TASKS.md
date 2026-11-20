@@ -2,6 +2,8 @@
 
 Each task is one focused work session: a single objective, the files it touches, numbered steps, and verification you can actually run. Tasks are deliberately small enough that a model with no context beyond its own task file can complete one without guessing.
 
+**Design is not optional.** Every UI task carries a **Design contract** block naming the exact anchors to read in [`../design/index.html`](../design/index.html) — the rendered, canonical visual system — with [`../docs/03-design-spec.md`](../docs/03-design-spec.md) as its implementation half (tokens, computed ratios, SwiftUI mapping, banned patterns). An implementation that satisfies the steps but ignores its design contract is not done.
+
 **Rule:** a task is done when every box under *Verification* is ticked with real output, not when the code compiles.
 
 ---
@@ -52,7 +54,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
 | [017](017-library-grid.md) | Build the library grid with generated covers | 016 | 018, 023, 024 |
-| [018](018-metadata-editor.md) | Add the metadata editor | 017 | 019, 020 |
+| [018](018-metadata-editor.md) | Add the book detail screen and metadata editor | 017 | 019, 020 |
 | [019](019-categories-crud.md) | Categories: create, rename, reorder, assign | 018 | 021 |
 | [020](020-tags-crud.md) | Tags with inline creation and autocomplete | 018 | 021 |
 | [021](021-filter-bar.md) | Compose category × tag × completion filters | 019, 020 | 022 |
@@ -76,11 +78,11 @@ Each task is one focused work session: a single objective, the files it touches,
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
 | [031](031-tts-protocol.md) | Define TTSEngine and a fake engine | 030 | 032, 039 |
-| [032](032-model-registry.md) | Model manifest, downloader and checksum | 031 | 033, 040, 051 |
+| [032](032-model-registry.md) | Model manifest, downloader, checksum and the model manager screen | 031 | 033, 040, 051 |
 | [033](033-piper-engine.md) | Implement the Piper/sherpa-onnx TTS engine (uk + en) | 032 | 034, 038, 047 |
 | [034](034-synthesis-queue.md) | Sentence queue: chunking, prefetch, cancellation, cache | 033 | 035, 045 |
 | [035](035-audio-graph.md) | Gapless audio graph and the transport | 034 | 036, 037 |
-| [036](036-now-playing.md) | Background audio, Now Playing, remote commands | 035 | — |
+| [036](036-now-playing.md) | Background audio, the Now Playing sheet and remote commands | 035 | — |
 | [037](037-rate-and-voice.md) | Speaking rate and voice selection | 035 | 038, 051 |
 | [038](038-supertonic-engine.md) | Implement the Supertonic 3 engine (primary TTS) | 033, 037 | — |
 
@@ -126,6 +128,7 @@ The shortest chain that determines when a book can be listened to end to end:
 001 project
 002 add FLX foundation
 003 ember theme
+004 shadow + design lint
 007 SwiftData schema
 008 app shell
 009 BookDocument
@@ -133,15 +136,16 @@ The shortest chain that determines when a book can be listened to end to end:
 012 EPUB import
 016 import service
 017 library grid
+018 book detail
 025 reader view
 027 highlight + autoscroll
 030 playback timeline
 031 TTSEngine protocol
-032 model registry
+032 model registry + manager screen
 033 Piper engine
 034 synthesis queue
 035 audio graph
-036 background audio
+036 background audio + Now Playing sheet
 039 translation protocol
 041 prompt builder
 042 prefetcher
@@ -161,10 +165,11 @@ Everything else either feeds this chain or can run in parallel:
 
 ## Definition of done (project level)
 
-1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R18.
+1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R18, **including the five-dimension design review**.
 2. A CP1251 Ukrainian novel is imported, translated to English (or read directly), and listened to for 30 minutes with the screen locked, resuming exactly where it stopped after a force-quit.
 3. The app reinstalls and re-signs on the owner's iPhone by following `docs/08-install-and-refresh.md` alone.
 4. Every model in `models.json` carries a `ramClass` that task 053 confirmed by measurement — no capability is offered on a device class where it does not fit.
+5. `Scripts/design-lint.sh` (task 004) is a build phase and passes on a clean build.
 
 ---
 

@@ -1,4 +1,4 @@
-# T036 — Background audio, Now Playing, remote commands
+# T036 — Background audio, the Now Playing sheet and remote commands
 
 | | |
 |---|---|
@@ -7,11 +7,21 @@
 | Unblocks | — |
 | Status | `todo` |
 
-**Objective.** Playback continues with the screen locked, and lock-screen / AirPods controls work.
+**Objective.** Playback continues with the screen locked, lock-screen / AirPods controls work, and the in-app Now Playing sheet exposes the same state.
+
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Product screen blueprints › Now Playing* · *Components and states › Playback controls*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
 
 ## Files
 
 - Create: `BookReader/Speech/NowPlayingController.swift`
+- Create: `BookReader/Features/Player/NowPlayingSheet.swift`
 - Modify: `BookReader/App/BookReaderApp.swift`
 
 ## Steps
@@ -20,12 +30,16 @@
 2. `MPRemoteCommandCenter`: play, pause, toggle, next/previous **sentence** (not ±15 s).
 3. Interruptions: pause on `.began`; resume on `.ended` only when `.shouldResume`. Route change `.oldDeviceUnavailable` → pause.
 4. Refresh Now Playing info on every sentence boundary (cheap fields only).
+5. Now Playing sheet — blueprint `design/index.html` › Product screen blueprints › Now Playing: cover → title, author, chapter → **sentence-tick** chapter progress → transport (previous / 56 pt play / next) → speed, voice, translation, chapter list. The cover breathes 1.0 ↔ 1.015 over 2.4 s only while speaking, and is static with Reduce Motion. Finishing the last sentence marks the book finished.
 
 ## Verification
 
 - [ ] 10 minutes of locked-screen playback with zero stalls on a physical device
 - [ ] AirPods play/pause and double-tap-next move the app's transport
 - [ ] Unplugging headphones pauses (does not blast the room)
+- [ ] The sheet's progress is sentence-based and never claims elapsed audio for the whole book
+- [ ] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
+- [ ] Matches `design/index.html` › Product screen blueprints › Now Playing — same order, same states, tonal separation without borders
 
 ## Notes
 

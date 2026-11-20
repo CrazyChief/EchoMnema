@@ -9,6 +9,15 @@
 
 **Objective.** A voice trained on the Mac becomes a selectable narrating voice on the phone, or is rejected with a specific reason.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Product screen blueprints › Voice studio* · *Components and states › Fields and selection controls*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Voices/VoiceLibraryView.swift`
@@ -30,6 +39,7 @@
 - [ ] A corrupt or foreign `.onnx` is rejected with a specific message and never appears in the picker
 - [ ] Deleting the active custom voice falls back to the preset voice mid-book without a crash
 - [ ] The imported voice survives relaunch and is selectable per book
+- [ ] Matches `design/index.html` › Product screen blueprints › Voice studio — same order, same states, tonal separation without borders
 
 ## Notes
 

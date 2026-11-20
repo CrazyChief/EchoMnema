@@ -9,6 +9,15 @@
 
 **Objective.** Speed 0.5–2.0× applied at sentence boundaries, and voice selection per book.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Components and states › Playback controls* · *Content, localization, accessibility › English and Ukrainian UI labels*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Modify: `BookReader/Domain/PlaybackCoordinator.swift`
@@ -26,6 +35,7 @@
 - [ ] 0.5× and 2.0× both sound correct and keep the highlight in sync
 - [ ] Switching voice mid-chapter does not restart the chapter
 - [ ] Picking a Ukrainian voice for an English book shows the mismatch badge
+- [ ] Matches `design/index.html` › Components and states › Playback controls — same order, same states, tonal separation without borders
 
 ## Notes
 

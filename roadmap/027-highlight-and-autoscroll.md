@@ -9,6 +9,15 @@
 
 **Objective.** The spoken sentence is visibly marked and the view follows it, and the user can break out of follow mode.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Components and states › Sentence highlight* · *Foundations and tokens › Motion*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Reader/HighlightController.swift`
@@ -26,6 +35,7 @@
 - [ ] Highlight advances in lockstep with the audio over a 5-minute passage
 - [ ] Manual scroll does not fight the autoscroll (no jitter)
 - [ ] Follow pill reappears only while follow mode is off and playback is running
+- [ ] Matches `design/index.html` › Components and states › Sentence highlight — same order, same states, tonal separation without borders
 
 ## Notes
 

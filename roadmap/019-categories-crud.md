@@ -9,6 +9,15 @@
 
 **Objective.** One primary category per book, manageable from the library and the metadata editor.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Components and states › Lists and chapter rows*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Library/CategoryPicker.swift`
@@ -26,6 +35,7 @@
 
 - [ ] Deleting a category containing 20 books leaves all 20 in the library
 - [ ] Chips in the library filter bar reflect the new order immediately
+- [ ] Matches `design/index.html` › Components and states › Lists and chapter rows — same order, same states, tonal separation without borders
 
 ## Notes
 

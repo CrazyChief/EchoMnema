@@ -9,6 +9,15 @@
 
 **Objective.** The reader can move between chapters and open at any chapter or sentence.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Components and states › Lists and chapter rows* · *Product screen blueprints › Reader*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Reader/ChapterListSheet.swift`
@@ -26,6 +35,7 @@
 - [ ] Jumping to chapter 7 scrolls so the first sentence sits 35 % from the top
 - [ ] Chapter sheet highlights the current chapter
 - [ ] Back to library restores the grid scroll position
+- [ ] Matches `design/index.html` › Components and states › Lists and chapter rows — same order, same states, tonal separation without borders
 
 ## Notes
 

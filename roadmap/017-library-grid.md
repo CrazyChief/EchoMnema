@@ -9,6 +9,15 @@
 
 **Objective.** Imported books appear as a 2-column cover grid at 60 fps, with a deterministic placeholder cover when the file has none.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Product screen blueprints › Library* · *Components and states › Book tile* · *Brand asset protocol › Honest missing-cover placeholder*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Library/LibraryView.swift`
@@ -29,6 +38,7 @@
 - [ ] 60 books scroll without dropped frames on a physical iPhone
 - [ ] Covers render in < 150 ms after first paint; no `UIImage(contentsOfFile:)` on the main thread
 - [ ] Deleting from the context menu removes the row and the files on disk
+- [ ] Matches `design/index.html` › Product screen blueprints › Library — same order, same states, tonal separation without borders
 
 ## Notes
 

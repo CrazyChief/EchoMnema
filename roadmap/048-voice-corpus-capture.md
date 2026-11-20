@@ -9,6 +9,15 @@
 
 **Objective.** The user can record a 20–30 minute corpus in the app, resume it across sessions, and export a training-ready archive.
 
+## Design contract
+
+**Visual source of truth:** [`../design/index.html`](../design/index.html) — open it before writing any view. **Implementation half:** [`../docs/03-design-spec.md`](../docs/03-design-spec.md) — tokens, computed ratios, SwiftUI mapping, banned patterns.
+
+- **Read in the reference:** *Product screen blueprints › Voice studio*
+- **Tokens only.** No literal colours, spacing or radii; the theme is applied once at the root (`03-design-spec.md` §3).
+- **Three rules:** no borders · one emerald fill per viewport · the book is the interface.
+- **Banned** (§8.1): `.outline` variant · `Color(red:` · hand-set `.font(.system(` outside `FLXReading` · manual `.shadow(` or `.overlay(…stroke`. The design-lint build step fails on these.
+
 ## Files
 
 - Create: `BookReader/Features/Voices/VoiceStudioView.swift`
@@ -31,6 +40,7 @@
 - [ ] `metadata.csv` line count equals recorded passages, Ukrainian text byte-identical after a round trip
 - [ ] Exported ZIP opens on the Mac with Piper's expected layout
 - [ ] Zero network requests during capture or export (assert with a proxy or a request-log test)
+- [ ] Matches `design/index.html` › Product screen blueprints › Voice studio — same order, same states, tonal separation without borders
 
 ## Notes
 
