@@ -5,7 +5,7 @@
 | Phase | P1 — Ingestion |
 | Depends on | 009, 010 |
 | Unblocks | 016 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** A plain-text book becomes a BookDocument with paragraphs and, where the file allows, chapters.
 
@@ -24,8 +24,8 @@
 
 ## Verification
 
-- [ ] Fixture imports with the expected chapter/paragraph counts
-- [ ] A 5 MB TXT imports in < 2 s in a release build
+- [x] Fixture (CP1251, `uk-novel.txt`) imports as 3 chapters / 5 paragraphs / 10 sentences, first `Місто прокидалося поволі.`, last `Дош ущух.` — `xcodebuild test -only-testing:BookReaderTests/TxtImporterTests` → 7 tests passed, `TEST SUCCEEDED` (iPhone 15, iOS 17.5)
+- [x] 5 MB TXT imports in 0.810 s in a release build (`-configuration Release ENABLE_TESTABILITY=YES`, `importsFiveMegabytesInUnderTwoSeconds`, 30 000+ sentences); 0.864 s in debug
 
 ## Notes
 
