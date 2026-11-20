@@ -65,7 +65,15 @@ struct ImportButton: View {
                 return
             }
             guard let value = ProcessInfo.processInfo.environment["BOOKREADER_IMPORT_FILES"] else { return }
-            importFiles(value.split(separator: ":").map { URL(fileURLWithPath: String($0)) })
+            // Relative entries resolve inside the app's Documents, which lets a
+            // physical-device run seed files without knowing the container UUID.
+            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            importFiles(
+                value.split(separator: ":").map { entry in
+                    let path = String(entry)
+                    return path.hasPrefix("/") ? URL(fileURLWithPath: path) : documents.appendingPathComponent(path)
+                }
+            )
         }
         #endif
     }

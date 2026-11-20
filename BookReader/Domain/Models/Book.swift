@@ -12,6 +12,8 @@ final class Book {
     var coverPath: String?
     var sourceLanguage: String
     var importedAt: Date
+    /// Bumped when metadata or the extracted cover changes; key for derived thumbnails.
+    var updatedAt: Date = Date.now
     var lastOpenedAt: Date?
     var wordCount: Int
 
@@ -40,6 +42,7 @@ final class Book {
         coverPath: String? = nil,
         sourceLanguage: String,
         importedAt: Date = .now,
+        updatedAt: Date = .now,
         lastOpenedAt: Date? = nil,
         wordCount: Int = 0
     ) {
@@ -52,6 +55,7 @@ final class Book {
         self.coverPath = coverPath
         self.sourceLanguage = sourceLanguage
         self.importedAt = importedAt
+        self.updatedAt = updatedAt
         self.lastOpenedAt = lastOpenedAt
         self.wordCount = wordCount
     }
@@ -59,7 +63,12 @@ final class Book {
 
 extension Book {
     /// iOS 17 SwiftData does not apply `.cascade` on `ModelContext.delete`, so remove owned rows first.
+    /// The book folder holds source, extracted text, cover and future caches; all of it goes.
     func delete(from context: ModelContext) {
+        let directory = URL(fileURLWithPath: sourcePath).deletingLastPathComponent()
+        if directory.lastPathComponent == id.uuidString {
+            try? FileManager.default.removeItem(at: directory)
+        }
         for chapter in chapters { context.delete(chapter) }
         progress.map(context.delete)
         settings.map(context.delete)

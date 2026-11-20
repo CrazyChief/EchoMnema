@@ -1,13 +1,15 @@
 import SwiftData
 import SwiftUI
-import UIKit
 
 /// Library root. T017 replaces the simple rows with the adaptive cover grid.
 struct LibraryView: View {
     @Environment(\.flxTheme) private var theme
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Book.importedAt, order: .reverse) private var books: [Book]
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
+    @State private var pendingDelete: Book?
+    @State private var benchmarkStarted = false
 
     var body: some View {
         VStack(spacing: FLXSpacing.xl) {
@@ -48,6 +50,18 @@ struct LibraryView: View {
         // The toast icon takes the environment tint: emerald for success, destructive
         // while a failure is on screen. Everything else uses explicit theme tokens.
         .tint(failureToast == nil ? theme.colors.tint : theme.colors.destructive)
+        .confirmationDialog(
+            "Delete \(pendingDelete?.title ?? "book")?",
+            isPresented: deleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete book", role: .destructive) {
+                if let book = pendingDelete { delete(book) }
+            }
+            Button("Cancel", role: .cancel) { pendingDelete = nil }
+        } message: {
+            Text("Its source, extracted text, cover and caches will be removed. This cannot be undone.")
+        }
     }
 
     private var emptyState: some View {
@@ -64,43 +78,76 @@ struct LibraryView: View {
     }
 
     private var importedBooks: some View {
-        ScrollView {
-            LazyVStack(spacing: FLXSpacing.md) {
-                ForEach(books) { book in
-                    FLXCard {
-                        HStack(spacing: FLXSpacing.md) {
-                            cover(for: book)
-                            VStack(alignment: .leading, spacing: FLXSpacing.xs) {
-                                FLXCardTitle(book.title)
-                                FLXCardDescription(book.author ?? book.format.uppercased())
-                            }
-                            Spacer(minLength: 0)
-                        }
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
+                    spacing: FLXSpacing.lg
+                ) {
+                    ForEach(books) { book in
+                        BookTile(
+                            book: book,
+                            onOpen: { open(book) },
+                            onEditMetadata: {},
+                            onMoveToCategory: {},
+                            onDelete: { pendingDelete = book }
+                        )
+                        .id(book.id)
                     }
                 }
+                .padding(FLXSpacing.lg)
             }
-            .padding(FLXSpacing.xl)
+            .task(id: books.count) { await runScrollBenchmarkIfNeeded(proxy) }
         }
     }
 
-    @ViewBuilder
-    private func cover(for book: Book) -> some View {
-        if let path = book.coverPath, let image = UIImage(contentsOfFile: path) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 44, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-                .accessibilityHidden(true)
-        } else {
-            RoundedRectangle(cornerRadius: theme.radius.sm)
-                .fill(theme.colors.muted)
-                .frame(width: 44, height: 64)
-                .overlay {
-                    Image(systemName: "book.closed")
-                        .foregroundStyle(theme.colors.mutedForeground)
-                }
-                .accessibilityHidden(true)
+    private var deleteConfirmation: Binding<Bool> {
+        Binding(
+            get: { pendingDelete != nil },
+            set: { if !$0 { pendingDelete = nil } }
+        )
+    }
+
+    private func open(_ book: Book) {
+        // T025 opens the reader; recency is recorded now so the T023 sort has its input.
+        book.lastOpenedAt = .now
+        try? modelContext.save()
+    }
+
+    private func delete(_ book: Book) {
+        book.delete(from: modelContext)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
         }
+        pendingDelete = nil
+    }
+
+    /// Physical-device frame check: 60 seeded books, scroll to the end and back.
+    private func runScrollBenchmarkIfNeeded(_ proxy: ScrollViewProxy) async {
+        #if DEBUG
+        guard ProcessInfo.processInfo.environment["BOOKREADER_SCROLL_BENCH"] != nil,
+              !benchmarkStarted,
+              books.count >= 60 else { return }
+        benchmarkStarted = true
+
+        try? await Task.sleep(for: .seconds(1))
+        let meter = ScrollBenchmark()
+        meter.start()
+
+        let forward = Array(stride(from: 0, to: books.count, by: 4))
+        let backward = Array(stride(from: books.count - 1, through: 0, by: -4))
+        for index in forward + backward {
+            guard !Task.isCancelled else { return }
+            withAnimation(.linear(duration: 0.45)) {
+                proxy.scrollTo(books[index].id, anchor: .top)
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+
+        meter.finish()
+        exit(0)
+        #endif
     }
 }
