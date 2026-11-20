@@ -5,7 +5,7 @@
 | Phase | P2 — Library UI |
 | Depends on | 016 |
 | Unblocks | 018, 023, 024 |
-| Status | `blocked` — code complete; physical frame run waits for the iPhone to come online |
+| Status | `done` |
 
 **Objective.** Imported books appear as a 2-column cover grid at 60 fps, with a deterministic placeholder cover when the file has none.
 
@@ -36,12 +36,13 @@
 
 ## Verification
 
-- [ ] 60 books scroll without dropped frames on a physical iPhone
-  **Blocked on device connectivity.** Signing now works (`security find-identity` → `Apple Development: Dmitry Danilov`; `xcodebuild -destination 'generic/platform=iOS'` → `BUILD SUCCEEDED`), but `devicectl` reports the iPhone 14 as `unavailable` / `tunnelState: unavailable` and there is no USB device attached. The device build is ready.
-  The DEBUG harness is ready: with `BOOKREADER_SCROLL_BENCH=1` and ≥60 books, `LibraryView` scrolls to the end and back over 15 s while `ScrollBenchmark` records every `CADisplayLink` interval and exits. Simulator run: `[T017BENCH] frames=941 seconds=15.67 avgFPS=60.0 hitchesOver20ms=0 maxFrameMs=16.7`. Connect/unlock the iPhone, then run the same seeded launch and replace this line with the physical output.
-  Simulator UI evidence: 60 books, 60 folders, two real covers; the grid scrolls to mid-list — [`017-library-grid.png`](../docs/evidence/017-library-grid.png), [`017-library-grid-scrolled.png`](../docs/evidence/017-library-grid-scrolled.png).
+- [x] 60 books scroll without dropped frames on a physical iPhone
+  Signed build installed on the iPhone 14 via `devicectl`; the app imported the 60 seeded files (`devicectl … --subdirectory 'Library/Application Support/Books'` → 60 folders). `BOOKREADER_SCROLL_BENCH=1` auto-scrolled the grid to the end and back for 15 s while recording every `CADisplayLink` interval:
+  `[T017BENCH] frames=928 seconds=15.45 avgFPS=60.0 hitchesOver20ms=0 maxFrameMs=16.8`.
+  The same harness on the simulator: `frames=941 seconds=15.67 avgFPS=60.0 hitchesOver20ms=0 maxFrameMs=16.7`.
+  Simulator UI: 60 books, 60 folders, two real covers; the grid scrolls to mid-list — [`017-library-grid.png`](../docs/evidence/017-library-grid.png), [`017-library-grid-scrolled.png`](../docs/evidence/017-library-grid-scrolled.png). Raw output and commands: [`017-scroll-bench.txt`](../docs/evidence/017-scroll-bench.txt).
 - [x] Covers render in < 150 ms after first paint; no `UIImage(contentsOfFile:)` on the main thread
-  `xcodebuild test … -only-testing:BookReaderTests/LibraryGridTests` → `T017 thumbnail first decode: 29.140916 ms`, `T017 thumbnail cached read: 0.008875 ms`, 5 tests passed. The fixture is a 2400×3600 JPEG; ImageIO downsamples to 600 px in the `ThumbnailCache` actor. `grep -rn 'UIImage(contentsOfFile:' BookReader` → no matches. Covers use `.task(id: bookID + updatedAt)` and never decode in `body`.
+  `xcodebuild test … -only-testing:BookReaderTests/LibraryGridTests` → `T017 thumbnail first decode: 32.100083 ms`, `T017 thumbnail cached read: 0.00725 ms`, 5 tests passed. The fixture is a 2400×3600 JPEG; ImageIO downsamples to 600 px in the `ThumbnailCache` actor. `grep -rn 'UIImage(contentsOfFile:' BookReader` → no matches. Covers use `.task(id: bookID + updatedAt)` and never decode in `body`.
 - [x] Deleting from the context menu removes the row and the files on disk
   Long-press opens Open · Edit metadata · Move to category · Delete ([`017-context-menu.png`](../docs/evidence/017-context-menu.png)); the destructive confirmation names the files ([`017-delete-confirm.png`](../docs/evidence/017-delete-confirm.png)). Confirming "Delete book" changed `select count(*) from ZBOOK` from 60 → 59 and `Books/` directories from 60 → 59 ([`017-deleted.png`](../docs/evidence/017-deleted.png)). `LibraryGridTests.deletingBookRemovesRowAndFiles` asserts row + folder removal, and `deletingBookLeavesAnUnrelatedDirectoryAlone` guards the path check.
 - [x] Matches `design/index.html` › Product screen blueprints › Library — same order, same states, tonal separation without borders
