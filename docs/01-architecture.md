@@ -1,0 +1,265 @@
+# 01 — Architecture
+
+## 1. Shape of the app
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ Presentation (SwiftUI, MainActor)                                │
+│  LibraryView · ReaderView · PlayerBar/NowPlaying · ModelsView     │
+│  FiltersSheet · VoiceCloneSheet · SettingsView                    │
+└───────────────▲──────────────────────────────────────────────────┘
+                │ @Observable view models
+┌───────────────┴──────────────────────────────────────────────────┐
+│ Domain                                                           │
+│  PlaybackCoordinator (MainActor) — owns the CURSOR               │
+│  NarrationPipeline — sentence queue = f(cursor, mode)            │
+│  TranslationPrefetcher — keeps a translated window ahead         │
+└───┬─────────────┬──────────────┬──────────────┬──────────────────┘
+    │             │              │              │
+┌───▼──────┐ ┌────▼─────┐ ┌──────▼──────┐ ┌─────▼──────────┐
+│ Ingestion│ │ TTS      │ │ Translation │ │ Library store  │
+│ actor    │ │ actor    │ │ actor       │ │ (SwiftData)    │
+│ epub/txt │ │ Supertonic│ │ Apple /     │ │ books, tags,   │
+│ pdf/fb2  │ │ Piper    │ │ Qwen3 /     │ │ progress,      │
+│          │ │ Zonos3   │ │ TranslateGemma│ models       │
+└───┬──────┘ └────┬─────┘ └──────┬──────┘ └─────┬──────────┘
+    │             │              │              │
+┌───▼─────────────▼──────────────▼──────────────▼──────────────────┐
+│ Infrastructure                                                   │
+│  ONNX Runtime (mobile) · llama.cpp XCFramework · AVAudioEngine   │
+│  AVAudioSession + MPNowPlayingInfoCenter · FileManager · Crypto  │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+Rules that keep this honest:
+
+1. **One owner of the cursor.** `PlaybackCoordinator` is the only writer of `(chapter, sentence)`. TTS and translation read it; nothing else advances it.
+2. **Actors off the main thread.** Ingestion, TTS and translation are `actor`s. Main thread does UI + audio graph only.
+3. **Models are unloadable.** Each engine exposes `load()` / `unload()`; the coordinator unloads a model on memory warning or when idle > N minutes.
+4. **Cache-or-derive.** Extracted text, translated sentences and synthesised audio are all caches keyed by content hash. Deleting cache never loses a book.
+
+## 2. Xcode project layout
+
+```
+book_reader/
+├── BookReader.xcodeproj
+├── BookReader/
+│   ├── App/
+│   │   ├── BookReaderApp.swift
+│   │   ├── AppTheme.swift              // .flxTheme(.ember) applied here
+│   │   └── RootTabView.swift
+│   ├── DesignSystem/                   // FLX foundation + components (unmodified source)
+│   │   ├── Tokens/{FLXSpacing,FLXRadius,FLXBorderWidth,FLXOpacity,FLXTypography,FLXColors,FLXShadow}.swift
+│   │   ├── Theme/{Color+Dynamic,FLXTheme,FLXThemeEnvironment}.swift
+│   │   ├── Theme/Presets/FLXTheme+Ember.swift
+│   │   └── Components/FLX{Button,Card,Badge,List,Item,Search,Picker,Slider,Toggle,Sheet,Empty,ProgressView,TextField,TextEditor,SegmentedControl,Skeleton,Toast,TabView}.swift
+│   ├── Domain/
+│   │   ├── Models/                     // SwiftData @Model types
+│   │   ├── Cursor.swift                // SentenceRef, SentenceID
+│   │   ├── NarrationPipeline.swift
+│   │   ├── PlaybackCoordinator.swift
+│   │   └── TranslationPrefetcher.swift
+│   ├── Ingestion/
+│   │   ├── BookDocument.swift          // protocol + Chapter/Sentence/Paragraph
+│   │   ├── EncodingDetector.swift
+│   │   ├── TxtImporter.swift
+│   │   ├── EpubImporter.swift
+│   │   ├── Fb2Importer.swift
+│   │   ├── PdfImporter.swift
+│   │   ├── SentenceSegmenter.swift
+│   │   └── ImportService.swift
+│   ├── Speech/
+│   │   ├── TTSEngine.swift             // protocol: synthesize(text:voice:) -> PCM
+│   │   ├── SupertonicEngine.swift      // ONNX Runtime + Swift sample from supertonic/swift
+│   │   ├── PiperEngine.swift           // sherpa-onnx VITS
+│   │   ├── ZonosCloneEngine.swift      // Phase 6 spike only
+│   │   ├── AudioGraph.swift            // AVAudioEngine, gapless queue
+│   │   └── NowPlayingController.swift
+│   ├── Translation/
+│   │   ├── TranslationEngine.swift     // protocol
+│   │   ├── AppleTranslationEngine.swift
+│   │   ├── LlamaTranslationEngine.swift // Qwen3 GGUF via llama.swift
+│   │   ├── TranslateGemmaEngine.swift   // optional tier
+│   │   └── TranslationPrompt.swift     // context window + glossary + style
+│   ├── Models/                         // model asset management (not SwiftData models)
+│   │   ├── ModelManifest.swift
+│   │   ├── ModelRegistry.swift
+│   │   └── ModelDownloader.swift       // URLSession download, sha256 verify, disk layout
+│   ├── Features/
+│   │   ├── Library/ · Reader/ · Player/ · Filters/ · Voices/ · Settings/
+│   └── Resources/
+│       ├── models.json                 // manifest: ids, urls, sizes, sha256, RAM class, license
+│       └── Assets.xcassets             // AccentColor = #10B981
+├── BookReaderTests/
+├── BookReaderUITests/
+└── docs/ (this folder)
+```
+
+Dependencies (SPM): `ZIPFoundation`, `sherpa-onnx` (or ONNX Runtime XCFramework + thin wrapper), `llama.swift`. Nothing else.
+
+## 3. Data model
+
+```swift
+@Model final class Book {
+    @Attribute(.unique) var id: UUID
+    var title: String; var author: String?
+    var format: String            // epub | txt | pdf | fb2
+    var sourcePath: String        // Application Support/Books/<id>/source.<ext>
+    var textPath: String?         // normalized JSON of chapters
+    var coverPath: String?
+    var sourceLanguage: String    // BCP-47, e.g. "en"
+    var importedAt: Date
+    var lastOpenedAt: Date?
+    var wordCount: Int
+    var chapters: [Chapter]       // cascade delete
+    var categories: [Category]    // many-to-many
+    var tags: [Tag]               // many-to-many
+    var progress: ReadingProgress?
+    var settings: BookSettings?
+}
+
+@Model final class Chapter {
+    var index: Int; var title: String?
+    var sentenceIDs: [String]     // stable order
+    var wordCount: Int
+}
+
+@Model final class ReadingProgress {
+    var chapterIndex: Int
+    var sentenceIndex: Int
+    var audioSeconds: Double      // position inside the sentence
+    var updatedAt: Date
+    var finished: Bool
+}
+
+@Model final class Category { var name: String; var order: Int; var books: [Book] }
+@Model final class Tag      { var name: String; var color: String?; var books: [Book] }
+
+@Model final class BookSettings {              // per-book overrides
+    var ttsModelID: String?
+    var voiceID: String?
+    var translationEngine: String?  // apple | qwen3-1.7b | translategemma-4b | off
+    var targetLanguage: String?
+    var extraPrompt: String?
+    var speakingRate: Float
+}
+
+@Model final class VoiceProfile {              // cloned voice (F14)
+    var id: UUID; var name: String
+    var referencePath: String      // normalized 15–30 s wav
+    var engineID: String           // zonos3-mini
+    var createdAt: Date
+    var notes: String?
+}
+
+@Model final class InstalledModel {            // F8
+    var id: String                 // "supertonic-3", "qwen3-1.7b-q4km", "piper-uk-medium"
+    var kind: String               // tts | llm | voice
+    var version: String
+    var localPath: String
+    var bytes: Int64
+    var sha256: String
+    var installedAt: Date
+}
+```
+
+`TranslationCache` and audio cache are **files**, not SwiftData rows — they are large, hash-named and purgeable:
+
+```
+Application Support/
+├── Books/<bookID>/source.epub · text.json · cover.jpg
+├── Audio/<bookID>/<sentenceHash>.<voiceHash>.wav     (LRU, capped)
+├── Translations/<engineHash>/<sentenceHash>.txt       (bounded window per book)
+└── Models/<modelID>/ …
+```
+
+## 4. Sentence identity
+
+```swift
+struct SentenceID: Hashable, Codable {   // stable across app restarts
+    let bookID: UUID
+    let chapter: Int
+    let index: Int                        // position within chapter
+}
+// cache key = sha256(chapter+index+text+voiceID+engineID) — survives re-import of the same file
+```
+Progress is persisted as `SentenceID + audio offset`, so resume is exact even if the audio cache was purged.
+
+## 5. The narration pipeline (the core loop)
+
+```
+cursor ──▶ NarrationPipeline.step()
+              │  1. sentence = text(cursor)                    (original)
+              │     if mode == translate: sentence = cache ▸ prefetcher.wait(cursor)
+              │  2. audio = audioCache[hash] ▸ TTSEngine.synthesize(sentence)
+              │  3. enqueue audio into AudioGraph
+              │  4. enqueue (cursor, sentence) into HighlightQueue
+              ▼
+        AudioGraph plays gaplessly ──▶ playback position
+              │
+              └─▶ on sentence boundary: coordinator.advance()
+                     ├─ persist progress
+                     ├─ highlight follows
+                     ├─ prefetcher.ensureWindow(ahead: 12 sentences)
+                     └─ pipeline.prefetchAudio(depth: 3)
+```
+
+Parameters (tunable in Settings, defaults):
+
+| Parameter | Default | Rationale |
+|---|---|---|
+| Audio prefetch depth | 3 sentences | covers ~10–15 s of listening |
+| Translation lookahead | 12 sentences | ≥60 s of audio ahead of the voice |
+| Low-water blocking | 2 sentences | stop before the voice runs out of translated text |
+| Max cache audio | 500 MB | LRU purge |
+| Audio format | 24 kHz mono PCM in memory, WAV on disk | TTS native rate |
+
+Performance targets (verified in T053, not aspirations):
+
+- First audio after tapping Play: **< 1.5 s** warm, < 4 s cold (model load)
+- No audible gap between sentences (< 20 ms)
+- Translation lag never causes a pause after the first 30 s of playback
+- Steady-state memory: ≤ 1.9 GB with Qwen3-1.7B + TTS resident on an 8 GB device
+
+## 6. Engine protocols (the seams that de-risk the project)
+
+```swift
+protocol TTSEngine: AnyObject {
+    static var engineID: String { get }
+    var requiresModelID: String { get }
+    func load(progress: (Double) -> Void) async throws
+    func unload()
+    func voices() -> [Voice]                          // id, name, language, gender
+    func synthesize(_ text: String, voice: String, rate: Float) async throws -> [Float] // 24 kHz mono
+}
+
+protocol TranslationEngine: AnyObject {
+    static var engineID: String { get }
+    static var maxContextSentences: Int { get }       // 0 = not promptable (Apple)
+    func translate(_ sentences: [Sentence], context: TranslationContext) async throws -> [String]
+}
+// TranslationContext = { targetLanguage, previousSentences[], bookTitle, glossary[], extraPrompt }
+```
+
+Because both are protocols with a manifest-driven model ID, Q1 (Supertonic vs Piper), Q2 (clone or not) and Q3 (translation tier) are **configuration changes, not rewrites**. That is the point of the design.
+
+## 7. Background audio contract
+
+- `AVAudioSession` category `.playback`, mode `.spokenAudio`, `setActive(true)` on first play.
+- Keep the audio graph alive between sentences: silence-padded buffers, never tear down the engine on pause (resume must be instant).
+- `MPNowPlayingInfoCenter`: title, author, cover, elapsed/duration of the **chapter**, `MPNowPlayingInfoPropertyPlaybackRate`.
+- `MPRemoteCommandCenter`: play, pause, toggle, skip forward/back = **±1 sentence** (not ±15 s — sentence is the unit, D2).
+- Interruptions: pause on `.began`, resume only if we were playing on `.ended` with `.shouldResume`; route change to speaker → pause if headphones unplugged (standard behaviour, prevents public embarrassment).
+
+## 8. Test strategy
+
+| Layer | How |
+|---|---|
+| Importers | Fixture books per format (en + uk, utf-8 + cp1251), assert chapter/sentence counts and no mojibake |
+| Segmenter | Table-driven cases: "Mr. Smith", "e.g.", "1890-ті", «…», ellipses, abbreviations |
+| Cursor/pipeline | Simulated clock: assert advance/highlight/cache ordering without audio |
+| Engines | Protocol-level fakes; real models exercised manually on device (documented in T053) |
+| UI | XCUITest smoke: import → play → pause → resume → filter |
+| Audio | AVAudioEngine offline render to assert gapless concatenation |
+
+Anything requiring a real model runs **on hardware**, never in the simulator (MLX/ONNX GPU paths are device-only).

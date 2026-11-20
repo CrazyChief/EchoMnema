@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Ember is the complete SwiftUI and FlexNative design system for a personal, on-device multilingual audiobook reader.">
+  <title>Ember — Book Reader Design System</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #121212;
+      --card: #1B1B1B;
+      --popover: #232323;
+      --foreground: #ECECEC;
+      --muted-foreground: #A5A5A0;
+      --primary: #10B981;
+      --primary-foreground: #000000;
+      --secondary: #F2EDDC;
+      --secondary-foreground: #000000;
+      --accent: #12291F;
+      --accent-foreground: #10B981;
+      --muted: #1F1F1F;
+      --input: #1F1F1F;
+      --destructive: #FF6B5A;
+      --warning: #FFB648;
+      --emerald-dim: #0C8A61;
+      --border: #121212;
+      --ring: #10B981;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      --font-reading: ui-serif, "New York", Georgia, "Times New Roman", serif;
+      --font-code: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --text-body: 17px;
+      --text-small: 16px;
+      --text-title: clamp(56px, 11vw, 120px);
+      --text-section: clamp(32px, 5vw, 48px);
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-xxl: 32px;
+      --space-xxxl: 48px;
+      --radius-sm: 12px;
+      --radius-md: 14px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-xxl: 24px;
+      --radius-full: 9999px;
+      --content: 1184px;
+      --measure: 72ch;
+      --glow: 0 8px 18px rgb(16 185 129 / 32%);
+      --glow-strong: 0 8px 26px rgb(16 185 129 / 45%);
+      --glow-soft: 0 2px 10px rgb(16 185 129 / 18%);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--space-xl); }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-ui);
+      font-size: var(--text-body);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    a:hover { color: var(--primary); text-decoration-thickness: 2px; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 4px;
+    }
+    .skip-link {
+      position: absolute;
+      top: var(--space-lg);
+      left: var(--space-lg);
+      transform: translateY(-200%);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: var(--radius-md);
+      z-index: 10;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .wrap { width: min(calc(100% - 32px), var(--content)); margin-inline: auto; }
+    .measure { max-width: var(--measure); }
+    .muted { color: var(--muted-foreground); }
+    .emerald { color: var(--primary); }
+    .small { font-size: var(--text-small); }
+    .eyebrow {
+      margin: 0 0 var(--space-lg);
+      color: var(--primary);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, h4, p, ul, ol, figure { margin-top: 0; }
+    h1, h2, h3, h4 { line-height: 1.15; text-wrap: balance; }
+    h1 {
+      margin-bottom: var(--space-xl);
+      font-size: var(--text-title);
+      font-weight: 750;
+      letter-spacing: -.055em;
+    }
+    h2 { margin-bottom: var(--space-xl); font-size: var(--text-section); letter-spacing: -.035em; }
+    h3 { margin-bottom: var(--space-md); font-size: 24px; letter-spacing: -.02em; }
+    h4 { margin-bottom: var(--space-sm); font-size: 18px; }
+    p, li { orphans: 3; widows: 3; }
+    ul, ol { padding-left: 1.25em; }
+    li + li { margin-top: var(--space-sm); }
+    code { font-family: var(--font-code); font-size: .9em; }
+    :not(pre) > code {
+      padding: 2px 6px;
+      background: var(--muted);
+      color: var(--foreground);
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      margin: var(--space-lg) 0 0;
+      padding: var(--space-xl);
+      background: var(--background);
+      color: var(--foreground);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+    pre code { font-size: 15px; }
+
+    .hero { padding: 96px 0 64px; }
+    .hero .lede {
+      max-width: 62ch;
+      margin-bottom: var(--space-xxl);
+      color: var(--muted-foreground);
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.5;
+    }
+    .meta-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .meta-list li {
+      margin: 0;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--card);
+      border-radius: var(--radius-full);
+      color: var(--muted-foreground);
+      font-size: var(--text-small);
+    }
+    .hero-mark {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+      margin-top: 64px;
+    }
+    .hero-mark > div {
+      padding: var(--space-xl);
+      background: var(--card);
+      border-radius: var(--radius-lg);
+    }
+    .hero-mark strong { display: block; margin-bottom: var(--space-sm); }
+    .hero-mark p { margin: 0; color: var(--muted-foreground); font-size: var(--text-small); }
+
+    .toc {
+      margin-bottom: 64px;
+      padding: var(--space-xxl);
+      background: var(--card);
+      border-radius: var(--radius-xxl);
+    }
+    .toc h2 { margin-bottom: var(--space-lg); font-size: 24px; letter-spacing: -.02em; }
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md) var(--space-xxl);
+      margin: 0;
+      list-style: none;
+      counter-reset: contents;
+      padding: 0;
+    }
+    .toc li { margin: 0; counter-increment: contents; }
+    .toc a {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      color: var(--foreground);
+      text-decoration: none;
+    }
+    .toc a::before { content: counter(contents, decimal-leading-zero); color: var(--primary); }
+    .toc a:hover { color: var(--primary); }
+
+    main > section { margin-bottom: 96px; scroll-margin-top: var(--space-xl); }
+    .section-intro { margin-bottom: var(--space-xxl); color: var(--muted-foreground); }
+    .section-number { display: block; margin-bottom: var(--space-sm); color: var(--primary); font-size: var(--text-small); font-weight: 700; }
+    .rule-grid, .spec-grid, .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin: var(--space-xl) 0;
+    }
+    .rule, .spec, .screen-card {
+      padding: var(--space-xl);
+      background: var(--card);
+      border-radius: var(--radius-lg);
+    }
+    .rule > :last-child, .spec > :last-child, .screen-card > :last-child { margin-bottom: 0; }
+    .rule h3, .spec h3 { font-size: 20px; }
+    .rule p, .spec p, .screen-card p { color: var(--muted-foreground); }
+    .rule ul, .spec ul, .screen-card ul { color: var(--muted-foreground); }
+    .screen-card { background: var(--card); }
+    .screen-card h3 { color: var(--foreground); }
+    .screen-card .screen-label { display: block; margin-bottom: var(--space-md); color: var(--primary); font-size: var(--text-small); font-weight: 700; }
+    .callout {
+      margin: var(--space-xl) 0;
+      padding: var(--space-xl);
+      background: var(--accent);
+      color: var(--foreground);
+      border-radius: var(--radius-lg);
+    }
+    .callout > :last-child { margin-bottom: 0; }
+    .callout strong { color: var(--primary); }
+    .warning-callout { background: var(--popover); }
+    .warning-callout strong { color: var(--warning); }
+
+    .table-wrap { margin: var(--space-xl) 0; overflow-x: auto; border-radius: var(--radius-lg); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); font-size: var(--text-small); }
+    caption { padding: var(--space-lg) var(--space-xl); background: var(--card); color: var(--foreground); font-weight: 700; text-align: left; }
+    thead { background: var(--popover); }
+    th, td { padding: var(--space-lg); text-align: left; vertical-align: top; }
+    th { color: var(--foreground); font-weight: 650; }
+    td { color: var(--muted-foreground); }
+    td:first-child { color: var(--foreground); }
+    tbody tr:nth-child(even) { background: var(--muted); }
+    .token { white-space: nowrap; }
+    .swatch {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      margin-right: var(--space-md);
+      border-radius: var(--radius-sm);
+      vertical-align: middle;
+      box-shadow: inset 0 0 0 1px rgb(236 236 236 / 8%);
+    }
+    .swatch-background { background: var(--background); }
+    .swatch-card { background: var(--card); }
+    .swatch-popover { background: var(--popover); }
+    .swatch-foreground { background: var(--foreground); }
+    .swatch-muted-foreground { background: var(--muted-foreground); }
+    .swatch-primary { background: var(--primary); }
+    .swatch-secondary { background: var(--secondary); }
+    .swatch-accent { background: var(--accent); }
+    .swatch-muted { background: var(--muted); }
+    .swatch-destructive { background: var(--destructive); }
+    .swatch-warning { background: var(--warning); }
+    .swatch-emerald-dim { background: var(--emerald-dim); }
+
+    .type-sample { padding: var(--space-xl); background: var(--card); border-radius: var(--radius-lg); }
+    .type-sample + .type-sample { margin-top: var(--space-md); }
+    .type-sample p { margin-bottom: var(--space-sm); }
+    .type-large { font-size: 34px; font-weight: 700; line-height: 1.2; }
+    .type-title { font-size: 22px; font-weight: 600; line-height: 1.3; }
+    .type-headline { font-size: 17px; font-weight: 600; }
+    .type-body { font-size: 17px; }
+    .type-sub { font-size: 15px; color: var(--muted-foreground); }
+    .type-caption { font-size: 12px; color: var(--muted-foreground); }
+    .reading-sample {
+      max-width: 640px;
+      margin-top: var(--space-xl);
+      padding: clamp(24px, 5vw, 48px);
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      font-family: var(--font-reading);
+      font-size: 19px;
+      line-height: 1.55;
+    }
+    .reading-sample p { margin-bottom: var(--space-lg); }
+    .reading-sample .active-sentence {
+      display: block;
+      padding: var(--space-md);
+      background: rgb(16 185 129 / 12%);
+      border-radius: var(--space-sm);
+      color: var(--foreground);
+      box-shadow: var(--glow-soft);
+    }
+
+    .specimen {
+      margin-top: var(--space-lg);
+      padding: var(--space-xl);
+      background: var(--background);
+      border-radius: var(--radius-lg);
+    }
+    .button-row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; }
+    .ui-button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px var(--space-lg);
+      border-radius: var(--radius-md);
+      font-size: var(--text-small);
+      font-weight: 650;
+    }
+    .ui-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--glow); }
+    .ui-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+    .ui-ghost { background: var(--muted); color: var(--foreground); }
+    .ui-destructive { background: var(--destructive); color: var(--primary-foreground); }
+    .ui-link { min-height: 44px; padding-inline: 0; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+    .chip { display: inline-flex; min-height: 36px; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-full); font-size: 15px; }
+    .chip-active { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--glow-soft); }
+    .chip-neutral { background: var(--secondary); color: var(--secondary-foreground); }
+    .chip-muted { background: var(--muted); color: var(--muted-foreground); }
+    .field-sample { max-width: 480px; padding: var(--space-md) var(--space-lg); background: var(--input); border-radius: var(--radius-md); color: var(--muted-foreground); }
+    .progress-sample { height: 8px; margin-top: var(--space-lg); background: var(--muted); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-sample > span { display: block; width: 62%; height: 100%; background: var(--primary); border-radius: var(--radius-full); }
+    .toast-sample { display: flex; gap: var(--space-md); align-items: flex-start; padding: var(--space-lg); background: var(--popover); border-radius: var(--radius-md); }
+    .toast-dot { flex: 0 0 12px; width: 12px; height: 12px; margin-top: 7px; background: var(--primary); border-radius: 50%; box-shadow: var(--glow-soft); }
+    .book-specimen { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+    .book-cover {
+      display: flex;
+      aspect-ratio: 2 / 3;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--space-md);
+      background: linear-gradient(145deg, var(--accent), var(--background));
+      border-radius: var(--radius-lg);
+      color: var(--secondary);
+      font-family: var(--font-reading);
+      box-shadow: var(--glow-soft);
+    }
+    .book-cover .initials { font-family: var(--font-ui); font-size: 24px; color: var(--primary); }
+    .book-meta { min-width: 0; }
+    .book-meta strong, .book-meta span { display: block; }
+    .book-meta .two-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .book-meta .one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .transport { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; justify-content: center; }
+    .transport .ui-button { min-width: 96px; }
+    .transport .play { min-width: 64px; min-height: 56px; border-radius: var(--radius-full); box-shadow: var(--glow-strong); }
+    .empty-sample { padding: var(--space-xxl); background: var(--background); border-radius: var(--radius-lg); text-align: center; }
+    .empty-sample p { margin-bottom: var(--space-lg); color: var(--muted-foreground); }
+
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; padding-left: 28px; }
+    .checklist li::before { content: ""; position: absolute; left: 0; top: .65em; width: 12px; height: 12px; background: var(--primary); border-radius: 3px; box-shadow: var(--glow-soft); }
+    .ban-list { list-style: none; padding: 0; }
+    .ban-list li { position: relative; padding-left: 28px; }
+    .ban-list li::before { content: "×"; position: absolute; left: 0; color: var(--destructive); font-weight: 800; }
+    .source-list li { overflow-wrap: anywhere; }
+    .footer { padding: var(--space-xxxl) 0 64px; color: var(--muted-foreground); }
+    .footer p { margin-bottom: var(--space-sm); }
+
+    @media (max-width: 720px) {
+      .hero { padding-top: 64px; }
+      .hero-mark, .rule-grid, .spec-grid, .screen-grid, .toc ol { grid-template-columns: 1fr; }
+      .toc { padding: var(--space-xl); }
+      main > section { margin-bottom: 64px; }
+      th, td { padding: var(--space-md); }
+      .book-specimen { grid-template-columns: 96px minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @page { margin: 16mm; }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: #FFFFFF; color: #000000; font-size: 11pt; }
+      .wrap { width: 100%; max-width: none; }
+      .hero { padding: 0 0 12mm; }
+      .hero .lede, .muted, .section-intro, .rule p, .spec p, .screen-card p, .rule ul, .spec ul, .screen-card ul, .footer, td { color: #000000; }
+      h1 { font-size: 48pt; }
+      h2 { font-size: 24pt; break-after: avoid; }
+      h3, h4 { break-after: avoid; }
+      .toc { display: none; }
+      .rule, .spec, .screen-card, .type-sample, .reading-sample, .callout, .specimen, .empty-sample, .hero-mark > div { background: #FFFFFF; break-inside: avoid; }
+      .meta-list li { background: #FFFFFF; color: #000000; }
+      main > section { margin-bottom: 12mm; }
+      table { background: #FFFFFF; color: #000000; }
+      caption, thead, tbody tr:nth-child(even) { background: #FFFFFF; color: #000000; }
+      thead { display: table-header-group; }
+      tr, pre, .book-specimen { break-inside: avoid; }
+      pre { background: #FFFFFF; color: #000000; white-space: pre-wrap; overflow-wrap: anywhere; }
+      a { color: #000000; }
+      .skip-link { display: none; }
+      .swatch, .book-cover, .ui-primary, .ui-secondary, .chip, .toast-dot { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to design system</a>
+
+  <header class="hero wrap">
+    <p class="eyebrow">Book Reader · Design System 1.0</p>
+    <h1>Ember</h1>
+    <p class="lede">A dark room with one emerald lamp. A complete interface language for a personal SwiftUI audiobook reader that imports books, translates on device, and keeps the spoken sentence in view.</p>
+    <ul class="meta-list" aria-label="System scope">
+      <li>SwiftUI + FlexNative</li>
+      <li>iPhone first · adaptive iPad</li>
+      <li>Dark only</li>
+      <li>English + Ukrainian</li>
+      <li>On-device · single user</li>
+    </ul>
+    <div class="hero-mark" aria-label="Three generating rules">
+      <div><strong>No borders. Ever.</strong><p>Separation comes from tonal steps and light, not hairlines.</p></div>
+      <div><strong>Emerald is light.</strong><p>One primary action; glow marks what is active or alive.</p></div>
+      <div><strong>The book is the interface.</strong><p>Reading chrome recedes. Only the spoken sentence moves.</p></div>
+    </div>
+  </header>
+
+  <nav class="toc wrap" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#principles">Product and experience principles</a></li>
+      <li><a href="#foundations">Foundations and tokens</a></li>
+      <li><a href="#implementation">SwiftUI implementation contract</a></li>
+      <li><a href="#components">Components and states</a></li>
+      <li><a href="#screens">Product screen blueprints</a></li>
+      <li><a href="#content">Content, localization, accessibility</a></li>
+      <li><a href="#assets">Brand asset protocol</a></li>
+      <li><a href="#review">Anti-slop rules and five-dimension review</a></li>
+      <li><a href="#sources">Sources and open constraints</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" class="wrap">
+    <section id="principles" aria-labelledby="principles-title">
+      <span class="section-number">01</span>
+      <h2 id="principles-title">Product and experience principles</h2>
+      <p class="section-intro measure">Ember serves a private library, not a storefront. Its main job is to move from “choose a book” to “hear the right sentence” with no account, sync, social, analytics, or decorative detour. The interface must make powerful on-device machinery feel quiet and understandable.</p>
+      <div class="rule-grid">
+        <article class="rule">
+          <h3>Reading before chrome</h3>
+          <p>The reader owns the screen. Navigation fades to a minimal top bar and one docked player. Book content uses a serif face; app controls remain in the system sans.</p>
+        </article>
+        <article class="rule">
+          <h3>One obvious next action</h3>
+          <p>Only one filled emerald action may appear in a viewport. A book with progress offers <strong>Continue</strong> as primary and <strong>Start over</strong> as secondary; a new book offers <strong>Listen</strong>.</p>
+        </article>
+        <article class="rule">
+          <h3>Sentence-level continuity</h3>
+          <p>Playback, highlighting, translation, seeking, and resume all share the sentence as their unit. Progress survives relaunch and cache purges; remote controls and in-app controls reflect the same state.</p>
+        </article>
+        <article class="rule">
+          <h3>Honest system states</h3>
+          <p>Model downloads, unsupported instructions, translation delays, corrupt imports, missing text, and unavailable cloning are named in plain language. Never replace a failed operation with silence.</p>
+        </article>
+        <article class="rule">
+          <h3>Personal and private by default</h3>
+          <p>No account or upload affordances. Voice capture states that only the owner’s own voice may be cloned. Storage controls explain what can be purged and what will be regenerated.</p>
+        </article>
+        <article class="rule">
+          <h3>Capability before promise</h3>
+          <p>Voice options reflect installed models and supported languages. Cloning remains visibly unavailable until intelligible on-device Ukrainian narration from a reference clip is proven.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="foundations" aria-labelledby="foundations-title">
+      <span class="section-number">02</span>
+      <h2 id="foundations-title">Foundations and tokens</h2>
+      <p class="section-intro measure">All visual decisions resolve to a small semantic token set. Feature code consumes theme tokens rather than literal values. The ratios below are carried forward from the supplied design specification; they are not a claim of a new audit.</p>
+
+      <h3>Color</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable color token table">
+        <table>
+          <caption>Core palette and accessible pairings</caption>
+          <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use</th><th scope="col">Supplied contrast</th></tr></thead>
+          <tbody>
+            <tr><td><span class="swatch swatch-background" aria-hidden="true"></span><code>background</code></td><td class="token">#121212</td><td>Charcoal canvas and invisible compatibility border</td><td>—</td></tr>
+            <tr><td><span class="swatch swatch-card" aria-hidden="true"></span><code>card</code></td><td class="token">#1B1B1B</td><td>Cards, grouped surfaces</td><td>1.09:1 vs background; tonal separation only</td></tr>
+            <tr><td><span class="swatch swatch-popover" aria-hidden="true"></span><code>popover</code></td><td class="token">#232323</td><td>Sheets, toasts, elevated surfaces</td><td>1.10:1 vs card; tonal separation only</td></tr>
+            <tr><td><span class="swatch swatch-foreground" aria-hidden="true"></span><code>foreground</code></td><td class="token">#ECECEC</td><td>Primary text on canvas and cards</td><td>15.86:1 on background; 14.58:1 on card</td></tr>
+            <tr><td><span class="swatch swatch-muted-foreground" aria-hidden="true"></span><code>mutedForeground</code></td><td class="token">#A5A5A0</td><td>Authors, metadata, helper text</td><td>7.57:1 on background; 6.96:1 on card</td></tr>
+            <tr><td><span class="swatch swatch-primary" aria-hidden="true"></span><code>primary</code></td><td class="token">#10B981</td><td>One primary CTA, active state, tint, focus</td><td>Black on emerald: 8.28:1</td></tr>
+            <tr><td><code>primaryForeground</code></td><td class="token">#000000</td><td>Label on emerald</td><td>Always pair with primary</td></tr>
+            <tr><td><span class="swatch swatch-secondary" aria-hidden="true"></span><code>secondary</code></td><td class="token">#F2EDDC</td><td>Milk secondary actions and neutral chips</td><td>Black on milk: 17.92:1</td></tr>
+            <tr><td><code>secondaryForeground</code></td><td class="token">#000000</td><td>Label on milk</td><td>Always pair with secondary</td></tr>
+            <tr><td><span class="swatch swatch-accent" aria-hidden="true"></span><code>accent</code></td><td class="token">#12291F</td><td>Emerald-tinted selected rows</td><td>Use with accentForeground</td></tr>
+            <tr><td><code>accentForeground</code></td><td class="token">#10B981</td><td>Text on selected accent surface</td><td>Approximately 7.4:1 on accent</td></tr>
+            <tr><td><span class="swatch swatch-muted" aria-hidden="true"></span><code>muted</code> / <code>input</code></td><td class="token">#1F1F1F</td><td>Progress tracks, inactive surfaces, field fill</td><td>Not a text color</td></tr>
+            <tr><td><span class="swatch swatch-destructive" aria-hidden="true"></span><code>destructive</code></td><td class="token">#FF6B5A</td><td>Delete, stop recording, destructive feedback</td><td>Black on destructive: 7.50:1</td></tr>
+            <tr><td><span class="swatch swatch-warning" aria-hidden="true"></span><code>warning</code></td><td class="token">#FFB648</td><td>Warnings with explanatory text and symbol</td><td>Black on warning: 12.04:1</td></tr>
+            <tr><td><span class="swatch swatch-emerald-dim" aria-hidden="true"></span><code>emeraldDim</code></td><td class="token">#0C8A61</td><td>Pressed primary surface</td><td>Black on emeraldDim: 5.6:1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <strong>System tint is part of the theme.</strong> Set <code>AccentColor</code> in <code>Assets.xcassets</code> to <code>#10B981</code> so alerts, picker selections, and share surfaces cannot drift from the product palette. Both appearance slots use the same charcoal values; an OS appearance change must never reveal an unstyled light surface.
+      </div>
+
+      <h3>Typography</h3>
+      <div class="spec-grid">
+        <article class="spec">
+          <h3>UI: system sans only</h3>
+          <p>Use FlexNative typography tokens for all chrome. Do not introduce a display font or hand-set <code>.system</code> sizes in feature views.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable UI type scale">
+            <table>
+              <thead><tr><th scope="col">Token</th><th scope="col">Size / weight</th><th scope="col">Role</th></tr></thead>
+              <tbody>
+                <tr><td><code>largeTitle</code></td><td>34 / bold</td><td>Library header</td></tr>
+                <tr><td><code>title2</code></td><td>22 / semibold</td><td>Book title</td></tr>
+                <tr><td><code>headline</code></td><td>17 / semibold</td><td>Sections and chapter rows</td></tr>
+                <tr><td><code>body</code></td><td>17 / regular</td><td>Settings and sentence lists</td></tr>
+                <tr><td><code>subheadline</code></td><td>15 / regular</td><td>Author and metadata</td></tr>
+                <tr><td><code>caption</code></td><td>12 / regular</td><td>Badges and compact progress</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="spec">
+          <h3>Reading: system serif</h3>
+          <p>The book body is the one deliberate exception. Use <code>New York</code> through SwiftUI’s serif system design; no external font dependency.</p>
+          <ul>
+            <li>Adjustable size: <strong>16–26 pt</strong>; default <strong>19 pt</strong>.</li>
+            <li>Target line height: <strong>1.5–1.55×</strong>; paragraph spacing <strong>16 pt</strong>.</li>
+            <li>Maximum measure: <strong>640 pt</strong>, approximately 62–68 characters at default size.</li>
+            <li>App-controlled size coexists with Dynamic Type when “Use system size” is enabled.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="type-sample" aria-label="UI typography specimens">
+        <p class="type-large">Library</p>
+        <p class="type-title">Book title</p>
+        <p class="type-headline">Chapter 3 · The first snow</p>
+        <p class="type-body">A readable body row uses the system text style.</p>
+        <p class="type-sub">Author name · English to Ukrainian</p>
+        <p class="type-caption">CH. 3 · 24% LISTENED</p>
+      </div>
+      <div class="reading-sample" aria-label="Reading typography and active sentence specimen">
+        <p>It was already dark when the lamp came on. Nobody in the house had expected the winter to end so quietly.</p>
+        <span class="active-sentence">The first thing he noticed was the sound of the rain on the tin roof above the kitchen.</span>
+        <p style="margin-top:16px">He counted the minutes.</p>
+      </div>
+
+      <h3>Spacing and shape</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable spacing and radius tokens">
+        <table>
+          <caption>One rhythm for every feature</caption>
+          <thead><tr><th scope="col">Scale</th><th scope="col">Values</th><th scope="col">Application</th></tr></thead>
+          <tbody>
+            <tr><td>Spacing</td><td><code>xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · xxxl 48</code></td><td>Screen gutter 16; section gap 24; card padding 16</td></tr>
+            <tr><td>Radius</td><td><code>sm 12 · md 14 · lg 16 · xl 20 · xxl 24 · full 9999</code></td><td>Cards 16; buttons and inputs 14; chips full; sheets 24 at top</td></tr>
+            <tr><td>Touch targets</td><td><code>≥ 44 × 44 pt</code></td><td>Icon controls use padding and a rectangular content shape</td></tr>
+            <tr><td>Book covers</td><td><code>2:3</code></td><td>Full cover frame; no arbitrary crop of content-bearing artwork</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Elevation: glow, not gray shadow</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable elevation tokens">
+        <table>
+          <thead><tr><th scope="col">Level</th><th scope="col">Values</th><th scope="col">Where</th></tr></thead>
+          <tbody>
+            <tr><td><code>none</code></td><td>No shadow</td><td>Cards, lists, sheets, inputs</td></tr>
+            <tr><td><code>soft</code></td><td>10 radius · 18% primary · y 2</td><td>Selected chips, pressed covers</td></tr>
+            <tr><td><code>glow</code></td><td>18 radius · 32% primary · y 8</td><td>Primary CTA, playing mini player</td></tr>
+            <tr><td><code>glowStrong</code></td><td>26 radius · 45% primary · y 8</td><td>Now Playing transport, active sentence marker</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="measure muted">Attach glow only to an already filled and clipped opaque shape. This prevents SwiftUI from tracing label glyphs. Milk buttons never glow. Focus uses the <code>ring</code> token only as an accessibility affordance, not as a decorative card border.</p>
+
+      <h3>Iconography</h3>
+      <ul class="measure">
+        <li>Use one coherent <strong>SF Symbols</strong> family, default weight, and symbol rendering mode across each hierarchy level.</li>
+        <li>Ghost buttons carry icon actions; every icon-only control has an explicit accessibility label.</li>
+        <li>Pair unfamiliar symbols with visible text. Never use emoji as interface icons.</li>
+        <li>State never depends on the glyph’s color alone: playback changes icon and label; selected filters add a checkmark; completed chapters expose “Completed” to VoiceOver.</li>
+      </ul>
+
+      <h3>Motion</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable motion specifications">
+        <table>
+          <caption>Motion communicates state, not decoration</caption>
+          <thead><tr><th scope="col">Moment</th><th scope="col">Specification</th><th scope="col">Reduced Motion</th></tr></thead>
+          <tbody>
+            <tr><td>Button press</td><td>Opacity 0.7 + scale 0.98 · 120 ms</td><td>Instant state change</td></tr>
+            <tr><td>Glow on play</td><td>Opacity 0 → 0.32 · 200 ms</td><td>Static glow</td></tr>
+            <tr><td>Next sentence</td><td>Background fades · 160 ms; no slide</td><td>Instant</td></tr>
+            <tr><td>Autoscroll</td><td>320 ms ease-out; active sentence at 35% from top</td><td>Jump without animation</td></tr>
+            <tr><td>Sheets</td><td>Native SwiftUI presentation</td><td>System behavior</td></tr>
+            <tr><td>Speaking cover</td><td>Scale 1.0 ↔ 1.015 · 2.4 s ease-in-out loop</td><td>Static cover + glow</td></tr>
+            <tr><td>Skeleton</td><td>1.2 s linear shimmer</td><td>Static muted placeholder</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="measure">No parallax, confetti, spring overshoot, looping badges, or animated backgrounds. The breathing cover is the app’s only ambient motion.</p>
+    </section>
+
+    <section id="implementation" aria-labelledby="implementation-title">
+      <span class="section-number">03</span>
+      <h2 id="implementation-title">SwiftUI implementation contract</h2>
+      <p class="section-intro measure">FlexNative owns the component vocabulary. Ember owns its theme and a small reading extension. Feature views compose these pieces; they do not fork buttons, cards, fields, or shadows.</p>
+
+      <div class="rule-grid">
+        <article class="rule">
+          <h3>Theme once at the root</h3>
+          <p>Apply the Ember theme at the app root and keep <code>AccentColor</code> synchronized in the asset catalog.</p>
+          <pre tabindex="0" aria-label="SwiftUI theme setup"><code>struct BookReaderApp: App {
+  var body: some Scene {
+    WindowGroup {
+      RootTabView()
+        .flxTheme(.ember)
+    }
+  }
+}</code></pre>
+        </article>
+        <article class="rule">
+          <h3>Primary action pattern</h3>
+          <p>The component supplies shape and color; the theme extension supplies light. No feature-level color literal appears.</p>
+          <pre tabindex="0" aria-label="SwiftUI primary action"><code>FLXButton("Listen", variant: .primary) {
+  coordinator.play()
+}
+.flxShadow(.glow)
+.accessibilityHint("Starts narration from this book")</code></pre>
+        </article>
+      </div>
+
+      <h3>FlexNative mapping</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable FlexNative component mapping">
+        <table>
+          <caption>Use the stock component and theme; do not recreate it</caption>
+          <thead><tr><th scope="col">Need</th><th scope="col">Component</th><th scope="col">Contract</th></tr></thead>
+          <tbody>
+            <tr><td>Listen, Play, Save</td><td><code>FLXButton</code></td><td><code>.primary</code> + glow; black label; one per viewport</td></tr>
+            <tr><td>Start over, Cancel, Listen back</td><td><code>FLXButton</code></td><td><code>.secondary</code>; milk fill; never outline</td></tr>
+            <tr><td>Toolbar and icon actions</td><td><code>FLXButton</code></td><td><code>.ghost</code>; icon-only style with accessible name</td></tr>
+            <tr><td>Delete book, stop recording</td><td><code>FLXButton</code></td><td>Destructive role and confirmation where data is lost</td></tr>
+            <tr><td>Book tiles, grouped settings</td><td><code>FLXCard</code></td><td>Tonal step only; no stroke or gray shadow</td></tr>
+            <tr><td>Tags, category, language, model state</td><td><code>FLXBadge</code></td><td>Emerald active; milk neutral; text always present</td></tr>
+            <tr><td>Chapters and settings</td><td><code>FLXList</code> + <code>FLXItem</code></td><td>Leading symbol, title, supporting value, trailing state</td></tr>
+            <tr><td>Library search</td><td><code>FLXSearch</code></td><td>Native field behavior; emerald cancel action</td></tr>
+            <tr><td>Voice, language, engine</td><td><code>FLXPicker</code></td><td>Menu style; choices filtered to compatible languages</td></tr>
+            <tr><td>Rate and reading size</td><td><code>FLXSlider</code></td><td>Emerald track; value exposed as text</td></tr>
+            <tr><td>Auto-continue, follow mode</td><td><code>FLXToggle</code></td><td>Emerald on-state; visible text label</td></tr>
+            <tr><td>Translated / Interleaved / Original</td><td><code>FLXSegmentedControl</code></td><td>Three clearly named modes</td></tr>
+            <tr><td>Prompt, glossary, metadata</td><td><code>FLXTextEditor</code>, <code>FLXTextField</code></td><td>Input fill; no decorative stroke</td></tr>
+            <tr><td>Filters, capture, Now Playing</td><td><code>FLXSheet</code></td><td>Native sheet; 24 pt top corners; solid fallback for Reduce Transparency</td></tr>
+            <tr><td>Model download</td><td><code>FLXProgressView</code></td><td>Emerald on muted track; bytes and percentage in text</td></tr>
+            <tr><td>Import and operation feedback</td><td><code>FLXToast</code></td><td>Per-file success or failure; symbol + message</td></tr>
+            <tr><td>Loading, empty library, no results</td><td><code>FLXSkeleton</code>, <code>FLXEmpty</code></td><td>Specific state copy and one recovery action</td></tr>
+            <tr><td>Root navigation</td><td><code>FLXTabView</code></td><td>Library · Listening · Settings</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Reading extension</h3>
+      <p class="measure">Reading tokens live in one <code>FLXReading</code> namespace. They do not leak into UI chrome. Compute line spacing from the chosen size rather than treating line height and additional spacing as the same value.</p>
+      <pre tabindex="0" aria-label="SwiftUI reading token example"><code>enum FLXReading {
+  static let minSize: CGFloat = 16
+  static let maxSize: CGFloat = 26
+  static let defaultSize: CGFloat = 19
+  static let lineHeightFactor: CGFloat = 1.55
+  static let paragraphSpacing: CGFloat = 16
+  static let maxMeasure: CGFloat = 640
+
+  static func lineSpacing(for size: CGFloat) -> CGFloat {
+    size * (lineHeightFactor - 1)
+  }
+}
+
+Text(sentence.text)
+  .font(.system(size: readingSize, design: .serif))
+  .lineSpacing(FLXReading.lineSpacing(for: readingSize))
+  .foregroundStyle(theme.colors.foreground)</code></pre>
+
+      <div class="callout warning-callout">
+        <strong>No hidden theming escape hatch.</strong> The compatibility <code>border</code> token equals the canvas color, but that does not make outline components acceptable. The design ban is semantic: do not choose <code>.outline</code> in the first place.
+      </div>
+    </section>
+
+    <section id="components" aria-labelledby="components-title">
+      <span class="section-number">04</span>
+      <h2 id="components-title">Components and states</h2>
+      <p class="section-intro measure">Every component specification includes its content, interaction, accessibility, and failure behavior. A beautiful default state is not a finished component.</p>
+
+      <div class="spec-grid">
+        <article class="spec">
+          <h3>Buttons</h3>
+          <p><strong>Primary:</strong> emerald, black label, glow. <strong>Secondary:</strong> milk, black label, no glow. <strong>Ghost:</strong> quiet navigation and icons. <strong>Destructive:</strong> explicit irreversible action.</p>
+          <div class="specimen button-row" aria-label="Button variants">
+            <span class="ui-button ui-primary">Listen</span>
+            <span class="ui-button ui-secondary">Start over</span>
+            <span class="ui-button ui-ghost">Chapter list</span>
+            <span class="ui-button ui-destructive">Delete</span>
+            <span class="ui-button ui-link">Clear filters</span>
+          </div>
+          <ul>
+            <li>Pressed: 0.7 opacity, 0.98 scale, 120 ms; primary uses <code>emeraldDim</code>.</li>
+            <li>Disabled: muted surface and explanatory nearby text when the reason is not obvious.</li>
+            <li>Loading: retain label width, replace leading accessory with progress, prevent duplicate activation.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Badges and filter chips</h3>
+          <p>Chips compose category, tags, completion, and query. Active filters are removable and expose both selected state and action.</p>
+          <div class="specimen chip-row" aria-label="Chip variants">
+            <span class="chip chip-active">✓ Fiction · Remove</span>
+            <span class="chip chip-neutral">Ukrainian</span>
+            <span class="chip chip-muted">Unsorted</span>
+          </div>
+          <ul>
+            <li>Category is single-select; tags are multi-select.</li>
+            <li>“Clear” appears only when a filter is active.</li>
+            <li>Long names wrap within an auto-sized chip or truncate with the full name available to assistive technology.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Book tile</h3>
+          <p>Two-column adaptive iPhone grid, three columns on iPad. Cover ratio 2:3, title maximum two lines, author one line, progress ring only when progress exists, and a text “Done” badge when finished.</p>
+          <div class="specimen book-specimen">
+            <div class="book-cover" aria-label="Missing-cover placeholder specimen"><span class="initials">BT</span><span>Book title</span></div>
+            <div class="book-meta">
+              <strong class="two-line">Book title wraps to a maximum of two lines</strong>
+              <span class="muted one-line">Author name</span>
+              <span class="small emerald">24% listened</span>
+            </div>
+          </div>
+          <ul>
+            <li>Long-press: Open, Edit metadata, Move to category, Delete.</li>
+            <li>VoiceOver: “Title, Author, 24 percent listened.”</li>
+            <li>Thumbnails are pre-rendered and cached off the main thread.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Fields and selection controls</h3>
+          <p>Fields use the <code>input</code> fill with foreground text. Labels remain visible after entry; placeholder text is never the only label.</p>
+          <div class="specimen">
+            <div class="field-sample">Search title, author, tag, or category</div>
+          </div>
+          <ul>
+            <li>Keyboard focus receives the emerald ring; validation includes text, not just color.</li>
+            <li>Sliders expose rate or size as a visible localized value.</li>
+            <li>Apple Translation with an extra prompt shows: “This engine does not support extra instructions.”</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Lists and chapter rows</h3>
+          <p>Use <code>FLXItem</code> with chapter title, duration or progress, and completion state. Tapping opens sentence zero or the saved position according to resume mode.</p>
+          <ul>
+            <li>Current chapter is identified by text and a soft emerald surface.</li>
+            <li>Completion dot is decorative unless accompanied by an accessible “Completed” value.</li>
+            <li>Variable-length Ukrainian titles wrap; no undeclared clipping.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Progress and loading</h3>
+          <p>Progress is linear for downloads, sentence-based for chapter playback, and a ring for library completion. Skeletons appear only while structure is genuinely loading.</p>
+          <div class="specimen">
+            <span class="small">Downloading model · 62%</span>
+            <div class="progress-sample" aria-label="62 percent example"><span></span></div>
+          </div>
+          <ul>
+            <li>Downloads support cancel, resume, retry, and checksum failure.</li>
+            <li>Never show indeterminate motion as if it were measurable progress.</li>
+            <li>Reduced Motion replaces shimmer with a static muted surface.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Toasts and errors</h3>
+          <p>Report import results per file. Keep the library usable during batch import. A corrupt item never creates a half-imported book row.</p>
+          <div class="specimen toast-sample">
+            <span class="toast-dot" aria-hidden="true"></span>
+            <span><strong>Import complete</strong><br><span class="muted">One book added. Two files need attention.</span></span>
+          </div>
+          <ul>
+            <li>Success uses emerald plus a success symbol and message.</li>
+            <li>Failure uses destructive color plus a specific cause and next step.</li>
+            <li>Persistent blocking errors belong inline or in a sheet, not in a disappearing toast.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Empty and recovery states</h3>
+          <p>Name the situation and provide one useful next action. Never leave a blank grid or silent player.</p>
+          <div class="specimen empty-sample">
+            <h4>No books yet</h4>
+            <p>Import EPUB, TXT, PDF, or FB2 files to begin listening.</p>
+            <span class="ui-button ui-primary">Import books</span>
+          </div>
+          <ul>
+            <li>No results: “Nothing matches” + secondary “Clear filters.”</li>
+            <li>Scanned PDF: “This PDF has no selectable text. OCR isn’t supported.”</li>
+            <li>Missing model: Play opens the model download flow before playback.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Playback controls</h3>
+          <p>Previous sentence, Play/Pause, and Next sentence are the primary transport. Chapter skip is secondary. Speed changes apply at the next sentence boundary.</p>
+          <div class="specimen transport" aria-label="Playback control specimens">
+            <span class="ui-button ui-ghost">Previous sentence</span>
+            <span class="ui-button ui-primary play">Pause</span>
+            <span class="ui-button ui-ghost">Next sentence</span>
+          </div>
+          <ul>
+            <li>Play/Pause target is 56 pt in Now Playing and glows strongly while active.</li>
+            <li>Lock screen, AirPods, and app controls drive one coordinator and expose identical state.</li>
+            <li>Headphone unplug pauses; interruptions follow system resume policy.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
+          <h3>Sentence highlight</h3>
+          <p>Active text keeps the foreground color over 12% emerald. A small marker may glow strongly; text contrast does not change.</p>
+          <ul>
+            <li>Tap a sentence to seek; expose the action as “Read from this sentence.”</li>
+            <li>Autoscroll places the sentence 35% from the top and never fights direct manipulation.</li>
+            <li>Manual scroll cancels Follow and reveals a ghost “Follow” pill.</li>
+            <li>In translated mode, highlight the spoken translation; original text remains one tap away when enabled.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="screens" aria-labelledby="screens-title">
+      <span class="section-number">05</span>
+      <h2 id="screens-title">Product screen blueprints</h2>
+      <p class="section-intro measure">These are composition contracts, not marketing mockups. Each screen has a single job, explicit recovery states, and a defined relationship to the persistent playback session.</p>
+
+      <div class="screen-grid">
+        <article class="screen-card">
+          <span class="screen-label">ROOT TAB</span>
+          <h3>Library</h3>
+          <p><strong>Order:</strong> large title and search → active filter chips → adaptive book grid → mini player when a session exists → root tabs.</p>
+          <ul>
+            <li>Default sort is recently opened; search covers title, author, tags, and category with case- and diacritic-insensitive matching.</li>
+            <li>Import supports multiple files with per-file progress and failures.</li>
+            <li>Empty, importing, filtered-empty, and per-file error states use the components above.</li>
+            <li>Mini player glows only while playing and opens Now Playing.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">BOOK</span>
+          <h3>Book detail</h3>
+          <p><strong>Order:</strong> cover under a charcoal scrim → title and author → category, tag, language, and voice badges → one primary action → stats → chapters → book settings.</p>
+          <ul>
+            <li>No progress: primary “Listen.” Existing progress: primary “Continue from 24%” and secondary “Start over.”</li>
+            <li>Stats include chapters, words, and an estimated listening time labeled as an estimate.</li>
+            <li>Detail renders from persisted data; opening it never triggers parsing.</li>
+            <li>Deletion explains that source, extracted text, audio cache, and translation cache will be removed.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">READ + LISTEN</span>
+          <h3>Reader</h3>
+          <p><strong>Order:</strong> minimal top bar → serif chapter text with active sentence → docked player. Chrome fades on reading scroll without removing access to playback.</p>
+          <ul>
+            <li>Display modes: Translated only, Interleaved, Original with tap-to-translate.</li>
+            <li>Translation below the safe lookahead pauses before speech runs out and displays “Translating…”; it never switches language mid-sentence.</li>
+            <li>Seeking cancels in-flight work and restarts prefetch from the new cursor.</li>
+            <li>Chapter end offers the next chapter or a completion state, not an empty page.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">SHEET</span>
+          <h3>Now Playing</h3>
+          <p><strong>Order:</strong> full-height sheet → cover → title, author, chapter → chapter-level sentence progress → transport → speed, voice, translation, and chapter-list ghost actions.</p>
+          <ul>
+            <li>Chapter progress uses sentence ticks, not a misleading seconds-based book duration.</li>
+            <li>The cover breathes only while speaking; Reduced Motion uses a static glow.</li>
+            <li>Finishing the last sentence marks the book finished and presents a completion state.</li>
+            <li>Lock-screen metadata carries title, author, cover, chapter position, and playback rate.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">SHEET</span>
+          <h3>Filters</h3>
+          <p><strong>Order:</strong> single-select categories → multi-select tags → completion segmented control → sort picker → Clear link → primary “Show N books.”</p>
+          <ul>
+            <li>Facets combine with AND; selections within a facet combine with OR.</li>
+            <li>Result count updates as selections change and uses localized plural rules.</li>
+            <li>Filter state survives opening a book and returning.</li>
+            <li>Clear is hidden when no filter is active.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">SYSTEM</span>
+          <h3>Model manager</h3>
+          <p><strong>Order:</strong> compatible models by default → name, kind, size, RAM class, installed state → activation and deletion → optional “Show all.”</p>
+          <ul>
+            <li>License text appears before download; download rows expose progress, cancel, resume, and retry.</li>
+            <li>Checksum mismatch deletes the file and gives an explicit verification error.</li>
+            <li>Deleting an active model requires selecting a replacement.</li>
+            <li>Target languages are limited to the intersection supported by translation and active TTS.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">GATED CAPABILITY</span>
+          <h3>Voice capture</h3>
+          <p><strong>Order:</strong> own-voice notice → serif instructions → fixed passage card → 15–30 second recording and emerald waveform → Listen back → Save voice.</p>
+          <ul>
+            <li>Record is primary; Stop uses destructive styling. Audio is normalized, trimmed, and stored locally.</li>
+            <li>Saved profiles appear under “My voices” only when the cloning engine is available.</li>
+            <li>If the capability gate fails, show preset voices and an honest unavailable explanation; never simulate a successful clone.</li>
+            <li>No upload or sharing controls appear.</li>
+          </ul>
+        </article>
+
+        <article class="screen-card">
+          <span class="screen-label">ROOT TAB</span>
+          <h3>Settings and storage</h3>
+          <p><strong>Order:</strong> Reading → Narration → Translation → Models &amp; storage → About. Per-book overrides live with the book and identify their inherited value.</p>
+          <ul>
+            <li>Changing a global default never mutates a book with an explicit override.</li>
+            <li>Storage separates audio, translations, and models with individual sizes and purge actions.</li>
+            <li>Purge copy explains that caches can be regenerated and reading progress remains intact.</li>
+            <li>Advanced prefetch and cache values include units and safe ranges.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="content" aria-labelledby="content-title">
+      <span class="section-number">06</span>
+      <h2 id="content-title">Content, localization, accessibility</h2>
+      <p class="section-intro measure">The product’s language support is part of the interface, not a later translation pass. English and Ukrainian strings must expand, wrap, pluralize, and speak correctly through assistive technology.</p>
+
+      <h3>Voice and writing</h3>
+      <div class="rule-grid">
+        <article class="rule"><h3>Calm and specific</h3><p>Say what happened, what is preserved, and what the user can do next. Prefer “The model file failed verification. Download it again.” over “Something went wrong.”</p></article>
+        <article class="rule"><h3>No capability theater</h3><p>Do not claim a model is installed, a voice is cloned, a translation is ready, or OCR is possible unless that capability actually exists.</p></article>
+        <article class="rule"><h3>Units and estimates</h3><p>Label listening time as estimated, identify MB/GB and RAM classes, use localized percentages, and distinguish sentence progress from elapsed audio time.</p></article>
+        <article class="rule"><h3>One action per label</h3><p>Use verbs: Import books, Continue, Start over, Download model, Purge audio cache. Avoid vague “OK” or “Proceed” when a specific verb fits.</p></article>
+      </div>
+
+      <h3>English and Ukrainian UI labels</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable localization examples">
+        <table>
+          <caption>Seed vocabulary; store user-facing strings in a strings catalog</caption>
+          <thead><tr><th scope="col">English source</th><th scope="col">Ukrainian</th><th scope="col">Usage note</th></tr></thead>
+          <tbody>
+            <tr><td>Library</td><td lang="uk">Бібліотека</td><td>Root tab and large title</td></tr>
+            <tr><td>Listen</td><td lang="uk">Слухати</td><td>Primary action for a new book</td></tr>
+            <tr><td>Continue</td><td lang="uk">Продовжити</td><td>Resume from the persisted sentence</td></tr>
+            <tr><td>Start over</td><td lang="uk">Почати спочатку</td><td>Secondary action; confirm if progress is reset</td></tr>
+            <tr><td>Settings</td><td lang="uk">Налаштування</td><td>Root tab</td></tr>
+            <tr><td>Next sentence</td><td lang="uk">Наступне речення</td><td>Transport and VoiceOver label</td></tr>
+            <tr><td>Previous sentence</td><td lang="uk">Попереднє речення</td><td>Transport and VoiceOver label</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="measure">
+        <li>Use <code>Localizable.xcstrings</code> or the current Apple strings-catalog equivalent, locale-aware formatters, and plural variations. Never assemble sentences by concatenating translated fragments.</li>
+        <li>Size controls and list rows for the longer translation, not the English source. Variable labels wrap or truncate with the full value accessible.</li>
+        <li>Set the content language for book text so VoiceOver uses the intended pronunciation; keep navigation language aligned with the app locale.</li>
+        <li>Search uses case- and diacritic-insensitive folding. Importer encoding errors are separate from UI localization errors.</li>
+      </ul>
+
+      <h3>Accessibility contract</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable accessibility requirements">
+        <table>
+          <thead><tr><th scope="col">Area</th><th scope="col">Required behavior</th></tr></thead>
+          <tbody>
+            <tr><td>Dynamic Type</td><td>Lists and settings support through <code>.accessibility3</code>; reading size follows its slider or system sizing when enabled</td></tr>
+            <tr><td>VoiceOver</td><td>Book title, author, progress, chapter completion, model state, download progress, and every transport action have useful labels and values</td></tr>
+            <tr><td>Active sentence</td><td>Expose as a heading with “Sentence N of M”; announce changes without repeatedly interrupting narration</td></tr>
+            <tr><td>Touch</td><td>All targets at least 44 pt; no gesture-only essential action; long-press actions also available through detail controls</td></tr>
+            <tr><td>Color and contrast</td><td>Use supplied accessible pairs; state includes text, icon, or shape; glow is never the sole carrier of information</td></tr>
+            <tr><td>Reduced Motion</td><td>Remove breath, shimmer, fades, and animated scrolling while preserving state and hierarchy</td></tr>
+            <tr><td>Reduced Transparency</td><td>Sheets and cover scrims switch to solid charcoal surfaces</td></tr>
+            <tr><td>Focus</td><td>Visible emerald focus ring for external keyboard and switch navigation; logical reading order follows visual order</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="assets" aria-labelledby="assets-title">
+      <span class="section-number">07</span>
+      <h2 id="assets-title">Brand asset protocol</h2>
+      <p class="section-intro measure">Assets support the library and its playback state. They never turn the interface into a decorative editorial page, and they never misrepresent a real book or capability.</p>
+
+      <div class="rule-grid">
+        <article class="rule">
+          <h3>Real covers first</h3>
+          <p>Use a user-supplied or source-extracted cover when present. EPUB cover selection follows OPF <code>cover-image</code> metadata; FB2 decodes binary image data only for the cover. Render the full 2:3 content frame without an arbitrary crop.</p>
+        </article>
+        <article class="rule">
+          <h3>Honest missing-cover placeholder</h3>
+          <p>When no cover exists, derive a deterministic emerald–charcoal gradient from <code>hash(title)</code>, then add initials and title. It is a library placeholder, not a substitute image claimed to be the publisher’s cover.</p>
+        </article>
+        <article class="rule">
+          <h3>App icon</h3>
+          <p>Use a charcoal field with one ownable emerald mark: two restrained page curves joined by a single spoken-sentence line. No title text, cover collage, or tiny detail. Supply required platform sizes and dark/tinted variants from the same vector master.</p>
+        </article>
+        <article class="rule">
+          <h3>Generated graphics</h3>
+          <p>Waveforms, progress rings, sentence ticks, storage bars, and placeholders are built in SwiftUI or vector code. They are not generated photographs. SF Symbols remains the source for functional icons.</p>
+        </article>
+      </div>
+
+      <h3>File and asset-catalog rules</h3>
+      <ul class="measure">
+        <li>Store imported source and derived assets by book ID: <code>Books/&lt;id&gt;/source.&lt;ext&gt;</code>, <code>cover.jpg</code>, and derived thumbnails. Deleting a book removes its source, text, audio cache, and translation cache together.</li>
+        <li>Use lowercase semantic asset names such as <code>cover-placeholder</code> and <code>app-icon-ember</code>; keep editable vector masters with the design source.</li>
+        <li>Pre-render and cache cover thumbnails off the main thread. Preserve intrinsic aspect ratio and never decode full-size covers for every visible grid cell.</li>
+        <li>If an external asset is ever introduced, record its source page, author, and license in an <code>assets/credits.json</code> sidecar. Do not add stock-credit clutter to the product UI unless its terms require visible attribution.</li>
+        <li>No external imagery is required by this design-system document; its specimens are native HTML, CSS, and text.</li>
+      </ul>
+    </section>
+
+    <section id="review" aria-labelledby="review-title">
+      <span class="section-number">08</span>
+      <h2 id="review-title">Anti-slop rules and five-dimension review</h2>
+      <p class="section-intro measure">The release gate is behavioral as well as visual. A screen passes only when it remains coherent with real data, long Ukrainian strings, missing assets, unavailable models, and assistive technologies.</p>
+
+      <h3>Design lint: banned by default</h3>
+      <div class="rule-grid">
+        <ul class="ban-list">
+          <li><code>variant: .outline</code> anywhere in the app.</li>
+          <li>Literal colors or ad hoc spacing in feature and domain code.</li>
+          <li>Hand-set system fonts outside <code>FLXReading</code> and the design system.</li>
+          <li>Rounded-rectangle strokes, borders, or gray drop shadows in feature views.</li>
+          <li>Two filled primary buttons competing in one viewport.</li>
+        </ul>
+        <ul class="ban-list">
+          <li>Emoji, mixed icon families, or unlabeled icon-only controls.</li>
+          <li>Generic stock imagery, fabricated real book covers, or decorative people illustrations.</li>
+          <li>Parallax, confetti, springy layout, or motion without a state change.</li>
+          <li>Invented metrics, fake download progress, silent fallbacks, or placeholder success messages.</li>
+          <li>A light surface exposed by system appearance changes.</li>
+        </ul>
+      </div>
+
+      <h3>Five-dimension release review</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable five-dimension review scorecard">
+        <table>
+          <caption>Review every new screen and changed component against all five dimensions</caption>
+          <thead><tr><th scope="col">Dimension</th><th scope="col">Pass condition</th><th scope="col">Automatic failure</th></tr></thead>
+          <tbody>
+            <tr><td>1 · Visual consistency</td><td>Only semantic tokens; tonal separation; one primary action; approved radius, type, and glow levels</td><td>A new one-off color, border, font, card style, or shadow</td></tr>
+            <tr><td>2 · Information hierarchy</td><td>The next action is obvious; book content leads; metadata is secondary; one idea owns each section</td><td>Competing CTAs, decorative chrome overpowering text, or unexplained abbreviations</td></tr>
+            <tr><td>3 · Interaction and resilience</td><td>Default, pressed, loading, empty, error, offline, resume, and destructive paths have defined behavior</td><td>Dead controls, silent failure, fake progress, duplicate imports, or lost position</td></tr>
+            <tr><td>4 · Accessibility and localization</td><td>Contrast pairs, Dynamic Type, 44 pt targets, VoiceOver labels, Reduced Motion/Transparency, and Ukrainian expansion hold</td><td>Color-only state, clipped text, unlabeled controls, or animation that cannot be reduced</td></tr>
+            <tr><td>5 · SwiftUI fidelity</td><td>Stock FlexNative components, centralized tokens, native sheets, system fonts, shared playback state, and honest capability gating</td><td>Component forks, feature-level styling, independent playback state, or a UI promise unsupported by the engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rule-grid">
+        <article class="rule">
+          <h3>Before a component is accepted</h3>
+          <ul class="checklist">
+            <li>All content roles and states are specified.</li>
+            <li>Long and empty content have a declared layout fate.</li>
+            <li>Accessible name, value, hint, and focus order are defined.</li>
+            <li>Reduced Motion and Reduced Transparency behavior exists.</li>
+            <li>Tokens and stock components satisfy the design without a fork.</li>
+          </ul>
+        </article>
+        <article class="rule">
+          <h3>Before a product flow ships</h3>
+          <ul class="checklist">
+            <li>Import → open → play → pause → resume remains continuous.</li>
+            <li>Translation delay, model absence, and engine failure explain themselves.</li>
+            <li>Cold launch restores the exact sentence and playback offset.</li>
+            <li>Cache deletion preserves the book and its progress.</li>
+            <li>English and Ukrainian labels fit without hiding actions.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <span class="section-number">09</span>
+      <h2 id="sources-title">Sources and open constraints</h2>
+      <p class="section-intro measure">This system consolidates the four supplied product references. Product requirements and the existing Ember specification take precedence over generic visual defaults.</p>
+      <ol class="source-list measure">
+        <li><a href="00-analysis.md">00 — Analysis</a>: product requirements, platform constraints, language coverage, risks, and assumptions.</li>
+        <li><a href="01-architecture.md">01 — Architecture</a>: SwiftUI feature boundaries, sentence identity, playback coordination, model management, and persistence.</li>
+        <li><a href="02-features.md">02 — Feature specification</a>: library, reader, playback, translation, model, voice, progress, and settings behavior.</li>
+        <li><a href="03-design-spec.md">03 — Design specification</a>: Ember concept, color ratios, FlexNative mapping, typography, screens, motion, accessibility, and design lint.</li>
+      </ol>
+      <div class="callout warning-callout">
+        <strong>Remaining product constraint:</strong> on-device Ukrainian voice cloning is not yet a proven capability in the supplied analysis. The design supports capture and voice profiles, but the interface must keep the feature honestly gated until the device spike succeeds. This does not block the preset-voice reading experience.
+      </div>
+      <p class="measure muted">Confirmed scope: personal single-user iPhone app, adaptive iPad as a bonus, dark-only appearance, English and Ukrainian narration, DRM-free imports, no account or cloud sync, SwiftUI with FlexNative, system sans for UI, and system serif for reading.</p>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p><strong class="emerald">Ember</strong> · Book Reader Design System 1.0</p>
+    <p class="small">One canvas. One light. One sentence at a time.</p>
+  </footer>
+</body>
+</html>
