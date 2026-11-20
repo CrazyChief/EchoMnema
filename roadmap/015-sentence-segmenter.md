@@ -5,7 +5,7 @@
 | Phase | P1 — Ingestion |
 | Depends on | 009 |
 | Unblocks | 016 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Text splits into sentences that end on real boundaries in English and Ukrainian.
 
@@ -24,9 +24,13 @@
 
 ## Verification
 
-- [ ] All 20 cases pass
-- [ ] A 10 000-sentence chapter segments in < 300 ms
-- [ ] `«…»` and `“…”` never split a sentence
+- [x] All 20 cases pass
+  `xcodebuild test -only-testing:BookReaderTests/SentenceSegmenterTests` → `segments(_:) with 20 test cases passed`, 5 tests in 1 suite, `TEST SUCCEEDED` (iPhone 15 simulator).
+- [x] A 10 000-sentence chapter segments in < 300 ms
+  `tenThousandSentencesSegmentUnder300Milliseconds` → `10 000 sentences segmented in 0.112562 seconds`, suite passed in 0.144 s.
+- [x] `«…»` and `“…”` never split a sentence
+  `quotesNeverSplitASentence` asserts both quoted forms stay a single sentence; passed.
+- Full suite: `xcodebuild test` → 52 tests in 9 suites passed, `TEST SUCCEEDED`.
 
 ## Notes
 
