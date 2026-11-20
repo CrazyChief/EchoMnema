@@ -23,7 +23,7 @@
 
 ## Verification
 
-- [x] `xcodebuild test -only-testing:BookReaderTests/ModelSchemaTests` → passes: 2 tests, `TEST SUCCEEDED` on iOS 17.5 and iOS 18.0 simulators
+- [x] `xcodebuild test -scheme BookReader -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' -only-testing:BookReaderTests/ModelSchemaTests` → passes: 2 tests, `TEST SUCCEEDED` (also on iOS 17.5)
 - [x] Deleting a Book in a test removes its chapters (cascade verified): `deletingBookCascadesToChapters` asserts 0 books, chapters, progress and settings after delete
 
 ## Notes
