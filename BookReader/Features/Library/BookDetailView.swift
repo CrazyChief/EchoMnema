@@ -39,7 +39,7 @@ struct BookDetailView: View {
         .task(id: book.updatedAt) { await loadCover() }
         .onAppear { recordOpen() }
         .navigationDestination(isPresented: $reading) {
-            ReaderView(book: book, initialSentence: readerStart)
+            ReaderView(book: book, startAt: readerStart)
         }
         .flxSheet(isPresented: $showingEditor) {
             MetadataEditorView(book: book)

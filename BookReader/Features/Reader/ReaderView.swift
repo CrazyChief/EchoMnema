@@ -1,12 +1,14 @@
+import SwiftData
 import SwiftUI
 
 /// A chapter as read prose: every sentence is its own tappable, highlightable view.
 struct ReaderView: View {
     @Environment(\.flxTheme) private var theme
+    @Environment(\.modelContext) private var modelContext
 
     let book: Book
-    /// Chapter to open; the sentence only picks the chapter here (T028 adds exact resume).
-    let initialSentence: SentenceID?
+    /// Sentence to open at; nil opens at the chapter start.
+    let startAt: SentenceID?
     /// Spoken sentence supplied by playback in T027.
     let activeSentence: SentenceID?
     let onSeek: (SentenceID) -> Void
@@ -16,15 +18,22 @@ struct ReaderView: View {
     @State private var chapterIndex: Int?
     @State private var tappedSentence: SentenceID?
     @State private var didScrollToInitial = false
+    @State private var showingChapters = false
+    @State private var showingBookSettings = false
+    @State private var readingSize = FLXReading.defaultSize
+    /// Bumped on every chapter pick so re-picking the same chapter still scrolls.
+    @State private var scrollToken = 0
+
+    private static let chapterTopID = "reader-chapter-top"
 
     init(
         book: Book,
-        initialSentence: SentenceID? = nil,
+        startAt: SentenceID? = nil,
         activeSentence: SentenceID? = nil,
         onSeek: @escaping (SentenceID) -> Void = { _ in }
     ) {
         self.book = book
-        self.initialSentence = initialSentence
+        self.startAt = startAt
         self.activeSentence = activeSentence
         self.onSeek = onSeek
     }
@@ -44,48 +53,230 @@ struct ReaderView: View {
             }
         }
         .background(theme.colors.background.ignoresSafeArea())
-        .navigationTitle(chapterTitle)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Button {
+                    showingChapters = true
+                } label: {
+                    Text(chapterTitle)
+                        .flxFont(.headline)
+                        .foregroundStyle(theme.colors.foreground)
+                        .lineLimit(1)
+                }
+                .disabled(document == nil)
+                .accessibilityHint("Opens the chapter list")
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                typographyMenu
+                overflowMenu
+            }
+        }
+        .flxSheet(isPresented: $showingChapters) {
+            ChapterListSheet(book: book, currentChapter: chapterIndex ?? 0) { index in
+                jump(to: index)
+            }
+        }
+        .navigationDestination(isPresented: $showingBookSettings) {
+            BookDetailView(book: book)
+        }
         .task(id: book.textPath) { await load() }
+        #if DEBUG
+        .onAppear {
+            if ProcessInfo.processInfo.environment["BOOKREADER_SHOW_CHAPTERS"] != nil {
+                showingChapters = true
+            }
+        }
+        #endif
     }
 
+    // MARK: Toolbar
+
+    private var typographyMenu: some View {
+        Menu {
+            Button("Smaller", systemImage: "textformat.size.smaller") {
+                setReadingSize(readingSize - 2)
+            }
+            .disabled(readingSize <= FLXReading.minSize)
+
+            Button("Larger", systemImage: "textformat.size.larger") {
+                setReadingSize(readingSize + 2)
+            }
+            .disabled(readingSize >= FLXReading.maxSize)
+        } label: {
+            Text("A a")
+                .flxFont(.headline)
+                .foregroundStyle(theme.colors.foreground)
+        }
+        .accessibilityLabel("Reading size")
+    }
+
+    private var overflowMenu: some View {
+        Menu {
+            Button {
+                showingBookSettings = true
+            } label: {
+                Label("Book settings", systemImage: "slider.horizontal.3")
+            }
+
+            Toggle("Translate while reading", isOn: translateEnabled)
+        } label: {
+            Image(systemName: "ellipsis")
+                .flxFont(.body)
+                .foregroundStyle(theme.colors.foreground)
+        }
+        .accessibilityLabel("More")
+    }
+
+    /// The translate switch is persisted with the book now; the engines land in T039–T045.
+    private var translateEnabled: Binding<Bool> {
+        Binding(
+            get: { book.settings?.translationEngine != nil },
+            set: { enabled in
+                if let settings = book.settings {
+                    settings.translationEngine = enabled ? "apple" : nil
+                } else if enabled {
+                    let settings = BookSettings(translationEngine: "apple")
+                    modelContext.insert(settings)
+                    book.settings = settings
+                }
+                try? modelContext.save()
+            }
+        )
+    }
+
+    private func setReadingSize(_ size: CGFloat) {
+        readingSize = min(max(size, FLXReading.minSize), FLXReading.maxSize)
+    }
+
+    // MARK: Chapter content
+
     private func chapterContent(_ chapter: BookDocument.Chapter) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: FLXReading.paragraphSpacing) {
-                    ForEach(chapter.paragraphs.indices, id: \.self) { index in
-                        ParagraphView(
-                            paragraph: chapter.paragraphs[index],
-                            readingSize: readingSize,
-                            activeSentence: activeSentence ?? tappedSentence,
-                            onSeek: seek
-                        )
-                        .id(index)
+        VStack(spacing: 0) {
+            GeometryReader { geometry in
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            // Autoscroll's 35 % reading line: a chapter jump lands its
+                            // first sentence here instead of under the navigation bar.
+                            Color.clear
+                                .frame(height: max(0, geometry.size.height * 0.35 - FLXSpacing.lg))
+                                .id(Self.chapterTopID)
+
+                            LazyVStack(alignment: .leading, spacing: FLXReading.paragraphSpacing) {
+                                ForEach(chapter.paragraphs.indices, id: \.self) { index in
+                                    ParagraphView(
+                                        paragraph: chapter.paragraphs[index],
+                                        readingSize: readingSizeValue,
+                                        activeSentence: activeSentence ?? tappedSentence,
+                                        onSeek: seek
+                                    )
+                                    .id(index)
+                                }
+                            }
+                            .padding(.horizontal, FLXSpacing.lg)
+                            .padding(.vertical, FLXSpacing.lg)
+                            .frame(maxWidth: FLXReading.maxMeasure, alignment: .leading)
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                    .task(id: chapter.paragraphs.count) {
+                        await runBenchmarkIfNeeded(proxy, paragraphCount: chapter.paragraphs.count)
+                    }
+                    .task(id: "\(chapter.index)-\(scrollToken)") {
+                        await scroll(proxy, chapter: chapter)
                     }
                 }
-                .padding(.horizontal, FLXSpacing.lg)
-                .padding(.vertical, FLXSpacing.lg)
-                .frame(maxWidth: FLXReading.maxMeasure, alignment: .leading)
-                .frame(maxWidth: .infinity)
             }
-            .scrollIndicators(.hidden)
-            .task(id: chapter.paragraphs.count) {
-                await runBenchmarkIfNeeded(proxy, paragraphCount: chapter.paragraphs.count)
+
+            readerBar(chapter)
+        }
+    }
+
+    /// The docked player bar owns the secondary chapter skip. Long-pressing the
+    /// bar keeps the same actions reachable without aiming at a chevron.
+    private func readerBar(_ chapter: BookDocument.Chapter) -> some View {
+        let chapters = sortedChapters
+        let position = chapters.firstIndex { $0.index == chapter.index }
+        let previous = position.flatMap { $0 > 0 ? chapters[$0 - 1] : nil }
+        let next = position.flatMap { $0 + 1 < chapters.count ? chapters[$0 + 1] : nil }
+
+        return HStack(spacing: FLXSpacing.md) {
+            chapterSkipButton(
+                systemImage: "backward.end",
+                label: "Previous chapter",
+                enabled: previous != nil
+            ) {
+                if let previous { jump(to: previous.index) }
             }
-            .task(id: initialSentence) {
-                await scrollToInitial(proxy, chapter: chapter)
+
+            VStack(spacing: FLXSpacing.xs) {
+                Text("Chapter \((position ?? 0) + 1) of \(chapters.count)")
+                    .flxFont(.caption)
+                    .foregroundStyle(theme.colors.mutedForeground)
+                Text(chapter.title ?? "Chapter \(chapter.index + 1)")
+                    .flxFont(.subheadline)
+                    .foregroundStyle(theme.colors.foreground)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+
+            chapterSkipButton(
+                systemImage: "forward.end",
+                label: "Next chapter",
+                enabled: next != nil
+            ) {
+                if let next { jump(to: next.index) }
+            }
+        }
+        .padding(.horizontal, FLXSpacing.lg)
+        .padding(.vertical, FLXSpacing.sm)
+        .background(theme.colors.card)
+        .contextMenu {
+            if let previous {
+                Button("Previous chapter", systemImage: "backward.end") {
+                    jump(to: previous.index)
+                }
+            }
+            if let next {
+                Button("Next chapter", systemImage: "forward.end") {
+                    jump(to: next.index)
+                }
             }
         }
     }
 
-    private var readingSize: CGFloat {
+    private func chapterSkipButton(
+        systemImage: String,
+        label: String,
+        enabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .flxFont(.body)
+                .foregroundStyle(theme.colors.foreground)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+
+    private var sortedChapters: [BookDocument.Chapter] {
+        document?.chapters.sorted { $0.index < $1.index } ?? []
+    }
+
+    private var readingSizeValue: CGFloat {
         #if DEBUG
         if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_SIZE"],
            let value = Double(raw) {
             return min(max(CGFloat(value), FLXReading.minSize), FLXReading.maxSize)
         }
         #endif
-        return FLXReading.defaultSize
+        return readingSize
     }
 
     private var loading: some View {
@@ -130,23 +321,37 @@ struct ReaderView: View {
         onSeek(id)
     }
 
-    /// Opens at the persisted sentence: the lazy stack must realise its paragraph
-    /// before the sentence itself becomes a scroll target.
-    private func scrollToInitial(_ proxy: ScrollViewProxy, chapter: BookDocument.Chapter) async {
-        guard !didScrollToInitial,
-              let target = initialSentence,
-              target.chapter == chapter.index,
-              let paragraphIndex = chapter.paragraphs.firstIndex(where: { paragraph in
-                  paragraph.sentences.contains { $0.id == target }
-              })
-        else { return }
+    /// Every chapter pick goes through here, including the current chapter so
+    /// picking it returns the reader to the top.
+    private func jump(to index: Int) {
+        chapterIndex = index
+        tappedSentence = nil
+        scrollToken += 1
+    }
+
+    /// The lazy stack must realise the target paragraph before the sentence
+    /// itself becomes a scroll target.
+    private func scroll(_ proxy: ScrollViewProxy, chapter: BookDocument.Chapter) async {
+        await Task.yield()
+
+        guard !didScrollToInitial else {
+            proxy.scrollTo(Self.chapterTopID, anchor: .top)
+            return
+        }
         didScrollToInitial = true
 
-        await Task.yield()
-        proxy.scrollTo(paragraphIndex, anchor: .top)
-        try? await Task.sleep(for: .milliseconds(120))
-        guard !Task.isCancelled else { return }
-        proxy.scrollTo(target, anchor: .center)
+        if let startAt,
+           startAt.chapter == chapter.index,
+           let paragraphIndex = chapter.paragraphs.firstIndex(where: { paragraph in
+               paragraph.sentences.contains { $0.id == startAt }
+           }) {
+            proxy.scrollTo(paragraphIndex, anchor: .top)
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            proxy.scrollTo(startAt, anchor: UnitPoint(x: 0.5, y: 0.35))
+        } else {
+            proxy.scrollTo(Self.chapterTopID, anchor: .top)
+        }
     }
 
     #if DEBUG
@@ -206,9 +411,20 @@ struct ReaderView: View {
 
         if let loaded {
             let fallback = loaded.chapters.min { $0.index < $1.index }?.index
-            chapterIndex = initialSentence.flatMap { id in
+            var target = startAt.flatMap { id in
                 loaded.chapters.first(where: { $0.index == id.chapter })?.index
             } ?? fallback
+
+            #if DEBUG
+            if let raw = ProcessInfo.processInfo.environment["BOOKREADER_OPEN_CHAPTER"],
+               let index = Int(raw),
+               loaded.chapters.contains(where: { $0.index == index }) {
+                target = index
+            }
+            #endif
+
+            chapterIndex = target
+            scrollToken += 1
         }
     }
 }

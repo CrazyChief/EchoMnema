@@ -26,6 +26,10 @@ struct LibraryView: View {
     @State private var showingCategories = false
     @State private var moveTarget: MoveTarget?
     @State private var benchmarkStarted = false
+    /// The grid's first visible book; kept across navigation because opening a
+    /// book reorders "recent" and would otherwise shift the viewport.
+    @State private var gridTopBookID: UUID?
+    @State private var returnAnchorID: UUID?
     #if DEBUG
     @State private var debugReaderOpened = false
     #endif
@@ -144,7 +148,7 @@ struct LibraryView: View {
             case .detail(let book):
                 BookDetailView(book: book)
             case .resume(let book, let position):
-                ReaderView(book: book, initialSentence: position.sentenceID)
+                ReaderView(book: book, startAt: position.sentenceID)
             case .read(let book):
                 ReaderView(book: book)
             }
@@ -168,6 +172,13 @@ struct LibraryView: View {
             if case .category(let category) = filters.category, !ids.contains(category.persistentModelID) {
                 filters.category = .all
             }
+        }
+        .onChange(of: route) { _, newValue in
+            // Returning from detail: opening the book reordered "recent", so
+            // pin the book that was at the top before it moved.
+            guard newValue == nil, let anchor = returnAnchorID else { return }
+            returnAnchorID = nil
+            gridTopBookID = anchor
         }
     }
 
@@ -217,6 +228,7 @@ struct LibraryView: View {
                         }
                     }
                 }
+                .scrollPosition(id: $gridTopBookID, anchor: .top)
                 .task(id: books.count) { await runScrollBenchmarkIfNeeded(proxy) }
             }
         }
@@ -228,6 +240,7 @@ struct LibraryView: View {
                 tile(book)
             }
         }
+        .scrollTargetLayout()
         .padding(FLXSpacing.lg)
     }
 
@@ -297,6 +310,7 @@ struct LibraryView: View {
     }
 
     private func open(_ book: Book) {
+        returnAnchorID = gridTopBookID
         stampOpen(book)
         route = .detail(book)
     }
@@ -307,6 +321,7 @@ struct LibraryView: View {
             open(book)
             return
         }
+        returnAnchorID = gridTopBookID
         stampOpen(book)
         route = .resume(book, position)
     }

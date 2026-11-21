@@ -5,7 +5,7 @@
 | Phase | P3 — Reader |
 | Depends on | 025 |
 | Unblocks | 028 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The reader can move between chapters and open at any chapter or sentence.
 
@@ -32,10 +32,14 @@
 
 ## Verification
 
-- [ ] Jumping to chapter 7 scrolls so the first sentence sits 35 % from the top
-- [ ] Chapter sheet highlights the current chapter
-- [ ] Back to library restores the grid scroll position
-- [ ] Matches `design/index.html` › Components and states › Lists and chapter rows — same order, same states, tonal separation without borders
+- [x] Jumping to chapter 7 scrolls so the first sentence sits 35 % from the top
+  On the iPhone 15 simulator the Chapter 7 first line starts at 949 px; the reading viewport is 309–2130 px (nav-bar bottom to player-bar top). `(949 − 309) / (2130 − 309) = 0.3515` → **35.2 %** ([`026-chapter-jump.png`](../docs/evidence/026-chapter-jump.png), [`026-measure.txt`](../docs/evidence/026-measure.txt)). The same line lands for Chapter 8 after the forward skip ([`026-next-chapter.png`](../docs/evidence/026-next-chapter.png)).
+- [x] Chapter sheet highlights the current chapter
+  The Chapter 7 row carries the 12 % primary surface while the other seven stay on the canvas; the row also exposes its word count and a completion dot with an accessible value ([`026-chapter-sheet.png`](../docs/evidence/026-chapter-sheet.png)).
+- [x] Back to library restores the grid scroll position
+  Captured before pushing detail and after popping: both show `seed-22` over `seed-19` as the top row, so opening the book no longer shifts the viewport when "recent" reorders ([`026-library-scroll-before.png`](../docs/evidence/026-library-scroll-before.png), [`026-library-scroll-after.png`](../docs/evidence/026-library-scroll-after.png)). Pixel compare: 4 px anchor-rounding shift, no item change.
+- [x] Matches `design/index.html` › Components and states › Lists and chapter rows — same order, same states, tonal separation without borders
+  `FLXList` + `FLXItem` rows in chapter order, leading book symbol, wrapping title, word-count value, trailing completion dot, and one soft emerald current surface — no strokes or separators. `Scripts/design-lint.sh` → `design-lint: clean`; full suite `xcodebuild test` → **112 tests in 18 suites passed**, `TEST SUCCEEDED`.
 
 ## Notes
 
