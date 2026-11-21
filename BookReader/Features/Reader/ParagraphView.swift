@@ -25,6 +25,7 @@ struct ParagraphView: View {
 
 private struct SentenceView: View {
     @Environment(\.flxTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let sentence: Sentence
     let readingSize: CGFloat
@@ -40,8 +41,16 @@ private struct SentenceView: View {
                 if isActive {
                     RoundedRectangle(cornerRadius: theme.radius.sm, style: .continuous)
                         .fill(theme.colors.primary.opacity(0.12))
+                        .overlay(alignment: .leading) {
+                            // 3 pt leading marker, the only glow on the reading surface.
+                            Capsule()
+                                .fill(theme.colors.primary)
+                                .frame(width: FLXReading.markerWidth)
+                                .flxShadow(.glowStrong)
+                        }
                 }
             }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isActive)
             .contentShape(Rectangle())
             .onTapGesture { onSeek(sentence.id) }
             .onLongPressGesture(minimumDuration: 0.5) { copy() }

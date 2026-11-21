@@ -15,6 +15,7 @@ enum TxtImporter {
         var chapters: [BookDocument.Chapter] = []
         var currentTitle: String? = title
         var currentParagraphs: [Paragraph] = []
+        var sentenceIndex = 0
 
         for paragraph in paragraphs {
             if isChapterHeading(paragraph) {
@@ -30,10 +31,16 @@ enum TxtImporter {
                 }
                 currentTitle = paragraph
                 currentParagraphs = []
+                sentenceIndex = 0
             } else {
-                currentParagraphs.append(
-                    Paragraph(sentences: sentences(in: paragraph, bookID: bookID, chapter: chapters.count))
+                let paragraphSentences = sentences(
+                    in: paragraph,
+                    bookID: bookID,
+                    chapter: chapters.count,
+                    startingAt: sentenceIndex
                 )
+                sentenceIndex += paragraphSentences.count
+                currentParagraphs.append(Paragraph(sentences: paragraphSentences))
             }
         }
         if !currentParagraphs.isEmpty || chapters.isEmpty {

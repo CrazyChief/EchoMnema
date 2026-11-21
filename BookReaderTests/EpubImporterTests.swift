@@ -50,6 +50,19 @@ struct EpubImporterTests {
         #expect(isValidImage(imported.cover))
     }
 
+    @Test func epubSentenceIDsAreUniqueAcrossParagraphs() throws {
+        let imported = try EpubImporter.parse(
+            data: try fixtureData("epub2"),
+            bookID: bookID,
+            fallbackTitle: "epub2"
+        )
+
+        for chapter in imported.document.chapters {
+            let ids = chapter.paragraphs.flatMap { $0.sentences.map(\.id) }
+            #expect(Set(ids).count == ids.count)
+        }
+    }
+
     // MARK: - EPUB 3
 
     @Test func epub3UsesNavTitlesAndSkipsNonLinearItems() throws {

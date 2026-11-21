@@ -8,6 +8,8 @@ public enum FLXReading {
     public static let lineHeightFactor: CGFloat = 1.55
     public static let paragraphSpacing: CGFloat = 16
     public static let maxMeasure: CGFloat = 640
+    /// Width of the active-sentence marker.
+    public static let markerWidth: CGFloat = 3
 
     public static func lineSpacing(for size: CGFloat) -> CGFloat {
         size * (lineHeightFactor - 1)

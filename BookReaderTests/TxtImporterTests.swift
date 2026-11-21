@@ -76,6 +76,17 @@ struct TxtImporterTests {
         #expect(document.sentence(at: SentenceID(bookID: bookID, chapter: 2, index: 1))?.text == "Дош ущух.")
     }
 
+    @Test func sentenceIDsAreUniqueAcrossParagraphs() throws {
+        let document = TxtImporter.parse(data: try fixtureData(), bookID: bookID, title: title)
+
+        for chapter in document.chapters {
+            let ids = chapter.paragraphs.flatMap { $0.sentences.map(\.id) }
+            #expect(Set(ids).count == ids.count)
+        }
+        let first = document.chapters[0].paragraphs
+        #expect(first[1].sentences[0].id.index == first[0].sentences.count)
+    }
+
     @Test func importsFiveMegabytesInUnderTwoSeconds() {
         let paragraph = String(repeating: "Місто прокидалося поволі. Туман стелився над рікою. ", count: 3)
         var text = ""

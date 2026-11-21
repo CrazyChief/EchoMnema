@@ -80,8 +80,16 @@ enum EpubImporter {
             let path = resolve(item.href, relativeTo: opfDirectory)
             guard let html = string(archive, path) else { continue }
 
-            let paragraphs = HTMLTextExtractor.paragraphs(from: html).map {
-                Paragraph(sentences: TxtImporter.sentences(in: $0, bookID: bookID, chapter: chapters.count))
+            var sentenceIndex = 0
+            let paragraphs = HTMLTextExtractor.paragraphs(from: html).map { paragraph in
+                let sentences = TxtImporter.sentences(
+                    in: paragraph,
+                    bookID: bookID,
+                    chapter: chapters.count,
+                    startingAt: sentenceIndex
+                )
+                sentenceIndex += sentences.count
+                return Paragraph(sentences: sentences)
             }
             chapters.append(
                 BookDocument.Chapter(

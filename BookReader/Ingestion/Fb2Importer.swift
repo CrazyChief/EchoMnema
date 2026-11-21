@@ -35,13 +35,18 @@ enum Fb2Importer {
         guard parser.parse() else { throw parser.parserError ?? ParseError.malformedXML }
 
         let chapters = delegate.chapters.enumerated().map { index, chapter in
-            BookDocument.Chapter(
-                index: index,
-                title: chapter.title,
-                paragraphs: chapter.paragraphs.map {
-                    Paragraph(sentences: TxtImporter.sentences(in: $0, bookID: bookID, chapter: index))
-                }
-            )
+            var sentenceIndex = 0
+            let paragraphs = chapter.paragraphs.map { paragraph in
+                let sentences = TxtImporter.sentences(
+                    in: paragraph,
+                    bookID: bookID,
+                    chapter: index,
+                    startingAt: sentenceIndex
+                )
+                sentenceIndex += sentences.count
+                return Paragraph(sentences: sentences)
+            }
+            return BookDocument.Chapter(index: index, title: chapter.title, paragraphs: paragraphs)
         }
         let document = BookDocument(
             chapters: chapters.isEmpty

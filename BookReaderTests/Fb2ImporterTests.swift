@@ -20,6 +20,19 @@ struct Fb2ImporterTests {
         document.chapters.flatMap { $0.paragraphs.flatMap { $0.sentences.map(\.text) } }
     }
 
+    @Test func fb2SentenceIDsAreUniqueAcrossParagraphs() throws {
+        let imported = try Fb2Importer.parse(
+            data: try fixtureData("utf8"),
+            bookID: bookID,
+            fallbackTitle: "utf8"
+        )
+
+        for chapter in imported.document.chapters {
+            let ids = chapter.paragraphs.flatMap { $0.sentences.map(\.id) }
+            #expect(Set(ids).count == ids.count)
+        }
+    }
+
     // MARK: - UTF-8 book
 
     @Test func flattensNestedSectionsIntoParentTitles() throws {

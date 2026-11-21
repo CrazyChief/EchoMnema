@@ -5,6 +5,7 @@ import SwiftUI
 struct ReaderView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let book: Book
     /// Sentence to open at; nil opens at the chapter start.
@@ -23,6 +24,15 @@ struct ReaderView: View {
     @State private var readingSize = FLXReading.defaultSize
     /// Bumped on every chapter pick so re-picking the same chapter still scrolls.
     @State private var scrollToken = 0
+    @State private var highlight = HighlightController()
+    /// Sentence the viewport must catch up with once its paragraph exists.
+    @State private var followTarget: SentenceID?
+    /// A far jump must build its lazy paragraph before the final 35 % scroll.
+    @State private var followNeedsReveal = false
+    #if DEBUG
+    /// Sentence-boundary driver for read-along evidence; playback lands in T036.
+    @State private var demoSentence: SentenceID?
+    #endif
 
     private static let chapterTopID = "reader-chapter-top"
 
@@ -169,7 +179,7 @@ struct ReaderView: View {
                                     ParagraphView(
                                         paragraph: chapter.paragraphs[index],
                                         readingSize: readingSizeValue,
-                                        activeSentence: activeSentence ?? tappedSentence,
+                                        activeSentence: spokenSentence ?? tappedSentence,
                                         onSeek: seek
                                     )
                                     .id(index)
@@ -182,12 +192,45 @@ struct ReaderView: View {
                         }
                     }
                     .scrollIndicators(.hidden)
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: FLXSpacing.md).onChanged { _ in
+                            highlight.userDidDrag()
+                        }
+                    )
+                    .onChange(of: spokenSentence) { _, sentence in
+                        highlight.sentenceChanged(sentence)
+                        guard let sentence, highlight.followMode else { return }
+                        if sentence.chapter != chapter.index {
+                            chapterIndex = sentence.chapter
+                            followNeedsReveal = true
+                        }
+                        followTarget = sentence
+                    }
                     .task(id: chapter.paragraphs.count) {
                         await runBenchmarkIfNeeded(proxy, paragraphCount: chapter.paragraphs.count)
                     }
                     .task(id: "\(chapter.index)-\(scrollToken)") {
                         await scroll(proxy, chapter: chapter)
                     }
+                    .task(id: followTarget) {
+                        guard let followTarget, followTarget.chapter == chapter.index else { return }
+                        if followNeedsReveal {
+                            followNeedsReveal = false
+                            await reveal(followTarget, in: chapter, proxy: proxy, animated: !reduceMotion)
+                        } else {
+                            await Task.yield()
+                            guard highlight.followMode else { return }
+                            scroll(followTarget, proxy: proxy, animated: !reduceMotion)
+                        }
+                    }
+                    .overlay(alignment: .bottom) {
+                        if highlight.showsFollowPill {
+                            followPill(proxy, chapter: chapter)
+                                .padding(.bottom, FLXSpacing.lg)
+                                .transition(.opacity)
+                        }
+                    }
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: highlight.showsFollowPill)
                 }
             }
 
@@ -269,6 +312,14 @@ struct ReaderView: View {
         document?.chapters.sorted { $0.index < $1.index } ?? []
     }
 
+    private var spokenSentence: SentenceID? {
+        #if DEBUG
+        demoSentence ?? activeSentence
+        #else
+        activeSentence
+        #endif
+    }
+
     private var readingSizeValue: CGFloat {
         #if DEBUG
         if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_SIZE"],
@@ -319,6 +370,57 @@ struct ReaderView: View {
     private func seek(_ id: SentenceID) {
         tappedSentence = id
         onSeek(id)
+    }
+
+    private func followPill(_ proxy: ScrollViewProxy, chapter: BookDocument.Chapter) -> some View {
+        Button {
+            highlight.resumeFollowing()
+            guard let target = spokenSentence else { return }
+            if target.chapter == chapter.index {
+                Task { await reveal(target, in: chapter, proxy: proxy, animated: !reduceMotion) }
+            } else {
+                chapterIndex = target.chapter
+                followNeedsReveal = true
+                followTarget = target
+            }
+        } label: {
+            Label("Follow", systemImage: "arrow.down.to.line")
+                .flxFont(.subheadline, weight: .medium)
+                .foregroundStyle(theme.colors.foreground)
+                .padding(.horizontal, FLXSpacing.md)
+                .padding(.vertical, FLXSpacing.sm)
+                .background(theme.colors.card, in: Capsule())
+        }
+        .accessibilityHint("Jumps to the sentence being read and follows it")
+    }
+
+    /// A far jump builds the target paragraph first; the sentence view only
+    /// exists once its lazy paragraph has been realised.
+    private func reveal(
+        _ sentence: SentenceID,
+        in chapter: BookDocument.Chapter,
+        proxy: ScrollViewProxy,
+        animated: Bool
+    ) async {
+        await Task.yield()
+        guard highlight.followMode else { return }
+        if let paragraph = chapter.paragraphs.firstIndex(where: { paragraph in
+            paragraph.sentences.contains { $0.id == sentence }
+        }) {
+            proxy.scrollTo(paragraph, anchor: .top)
+            try? await Task.sleep(for: .milliseconds(80))
+            guard highlight.followMode, !Task.isCancelled else { return }
+        }
+        scroll(sentence, proxy: proxy, animated: animated)
+    }
+
+    private func scroll(_ sentence: SentenceID, proxy: ScrollViewProxy, animated: Bool) {
+        let move = { proxy.scrollTo(sentence, anchor: UnitPoint(x: 0.5, y: 0.35)) }
+        if animated {
+            withAnimation(.easeOut(duration: 0.32)) { move() }
+        } else {
+            move()
+        }
     }
 
     /// Every chapter pick goes through here, including the current chapter so
@@ -411,7 +513,8 @@ struct ReaderView: View {
 
         if let loaded {
             let fallback = loaded.chapters.min { $0.index < $1.index }?.index
-            var target = startAt.flatMap { id in
+            let focus = activeSentence ?? startAt
+            var target = focus.flatMap { id in
                 loaded.chapters.first(where: { $0.index == id.chapter })?.index
             } ?? fallback
 
@@ -425,6 +528,51 @@ struct ReaderView: View {
 
             chapterIndex = target
             scrollToken += 1
+            highlight.sentenceChanged(spokenSentence)
+            if let spoken = spokenSentence {
+                followTarget = spoken
+                followNeedsReveal = true
+            }
+
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["BOOKREADER_FOLLOW_DEMO"] != nil {
+                Task { await runFollowDemo() }
+            }
+            #endif
         }
     }
+
+    #if DEBUG
+    /// Feeds the same sentence-boundary input playback will provide, so the
+    /// highlight and autoscroll can be checked before T036 exists.
+    private func runFollowDemo() async {
+        guard let document else { return }
+        let ids = document.chapters.sorted { $0.index < $1.index }
+            .flatMap { chapter in chapter.paragraphs.flatMap { $0.sentences.map(\.id) } }
+        guard !ids.isEmpty else { return }
+
+        try? await Task.sleep(for: .seconds(1))
+        let started = Date()
+        var log = ""
+        for id in ids.prefix(375) {
+            guard !Task.isCancelled else { break }
+            demoSentence = id
+            log += String(
+                format: "%.2f %d:%d\n",
+                Date().timeIntervalSince(started),
+                id.chapter,
+                id.index
+            )
+            try? await Task.sleep(for: .milliseconds(800))
+        }
+
+        if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+            try? log.write(
+                to: documents.appendingPathComponent("t027-follow.log"),
+                atomically: true,
+                encoding: .utf8
+            )
+        }
+    }
+    #endif
 }
