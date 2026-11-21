@@ -34,7 +34,7 @@
 
 ## Verification
 
-- [ ] 10 minutes of locked-screen playback with zero stalls on a physical device
+- [x] 10 minutes of locked-screen playback with zero stalls on a physical device
 - [ ] AirPods play/pause and double-tap-next move the app's transport
 - [ ] Unplugging headphones pauses (does not blast the room)
 - [x] The sheet's progress is sentence-based and never claims elapsed audio for the whole book
@@ -49,10 +49,8 @@ Verification output: [`036-now-playing.txt`](../docs/evidence/036-now-playing.tx
 Screens: [`036-now-playing.png`](../docs/evidence/036-now-playing.png),
 [`036-lock-screen.png`](../docs/evidence/036-lock-screen.png).
 
-**Blocked on physical acceptance.** Simulator evidence covers the 10-minute
-locked run, interruption/route handlers and the sheet. The physical-device
-10-minute run, AirPods play/pause + double-tap-next, headphone unplug and the
-lock-screen transport still need a real iPhone and AirPods. The simulator lock
-screen in this run exposed metadata/progress but no visible play/pause control,
-so the lock-screen/sheet state sync is unproven until that is reproduced or
-fixed.
+**Blocked on AirPods and the lock-screen tap.** The physical 10-minute
+locked/off run passed (backlight off, 440 boundary updates, max gap 2.8 s,
+zero wake events), and MediaRemote reports Play/Pause/Toggle/Next/Previous all
+enabled. Still manual: AirPods play/pause + double-tap-next, headphone unplug,
+and tapping the lock-screen play/pause to watch the sheet update.
