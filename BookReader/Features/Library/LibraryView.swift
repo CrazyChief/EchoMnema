@@ -22,13 +22,16 @@ struct LibraryView: View {
     @State private var benchmarkStarted = false
 
     var body: some View {
+        // One filtered pass per render; the grid, the move action and the empty
+        // check all read the same array.
+        let visible = filteredBooks
         VStack(spacing: FLXSpacing.xl) {
             LibrarySearchField(query: $filters.query)
             Group {
                 if books.isEmpty {
                     emptyState
                 } else {
-                    importedBooks
+                    importedBooks(visible)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -122,17 +125,17 @@ struct LibraryView: View {
         .padding(FLXSpacing.xl)
     }
 
-    private var importedBooks: some View {
+    private func importedBooks(_ visible: [Book]) -> some View {
         VStack(spacing: FLXSpacing.md) {
             FilterBar(filters: $filters, onOpen: { showingFilters = true })
 
-            if !categories.isEmpty, filters.category != .all, !filteredBooks.isEmpty {
+            if !categories.isEmpty, filters.category != .all, !visible.isEmpty {
                 HStack {
                     FLXButton(
-                        "Move \(CategoryStore.bookCount(filteredBooks.count)) to…",
+                        "Move \(CategoryStore.bookCount(visible.count)) to…",
                         variant: .secondary
                     ) {
-                        moveTarget = MoveTarget(books: filteredBooks)
+                        moveTarget = MoveTarget(books: visible)
                     }
                     Spacer(minLength: 0)
                 }
@@ -141,7 +144,7 @@ struct LibraryView: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    if filteredBooks.isEmpty {
+                    if visible.isEmpty {
                         FLXEmpty {
                             FLXEmptyHeader {
                                 FLXEmptyMedia(variant: .icon) {
@@ -163,7 +166,7 @@ struct LibraryView: View {
                             columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
                             spacing: FLXSpacing.lg
                         ) {
-                            ForEach(filteredBooks) { book in
+                            ForEach(visible) { book in
                                 BookTile(
                                     book: book,
                                     onOpen: { open(book) },

@@ -83,6 +83,13 @@ struct LibrarySearchField: View {
             .flxSearch(text: $draft, prompt: "Search title, author, tag, or category")
             .task(id: draft) {
                 guard draft != query else { return }
+                #if DEBUG
+                // Benchmark control: isolates keystroke frames from the one
+                // debounced grid update.
+                if ProcessInfo.processInfo.environment["BOOKREADER_SEARCH_BENCH_NO_APPLY"] != nil {
+                    return
+                }
+                #endif
                 do {
                     try await Task.sleep(for: LibrarySearch.debounce)
                 } catch {
