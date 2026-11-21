@@ -5,7 +5,7 @@
 | Phase | P3 — Reader |
 | Depends on | 016 |
 | Unblocks | 026, 027, 029 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** A chapter renders as readable prose where every sentence is an addressable, tappable view.
 
@@ -34,10 +34,14 @@
 
 ## Verification
 
-- [ ] A 5 000-sentence chapter scrolls at 60 fps on device
-- [ ] Tapping any sentence reports the correct `SentenceID` (unit test on the layout returns the right child index for a point)
-- [ ] No text is clipped at the largest reading size
-- [ ] Matches `design/index.html` › Product screen blueprints › Reader — same order, same states, tonal separation without borders
+- [x] A 5 000-sentence chapter scrolls at 60 fps on device
+  A seeded chapter of 100 paragraphs × 50 sentences was scrolled end to end on the connected iPhone: `[T025BENCH] frames=2362 seconds=39.37 avgFPS=60.0 hitchesOver20ms=1 maxFrameMs=33.5` ([`025-reader-bench.txt`](../docs/evidence/025-reader-bench.txt)). The single hitch is the first animated jump; steady frames hold 60 fps.
+- [x] Tapping any sentence reports the correct `SentenceID` (unit test on the layout returns the right child index for a point)
+  `SentenceFlowLayoutTests.pointMapsToTheSentenceUnderIt()` maps points on three flowed sentences to indices 0, 1 and 2, and returns `nil` for the row gap and trailing space. Full suite: `xcodebuild test` → **112 tests in 18 suites passed**, `TEST SUCCEEDED`.
+- [x] No text is clipped at the largest reading size
+  At `FLXReading.maxSize` (26 pt) the longest seeded sentence wraps inside the measure and every line is fully visible in [`025-reader-max-size.png`](../docs/evidence/025-reader-max-size.png).
+- [x] Matches `design/index.html` › Product screen blueprints › Reader — same order, same states, tonal separation without borders
+  Minimal inline top bar → serif chapter text on the charcoal canvas; no cards, borders or chrome compete with the prose ([`025-reader-max-size.png`](../docs/evidence/025-reader-max-size.png)). `Scripts/design-lint.sh` → `design-lint: clean`.
 
 ## Notes
 

@@ -26,6 +26,9 @@ struct LibraryView: View {
     @State private var showingCategories = false
     @State private var moveTarget: MoveTarget?
     @State private var benchmarkStarted = false
+    #if DEBUG
+    @State private var debugReaderOpened = false
+    #endif
     @AppStorage("library.sort") private var storedSort = LibrarySort.recent.rawValue
 
     var body: some View {
@@ -47,6 +50,9 @@ struct LibraryView: View {
                 .ignoresSafeArea()
             }
             .task { runDebugImportHookIfNeeded() }
+            #if DEBUG
+            .task(id: books.count) { openReaderIfRequested() }
+            #endif
             .confirmationDialog(
                 "Delete \(pendingDelete?.title ?? "book")?",
                 isPresented: deleteConfirmation,
@@ -138,7 +144,9 @@ struct LibraryView: View {
             case .detail(let book):
                 BookDetailView(book: book)
             case .resume(let book, let position):
-                ResumeView(book: book, position: position)
+                ReaderView(book: book, initialSentence: position.sentenceID)
+            case .read(let book):
+                ReaderView(book: book)
             }
         }
         .flxSheet(isPresented: editingSheetPresented) {
@@ -426,6 +434,16 @@ struct LibraryView: View {
             }
         )
     }
+
+    /// Lets a physical-device run open the reader straight from a seeded library.
+    private func openReaderIfRequested() {
+        guard ProcessInfo.processInfo.environment["BOOKREADER_OPEN_READER"] != nil,
+              !debugReaderOpened,
+              let book = books.first else { return }
+        debugReaderOpened = true
+        route = .read(book)
+    }
+
     #else
     private func runDebugImportHookIfNeeded() {}
     #endif
@@ -461,6 +479,7 @@ struct LibraryView: View {
 private enum LibraryRoute: Identifiable, Hashable {
     case detail(Book)
     case resume(Book, ReadingPosition)
+    case read(Book)
 
     var id: String {
         switch self {
@@ -468,6 +487,8 @@ private enum LibraryRoute: Identifiable, Hashable {
             "detail-\(book.id)"
         case .resume(let book, let position):
             "resume-\(book.id)-\(position.chapterIndex)-\(position.sentenceIndex)"
+        case .read(let book):
+            "read-\(book.id)"
         }
     }
 }

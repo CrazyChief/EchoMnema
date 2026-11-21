@@ -15,6 +15,8 @@ struct BookDetailView: View {
     @State private var coverFailed = false
     @State private var showingEditor = false
     @State private var confirmingStartOver = false
+    @State private var reading = false
+    @State private var readerStart: SentenceID?
 
     /// Detail artwork is never full-resolution; 1200 px covers a phone at 3×.
     private let coverPixels = 1200
@@ -36,6 +38,9 @@ struct BookDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: book.updatedAt) { await loadCover() }
         .onAppear { recordOpen() }
+        .navigationDestination(isPresented: $reading) {
+            ReaderView(book: book, initialSentence: readerStart)
+        }
         .flxSheet(isPresented: $showingEditor) {
             MetadataEditorView(book: book)
         }
@@ -257,9 +262,11 @@ struct BookDetailView: View {
     // MARK: Actions
 
     private func listen() {
-        // T025 replaces this with the reader; recency is recorded here so the
-        // library's recent sort has its input from every entry point.
+        // Recency is recorded here so the library's recent sort has its input
+        // from every entry point.
         recordOpen()
+        readerStart = ReadingPosition(book: book)?.sentenceID
+        reading = true
     }
 
     /// Opening the detail screen is itself a use; recent order must not follow

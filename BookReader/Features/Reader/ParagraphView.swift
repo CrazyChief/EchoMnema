@@ -1,0 +1,58 @@
+import SwiftUI
+import UIKit
+
+/// One paragraph of sentence views that flow like inline text.
+struct ParagraphView: View {
+    let paragraph: Paragraph
+    let readingSize: CGFloat
+    let activeSentence: SentenceID?
+    let onSeek: (SentenceID) -> Void
+
+    var body: some View {
+        SentenceFlowLayout(horizontalSpacing: FLXSpacing.xs / 2) {
+            ForEach(paragraph.sentences, id: \.id) { sentence in
+                SentenceView(
+                    sentence: sentence,
+                    readingSize: readingSize,
+                    isActive: sentence.id == activeSentence,
+                    onSeek: onSeek
+                )
+                .id(sentence.id)
+            }
+        }
+    }
+}
+
+private struct SentenceView: View {
+    @Environment(\.flxTheme) private var theme
+
+    let sentence: Sentence
+    let readingSize: CGFloat
+    let isActive: Bool
+    let onSeek: (SentenceID) -> Void
+
+    var body: some View {
+        Text(sentence.text)
+            .flxReading(size: readingSize)
+            .foregroundStyle(theme.colors.foreground)
+            .padding(.horizontal, FLXSpacing.xs / 2)
+            .background {
+                if isActive {
+                    RoundedRectangle(cornerRadius: theme.radius.sm, style: .continuous)
+                        .fill(theme.colors.primary.opacity(0.12))
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { onSeek(sentence.id) }
+            .onLongPressGesture(minimumDuration: 0.5) { copy() }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(sentence.text)
+            .accessibilityHint("Read from this sentence")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Copy") { copy() }
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = sentence.text
+    }
+}

@@ -37,8 +37,9 @@ final class ScrollBenchmark {
         frames += 1
     }
 
-    func finish() {
-        guard let link else { return }
+    @discardableResult
+    func finish() -> String {
+        guard let link else { return "" }
         link.invalidate()
         self.link = nil
 
@@ -46,12 +47,12 @@ final class ScrollBenchmark {
         // avoids counting the idle gap after scrolling stopped.
         let elapsed = max(lastTimestamp - firstTimestamp, 0.001)
         let fps = Double(frames - 1) / elapsed
-        print(
-            "[\(tag)] frames=\(frames) seconds=\(String(format: "%.2f", elapsed)) "
-                + "avgFPS=\(String(format: "%.1f", fps)) "
-                + "hitchesOver20ms=\(hitches) "
-                + "maxFrameMs=\(String(format: "%.1f", maxInterval * 1_000))"
-        )
+        let summary = "[\(tag)] frames=\(frames) seconds=\(String(format: "%.2f", elapsed)) "
+            + "avgFPS=\(String(format: "%.1f", fps)) "
+            + "hitchesOver20ms=\(hitches) "
+            + "maxFrameMs=\(String(format: "%.1f", maxInterval * 1_000))"
+        print(summary)
+        return summary
     }
 }
 #endif
