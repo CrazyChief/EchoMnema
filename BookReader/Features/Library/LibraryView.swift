@@ -12,7 +12,8 @@ struct LibraryView: View {
     @State private var pendingDelete: Book?
     @State private var selectedBook: Book?
     @State private var editingBook: Book?
-    @State private var categoryFilter: CategoryFilter = .all
+    @State private var filters = FilterState()
+    @State private var showingFilters = false
     @State private var showingCategories = false
     @State private var moveTarget: MoveTarget?
     @State private var benchmarkStarted = false
@@ -75,13 +76,16 @@ struct LibraryView: View {
         .flxSheet(isPresented: $showingCategories) {
             CategoriesSheet()
         }
+        .flxSheet(isPresented: $showingFilters) {
+            FiltersSheet(filters: $filters, books: books)
+        }
         .flxSheet(item: $moveTarget) { target in
             MoveBooksSheet(books: target.books)
         }
         .onChange(of: categories.map(\.persistentModelID)) { _, ids in
             // A deleted category must not leave the grid filtered by a dead object.
-            if case .category(let category) = categoryFilter, !ids.contains(category.persistentModelID) {
-                categoryFilter = .all
+            if case .category(let category) = filters.category, !ids.contains(category.persistentModelID) {
+                filters.category = .all
             }
         }
         .confirmationDialog(
@@ -113,11 +117,9 @@ struct LibraryView: View {
 
     private var importedBooks: some View {
         VStack(spacing: FLXSpacing.md) {
-            if !categories.isEmpty || effectiveFilter != .all {
-                CategoryChipBar(categories: categories, selection: $categoryFilter)
-            }
+            FilterBar(filters: $filters, onOpen: { showingFilters = true })
 
-            if !categories.isEmpty, effectiveFilter != .all, !filteredBooks.isEmpty {
+            if !categories.isEmpty, filters.category != .all, !filteredBooks.isEmpty {
                 HStack {
                     FLXButton(
                         "Move \(CategoryStore.bookCount(filteredBooks.count)) to…",
@@ -133,12 +135,18 @@ struct LibraryView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     if filteredBooks.isEmpty {
-                        VStack(spacing: FLXSpacing.md) {
-                            Text("No books in this category")
-                                .flxFont(.body)
-                                .foregroundStyle(theme.colors.mutedForeground)
-                            FLXButton("Show all books", variant: .secondary) {
-                                categoryFilter = .all
+                        FLXEmpty {
+                            FLXEmptyHeader {
+                                FLXEmptyMedia(variant: .icon) {
+                                    Image(systemName: "line.3.horizontal.decrease")
+                                }
+                                FLXEmptyTitle("No books match these filters")
+                                FLXEmptyDescription("Clear a filter or choose another category.")
+                            }
+                            FLXEmptyContent {
+                                FLXButton("Clear filters", variant: .secondary) {
+                                    filters.clear()
+                                }
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -169,15 +177,8 @@ struct LibraryView: View {
         }
     }
 
-    private var effectiveFilter: CategoryFilter {
-        if case .category(let category) = categoryFilter, !categories.contains(category) {
-            return .all
-        }
-        return categoryFilter
-    }
-
     private var filteredBooks: [Book] {
-        effectiveFilter == .all ? books : books.filter { effectiveFilter.matches($0) }
+        filters.apply(to: books)
     }
 
     private var deleteConfirmation: Binding<Bool> {
