@@ -109,6 +109,55 @@ struct NarrationRateVoiceTests {
         )
     }
 
+    @Test func rateChangeReplacesTheQueuedNextAtTheImmediateBoundary() async throws {
+        let bookID = UUID()
+        let document = makeDocument(bookID: bookID, sentenceCount: 2, characters: 20)
+        let engine = FakeTTSEngine()
+        try await engine.load { _ in }
+        let (cache, root) = temporaryCache()
+        let graph = AudioGraph(output: .offline)
+        let coordinator = PlaybackCoordinator(
+            document: document,
+            queue: SynthesisQueue(engine: engine, cache: cache),
+            graph: graph,
+            voice: FakeTTSEngine.defaultVoiceID
+        )
+        coordinator.play()
+        await waitUntil { graph.scheduledSentenceCount == 2 }
+        #expect(graph.scheduledSentenceCount == 2, "both old-rate buffers must be in flight")
+        let sentences = document.chapters[0].paragraphs[0].sentences
+        let nextAtNewRate = Self.cachePath(
+            root,
+            bookID: bookID,
+            text: sentences[1].text,
+            voiceID: FakeTTSEngine.defaultVoiceID,
+            rate: 2
+        )
+
+        coordinator.setRate(2)
+        #expect(coordinator.rate == 2)
+        // The graph is offline and paused between renders, so the replacement can
+        // finish synthesising before the first boundary is allowed to fire.
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(
+            FileManager.default.fileExists(atPath: nextAtNewRate),
+            "the successor must be synthesised at 2× before the boundary"
+        )
+
+        var frames = 0
+        for _ in 0..<400 {
+            try graph.renderOffline(frames: 240) { frames += Int($0.frameLength) }
+            try await Task.sleep(for: .milliseconds(2))
+            if coordinator.cursor == nil { break }
+        }
+        let seconds = Double(frames) / TTSAudioFormat.sampleRate
+        print("T037_REPLACE next_at_new_rate_total=\(String(format: "%.3f", seconds))s expected=1.500s")
+        #expect(
+            abs(seconds - 1.5) < 0.15,
+            "the sentence after the current one must play at 2× (1.0 s + 0.5 s), not the queued 1× buffer"
+        )
+    }
+
     @Test func highlightTracksTheAudibleBufferAtBothRateExtremes() async throws {
         for rate: Float in [0.5, 2] {
             let bookID = UUID()
@@ -203,12 +252,18 @@ struct NarrationRateVoiceTests {
         )
     }
 
-    private static func cachePath(_ root: URL, bookID: UUID, text: String, voiceID: String) -> String {
+    private static func cachePath(
+        _ root: URL,
+        bookID: UUID,
+        text: String,
+        voiceID: String,
+        rate: Float = 1
+    ) -> String {
         let key = AudioCache.key(
             text: text,
             voiceID: voiceID,
             engineID: FakeTTSEngine.engineID,
-            rate: 1
+            rate: rate
         )
         return root.appendingPathComponent(bookID.uuidString, isDirectory: true)
             .appendingPathComponent("\(key).wav", isDirectory: false)

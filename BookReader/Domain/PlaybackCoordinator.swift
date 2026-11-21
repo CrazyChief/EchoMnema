@@ -40,6 +40,8 @@ final class PlaybackCoordinator: ObservableObject {
     private var index = 0
     private var generation = 0
     private var fetchToken: Int?
+    /// Synthesised at the new rate while the current buffer finishes.
+    private var pendingReplacement: SynthesisQueue.Audio?
     private var sourceExhausted = false
     private var requestedPlaying = false
     private var finished = false
@@ -126,36 +128,53 @@ final class PlaybackCoordinator: ObservableObject {
         state == .playing ? pause() : play()
     }
 
-    /// The audible buffer and the one already scheduled in the graph keep their
-    /// old rate; every sentence after them is synthesised at the new rate. No
-    /// buffer is cut mid-sentence, because that restarts the player node.
+    /// Re-synthesises the queued successor now and swaps it in at the very next
+    /// boundary. The buffer that is already speaking is never stopped mid-sentence.
     func setRate(_ newRate: Float) {
         let clamped = min(max(newRate, NarrationDefaults.rateRange.lowerBound), NarrationDefaults.rateRange.upperBound)
         guard clamped != rate else { return }
         rate = clamped
         guard !sentences.isEmpty, !finished else { return }
-        let scheduled = graph.scheduledSentenceCount
-        guard scheduled > 0 else {
+        pendingReplacement = nil
+        generation += 1
+        let token = generation
+        guard graph.scheduledSentenceCount > 0 else {
+            fetchToken = nil
             if requestedPlaying {
                 load(at: index, offset: 0)
             }
             return
         }
-        // The graph owns the next `scheduled` sentences at their old rate. Rebuild
-        // the queue after them so no stale rate reaches the speaker.
-        let resume = min(index + scheduled, sentences.count)
-        generation += 1
-        let token = generation
-        fetchToken = token
-        sourceExhausted = false
-        let window = Array(sentences[resume...])
+        guard index + 1 < sentences.count else {
+            fetchToken = nil
+            return
+        }
+        let current = index
+        let window = Array(sentences[(current + 1)...])
         let voice = voice
         let queue = queue
+        fetchToken = token
+        sourceExhausted = false
         Task { @MainActor in
             await queue.load(window, voice: voice, rate: clamped)
             guard token == self.generation else { return }
+            let audio: SynthesisQueue.Audio?
+            do {
+                audio = try await queue.next(expectedGeneration: token)
+            } catch {
+                audio = nil
+            }
+            guard token == self.generation else { return }
             self.finishFetch(token)
-            self.ensureAhead()
+            if let audio,
+               self.index == current,
+               self.cursor == self.sentences[current].id {
+                // The successor is ready before the boundary. Hold it here; the
+                // boundary callback swaps it in without touching the current buffer.
+                self.pendingReplacement = audio
+            } else {
+                self.ensureAhead()
+            }
         }
     }
     /// Re-synthesises from the sentence that is being spoken now, not from the
@@ -221,6 +240,7 @@ final class PlaybackCoordinator: ObservableObject {
         pendingTrim = bufferOffset
         sourceExhausted = false
         fetchToken = nil
+        pendingReplacement = nil
         cursor = sentences[target].id
         chapterIndex = cursor?.chapter ?? 0
         graph.reset()
@@ -311,11 +331,24 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func boundary(_ next: SentenceID?) {
+        let expectedNext = index + 1 < sentences.count ? sentences[index + 1].id : nil
+        if let replacement = pendingReplacement {
+            pendingReplacement = nil
+            if replacement.sentence == expectedNext {
+                graph.replaceUpcoming(with: replacement.samples, sentence: replacement.sentence)
+                advance(to: replacement.sentence)
+                ensureAhead()
+                return
+            }
+        }
         guard let next else {
             finish()
             return
         }
-
+        advance(to: next)
+        ensureAhead()
+    }
+    private func advance(to next: SentenceID) {
         if index + 1 < sentences.count, sentences[index + 1].id == next {
             index += 1
         } else if let position = sentences.firstIndex(where: { $0.id == next }) {
@@ -325,7 +358,6 @@ final class PlaybackCoordinator: ObservableObject {
         chapterIndex = next.chapter
         bufferOffset = 0
         pendingTrim = 0
-        ensureAhead()
     }
 
     private func finish() {
@@ -338,6 +370,8 @@ final class PlaybackCoordinator: ObservableObject {
         index = 0
         bufferOffset = 0
         pendingTrim = 0
+        fetchToken = nil
+        pendingReplacement = nil
         graph.reset()
         onFinished?()
     }
@@ -345,6 +379,8 @@ final class PlaybackCoordinator: ObservableObject {
     private func fail(_ id: SentenceID, _ error: Error) {
         requestedPlaying = false
         state = .idle
+        fetchToken = nil
+        pendingReplacement = nil
         graph.reset()
         onError?(id, error)
     }

@@ -161,6 +161,29 @@ final class AudioGraph {
         playStartedAt = nil
         state = .idle
     }
+    /// Replaces everything that has not started yet while keeping the finished
+    /// boundary intact. Called from a boundary, so the buffer that was speaking
+    /// has already played out; the queued successor is stopped and replaced.
+    func replaceUpcoming(with samples: [Float], sentence: SentenceID) {
+        let wasPlaying = state == .playing
+        generation += 1
+        player.stop()
+        scheduled.removeAll()
+        elapsedBase = 0
+        playStartedAt = nil
+        enqueue(samples, sentence: sentence)
+        guard !scheduled.isEmpty else {
+            state = .idle
+            return
+        }
+        if wasPlaying {
+            player.play()
+            playStartedAt = Date()
+            state = .playing
+        } else {
+            state = .paused
+        }
+    }
 
     private func prepare() throws {
         guard !prepared else { return }
