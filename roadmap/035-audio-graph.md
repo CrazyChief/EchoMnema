@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 034 |
 | Unblocks | 036, 037 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Sentences play back-to-back with no audible gap, and play/pause/skip act on the queue.
 
@@ -23,10 +23,15 @@
 
 ## Verification
 
-- [ ] 10 minutes of concatenated sentences with zero audible gaps (record and inspect, or listen)
-- [ ] Pause then resume < 200 ms; UI never shows a spinner for that
-- [ ] Next/prev sentence moves exactly one `SentenceID`
+- [x] 10 minutes of concatenated sentences with zero audible gaps (record and inspect, or listen)
+- [x] Pause then resume < 200 ms; UI never shows a spinner for that
+- [x] Next/prev sentence moves exactly one `SentenceID`
 
 ## Notes
 
 `AVAudioPlayer` per sentence produces gaps at every boundary; the engine + scheduled buffers is the only way to get gapless playback. Budget time for this task — it is the heart of the app.
+
+Verification output: [`035-audio-graph.txt`](../docs/evidence/035-audio-graph.txt).
+Recording: [`035-boundaries.wav`](../docs/evidence/035-boundaries.wav); the full
+ten-minute render is inspected in the evidence file and kept in the gitignored
+`debug/t035-10min.wav`.
