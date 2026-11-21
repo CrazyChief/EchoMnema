@@ -450,13 +450,18 @@ struct LibraryView: View {
         )
     }
 
-    /// Lets a physical-device run open the reader straight from a seeded library.
+    /// Lets a physical-device run open the first book straight from a seeded library.
     private func openReaderIfRequested() {
-        guard ProcessInfo.processInfo.environment["BOOKREADER_OPEN_READER"] != nil,
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["BOOKREADER_OPEN_READER"] != nil || environment["BOOKREADER_OPEN_DETAIL"] != nil,
               !debugReaderOpened,
               let book = books.first else { return }
         debugReaderOpened = true
-        route = .read(book)
+        if environment["BOOKREADER_OPEN_DETAIL"] != nil {
+            route = .detail(book)
+            return
+        }
+        route = ReadingPosition(book: book).map { .resume(book, $0) } ?? .read(book)
     }
 
     #else

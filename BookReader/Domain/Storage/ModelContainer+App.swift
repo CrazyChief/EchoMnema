@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 extension ModelContainer {
@@ -13,8 +14,9 @@ extension ModelContainer {
         InstalledModel.self
     ])
 
-    static func app(inMemory: Bool = false) throws -> ModelContainer {
-        let configuration = ModelConfiguration(schema: appSchema, isStoredInMemoryOnly: inMemory)
+    static func app(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
+        let configuration = url.map { ModelConfiguration(schema: appSchema, url: $0) }
+            ?? ModelConfiguration(schema: appSchema, isStoredInMemoryOnly: inMemory)
         return try ModelContainer(for: appSchema, configurations: configuration)
     }
 }

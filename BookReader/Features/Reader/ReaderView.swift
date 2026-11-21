@@ -8,6 +8,7 @@ import AVFoundation
 struct ReaderView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let book: Book
@@ -17,6 +18,8 @@ struct ReaderView: View {
     let activeSentence: SentenceID?
     /// Whether playback is running; a paused sentence does not offer Follow.
     let isPlaying: Bool
+    /// Position inside the active sentence, supplied by the playback timeline.
+    let audioOffset: TimeInterval
     let onSeek: (SentenceID) -> Void
 
     @State private var document: BookDocument?
@@ -34,6 +37,8 @@ struct ReaderView: View {
     @State private var followTarget: SentenceID?
     /// A far jump must build its lazy paragraph before the final 35 % scroll.
     @State private var followNeedsReveal = false
+    /// Created once when the document loads; it owns the saved reading cursor.
+    @State private var progressStore: ProgressStore?
     #if DEBUG
     /// Spoken-boundary driver for read-along evidence; playback lands in T036.
     @State private var demoSentence: SentenceID?
@@ -48,12 +53,14 @@ struct ReaderView: View {
         startAt: SentenceID? = nil,
         activeSentence: SentenceID? = nil,
         isPlaying: Bool = false,
+        audioOffset: TimeInterval = 0,
         onSeek: @escaping (SentenceID) -> Void = { _ in }
     ) {
         self.book = book
         self.startAt = startAt
         self.activeSentence = activeSentence
         self.isPlaying = isPlaying
+        self.audioOffset = audioOffset
         self.onSeek = onSeek
     }
 
@@ -101,6 +108,21 @@ struct ReaderView: View {
             BookDetailView(book: book)
         }
         .task(id: book.textPath) { await load() }
+        // A boundary persists at once, so even a swipe-up kill keeps the
+        // sentence. Pause and background re-commit the same cursor.
+        .onChange(of: spokenSentence) { previous, sentence in
+            if let sentence {
+                progressStore?.record(sentence)
+            } else if let previous, isLastSentence(previous) {
+                progressStore?.finish()
+            }
+        }
+        .onChange(of: playing) { _, isPlaying in
+            if !isPlaying { progressStore?.commit(audioOffset: audioOffset) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { progressStore?.commit(audioOffset: audioOffset) }
+        }
         #if DEBUG
         .onAppear {
             if ProcessInfo.processInfo.environment["BOOKREADER_SHOW_CHAPTERS"] != nil {
@@ -392,6 +414,15 @@ struct ReaderView: View {
         onSeek(id)
     }
 
+    /// The cursor reaching `nil` after this sentence means playback ran out;
+    /// a pause leaves the sentence in place instead.
+    private func isLastSentence(_ id: SentenceID) -> Bool {
+        guard let document else { return false }
+        let lastChapter = document.chapters.max { $0.index < $1.index }
+        guard lastChapter?.index == id.chapter else { return false }
+        return lastChapter?.paragraphs.last?.sentences.last?.id == id
+    }
+
     private func followPill(_ proxy: ScrollViewProxy, chapter: BookDocument.Chapter) -> some View {
         Button {
             highlight.resumeFollowing()
@@ -517,6 +548,9 @@ struct ReaderView: View {
 
     @MainActor
     private func load() async {
+        if progressStore == nil {
+            progressStore = ProgressStore(context: modelContext, book: book)
+        }
         guard let textPath = book.textPath else {
             loadFailed = true
             return
@@ -583,6 +617,8 @@ struct ReaderView: View {
                 demoSentence = id
             },
             onFinish: { log in
+                // Nil first: ReaderView treats "after the last sentence" as finished.
+                demoSentence = nil
                 demoPlaying = false
                 if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                     try? log.write(

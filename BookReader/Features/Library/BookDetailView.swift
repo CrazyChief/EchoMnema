@@ -139,7 +139,7 @@ struct BookDetailView: View {
     // MARK: Action
 
     private var progressFraction: Double {
-        BookTile.progressFraction(for: book)
+        ProgressStore.fraction(for: book)
     }
 
     /// A finished book has no "continue" position left, so it offers Listen again.
@@ -277,10 +277,7 @@ struct BookDetailView: View {
     }
 
     private func startOver() {
-        book.progress?.chapterIndex = 0
-        book.progress?.sentenceIndex = 0
-        book.progress?.finished = false
-        try? modelContext.save()
+        ProgressStore(context: modelContext, book: book).reset()
         listen()
     }
 

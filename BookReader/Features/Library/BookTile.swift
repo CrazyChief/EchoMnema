@@ -132,19 +132,7 @@ struct BookTile: View, Equatable {
     }
 
     static func progressFraction(for book: Book) -> Double {
-        guard let progress = book.progress else { return 0 }
-        if progress.finished { return 1 }
-
-        let chapters = book.chapters.sorted { $0.index < $1.index }
-        let totalSentences = chapters.reduce(0) { $0 + $1.sentenceIDs.count }
-        guard totalSentences > 0, progress.chapterIndex >= 0 else { return 0 }
-
-        let completed = chapters.prefix(progress.chapterIndex).reduce(0) { $0 + $1.sentenceIDs.count }
-        let current = chapters.indices.contains(progress.chapterIndex)
-            ? chapters[progress.chapterIndex].sentenceIDs.count
-            : 0
-        let currentIndex = min(max(progress.sentenceIndex, 0), current)
-        return min(max(Double(completed + currentIndex) / Double(totalSentences), 0), 1)
+        ProgressStore.fraction(for: book)
     }
 
     // MARK: Accessibility

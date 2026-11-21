@@ -121,6 +121,28 @@ struct ImportServiceTests {
         #expect(try folders(in: harness.library).count == 1)
     }
 
+    @Test func reimportingTheSameFileKeepsSavedProgress() async throws {
+        let harness = try makeHarness()
+        let url = try stage(try fixture("uk-novel", "txt", in: "txt"), in: harness.inbox)
+
+        _ = await collect(harness.service.importBooks(from: [url]))
+        let context = ModelContext(harness.container)
+        let book = try #require(try context.fetch(FetchDescriptor<Book>()).first)
+        book.progress = ReadingProgress(chapterIndex: 0, sentenceIndex: 3, audioSeconds: 0.4)
+        try context.save()
+        let bookID = book.id
+
+        let second = await collect(harness.service.importBooks(from: [url]))
+
+        let finished = try #require(second.first { $0.phase == .finished })
+        #expect(finished.isDuplicate == true)
+        #expect(finished.bookID == bookID)
+        let reloaded = try #require(try ModelContext(harness.container).fetch(FetchDescriptor<Book>()).first)
+        #expect(reloaded.progress?.chapterIndex == 0)
+        #expect(reloaded.progress?.sentenceIndex == 3)
+        #expect(reloaded.progress?.audioSeconds == 0.4)
+    }
+
     @Test func corruptFileLeavesNoRowAndNoFolder() async throws {
         let harness = try makeHarness()
         let broken = harness.inbox.appendingPathComponent("broken.epub")

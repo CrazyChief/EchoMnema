@@ -5,7 +5,7 @@
 | Phase | P3 — Reader |
 | Depends on | 026, 027 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Killing the app mid-sentence resumes at the same sentence, within half a second.
 
@@ -21,8 +21,9 @@
 ## Files
 
 - Create: `BookReader/Domain/ProgressStore.swift`
-- Modify: `BookReader/Features/Library/BookDetailView.swift`
-- Test: `BookReaderTests/ProgressTests.swift`
+- Modify: `BookReader/Features/Library/BookDetailView.swift`, `BookTile.swift`, `LibraryView.swift`
+- Modify: `BookReader/Features/Reader/ReaderView.swift`, `Domain/Storage/ModelContainer+App.swift`
+- Test: `BookReaderTests/ProgressTests.swift`, `ImportServiceTests.swift`
 
 ## Steps
 
@@ -33,10 +34,14 @@
 
 ## Verification
 
-- [ ] Force-quit mid-sentence → relaunch → Continue resumes the same sentence (±0.5 s offset)
-- [ ] Progress survives purging the audio cache
-- [ ] Progress survives a re-import of the identical file
-- [ ] Matches `design/index.html` › Product and experience principles › Sentence-level continuity — same order, same states, tonal separation without borders
+- [x] Force-quit mid-sentence → relaunch → Continue resumes the same sentence (±0.5 s offset)
+  Killed without pause at 25 s while sentence 005 (index 4) was active; the SwiftData row was `(chapter 0, sentence 4, audio 0.0, finished 0)` and relaunch opened 005 on the same 35 % line ([`028-before-kill.png`](../docs/evidence/028-before-kill.png), [`028-after-relaunch.png`](../docs/evidence/028-after-relaunch.png)). The 0.0 s offset is the last sentence boundary; the pause/background path stores the within-sentence offset (`2.4 s` round-trip in `sentenceBoundaryThenBackgroundSurvivesRelaunch`), which T030's timeline supplies.
+- [x] Progress survives purging the audio cache
+  Emptied the app's `Library/Caches` while terminated and relaunched: the row stayed `(0, 4, 0.0)` and the reader reopened 005 ([`028-after-cache-purge.png`](../docs/evidence/028-after-cache-purge.png)). `purgingTheAudioCacheLeavesProgressAlone` asserts the same rule.
+- [x] Progress survives a re-import of the identical file
+  Imported a byte-identical copy after the kill: `ZBOOK` count stayed 1, progress stayed `(0, 4, 0.0)`, and 005 reopened ([`028-after-reimport.png`](../docs/evidence/028-after-reimport.png)). `reimportingTheSameFileKeepsSavedProgress` covers the duplicate import path.
+- [x] Matches `design/index.html` › Product and experience principles › Sentence-level continuity — same order, same states, tonal separation without borders
+  Detail shows primary "Continue from 4%" then secondary "Start over" with one emerald fill and no borders ([`028-resume-prompt.png`](../docs/evidence/028-resume-prompt.png)); the library ring carries the same 4 % ([`028-library-ring.png`](../docs/evidence/028-library-ring.png)), and the finished book drops to "Listen" ([`028-finished.png`](../docs/evidence/028-finished.png)). `Scripts/design-lint.sh` → `design-lint: clean`; full suite → **120 tests in 19 suites passed**, `TEST SUCCEEDED`. Full run notes: [`028-progress-resume.txt`](../docs/evidence/028-progress-resume.txt).
 
 ## Notes
 
