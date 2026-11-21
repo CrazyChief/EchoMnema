@@ -196,6 +196,90 @@ struct FilterQueryTests {
         #expect(titles == titles.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
     }
 
+    @Test func recentSortUsesLastOpenedAndPutsUnopenedLast() throws {
+        let library = try makeLibrary()
+        let dune = library.title("Dune")
+        let ubik = library.title("Ubik")
+        dune.lastOpenedAt = Date(timeIntervalSince1970: 100)
+        ubik.lastOpenedAt = Date(timeIntervalSince1970: 200)
+
+        var filters = FilterState()
+        filters.sort = .recent
+        let titles = filters.apply(to: library.books).map(\.title)
+
+        #expect(Array(titles.prefix(2)) == ["Ubik", "Dune"])
+        let unopened = Set(library.books.filter { $0.lastOpenedAt == nil }.map(\.title))
+        #expect(Set(titles.suffix(unopened.count)) == unopened)
+    }
+
+    @Test func authorAndDateImportedSortTheirOwnWay() throws {
+        let library = try makeLibrary()
+        let dune = library.title("Dune")
+        let ubik = library.title("Ubik")
+        let hyperion = library.title("Hyperion")
+        dune.author = "Frank Herbert"
+        ubik.author = "Philip K. Dick"
+        hyperion.author = "Dan Simmons"
+        dune.importedAt = Date(timeIntervalSince1970: 300)
+        ubik.importedAt = Date(timeIntervalSince1970: 100)
+        hyperion.importedAt = Date(timeIntervalSince1970: 200)
+
+        let byAuthor = [dune, ubik, hyperion]
+            .sorted(by: LibrarySort.author.areInIncreasingOrder)
+            .map(\.title)
+        #expect(byAuthor == ["Hyperion", "Dune", "Ubik"])
+
+        let byImported = [dune, ubik, hyperion]
+            .sorted(by: LibrarySort.imported.areInIncreasingOrder)
+            .map(\.title)
+        #expect(byImported == ["Dune", "Hyperion", "Ubik"])
+    }
+
+    @Test func longestSortUsesWordCountThenTitle() throws {
+        let library = try makeLibrary()
+        let dune = library.title("Dune")
+        let ubik = library.title("Ubik")
+        let hyperion = library.title("Hyperion")
+        dune.wordCount = 100
+        ubik.wordCount = 300
+        hyperion.wordCount = 200
+
+        let titles = [dune, ubik, hyperion]
+            .sorted(by: LibrarySort.longest.areInIncreasingOrder)
+            .map(\.title)
+        #expect(titles == ["Ubik", "Hyperion", "Dune"])
+    }
+
+    @Test func continueCardTargetsNewestUnfinishedSentence() throws {
+        let library = try makeLibrary()
+        let dune = library.title("Dune")
+        let foundation = library.title("Foundation")
+        let snowCrash = library.title("Snow Crash")
+
+        dune.progress?.sentenceIndex = 12
+        dune.progress?.updatedAt = Date(timeIntervalSince1970: 100)
+        foundation.progress?.sentenceIndex = 34
+        foundation.progress?.updatedAt = Date.now.addingTimeInterval(1_000)
+        snowCrash.progress?.sentenceIndex = 99
+        snowCrash.progress?.finished = true
+        snowCrash.progress?.updatedAt = Date.now.addingTimeInterval(2_000)
+
+        let target = ContinueCard.latest(in: library.books)
+        #expect(target?.title == "Foundation")
+        #expect(target?.progress?.sentenceIndex == 34)
+    }
+
+    @Test func noContinueCardWithoutUnfinishedProgress() throws {
+        let context = ModelContext(try ModelContainer.app(inMemory: true))
+        let finished = Book(title: "Done", format: "txt", sourcePath: "/tmp/done.txt", sourceLanguage: "en")
+        finished.progress = ReadingProgress(finished: true)
+        let untouched = Book(title: "New", format: "txt", sourcePath: "/tmp/new.txt", sourceLanguage: "en")
+        context.insert(finished)
+        context.insert(untouched)
+
+        #expect(ContinueCard.latest(in: [finished, untouched]) == nil)
+    }
+
     @Test func ukrainianCountUsesLocalisedPluralRules() {
         #expect(FilterCount.label(1, language: "uk") == "1 книга")
         #expect(FilterCount.label(3, language: "uk") == "3 книги")

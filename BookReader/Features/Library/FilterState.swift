@@ -27,29 +27,73 @@ enum CompletionFilter: String, CaseIterable, Identifiable {
     }
 }
 
-/// Ordering for the filtered grid. T023 owns the full sort surface; the sheet
-/// needs the two orders the library already ships with.
+/// Ordering for the filtered grid. Raw values are persisted, so they must stay stable.
 enum LibrarySort: String, CaseIterable, Identifiable {
     case recent
     case title
+    case author
+    case imported
+    case longest
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .recent: "Recently added"
+        case .recent: "Recent"
         case .title: "Title"
+        case .author: "Author"
+        case .imported: "Date imported"
+        case .longest: "Longest"
         }
     }
 
     func areInIncreasingOrder(_ lhs: Book, _ rhs: Book) -> Bool {
         switch self {
         case .recent:
-            return lhs.importedAt > rhs.importedAt
+            // Unopened books are not "recent"; they follow every opened book.
+            switch (lhs.lastOpenedAt, rhs.lastOpenedAt) {
+            case let (left?, right?):
+                if left != right { return left > right }
+            case (_?, nil):
+                return true
+            case (nil, _?):
+                return false
+            case (nil, nil):
+                break
+            }
+            return newestImportedFirst(lhs, rhs)
+
         case .title:
-            let order = lhs.title.localizedCaseInsensitiveCompare(rhs.title)
-            return order == .orderedSame ? lhs.importedAt > rhs.importedAt : order == .orderedAscending
+            return titleAscending(lhs, rhs) ?? newestImportedFirst(lhs, rhs)
+
+        case .author:
+            let left = lhs.author ?? ""
+            let right = rhs.author ?? ""
+            let order = left.localizedCaseInsensitiveCompare(right)
+            if order != .orderedSame { return order == .orderedAscending }
+            return titleAscending(lhs, rhs) ?? newestImportedFirst(lhs, rhs)
+
+        case .imported:
+            return newestImportedFirst(lhs, rhs)
+
+        case .longest:
+            if lhs.wordCount != rhs.wordCount { return lhs.wordCount > rhs.wordCount }
+            return titleAscending(lhs, rhs) ?? newestImportedFirst(lhs, rhs)
         }
+    }
+
+    /// `nil` when the titles are equal, so callers choose their own tie-break.
+    private func titleAscending(_ lhs: Book, _ rhs: Book) -> Bool? {
+        switch lhs.title.localizedCaseInsensitiveCompare(rhs.title) {
+        case .orderedAscending: true
+        case .orderedDescending: false
+        case .orderedSame: nil
+        }
+    }
+
+    private func newestImportedFirst(_ lhs: Book, _ rhs: Book) -> Bool {
+        if lhs.importedAt != rhs.importedAt { return lhs.importedAt > rhs.importedAt }
+        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
     }
 }
 

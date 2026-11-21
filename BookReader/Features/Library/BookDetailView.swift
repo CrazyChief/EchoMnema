@@ -35,6 +35,7 @@ struct BookDetailView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: book.updatedAt) { await loadCover() }
+        .onAppear { recordOpen() }
         .flxSheet(isPresented: $showingEditor) {
             MetadataEditorView(book: book)
         }
@@ -258,6 +259,12 @@ struct BookDetailView: View {
     private func listen() {
         // T025 replaces this with the reader; recency is recorded here so the
         // library's recent sort has its input from every entry point.
+        recordOpen()
+    }
+
+    /// Opening the detail screen is itself a use; recent order must not follow
+    /// playback alone.
+    private func recordOpen() {
         book.lastOpenedAt = .now
         try? modelContext.save()
     }

@@ -21,10 +21,17 @@ struct LibraryView: View {
     @State private var showingCategories = false
     @State private var moveTarget: MoveTarget?
     @State private var benchmarkStarted = false
+    @AppStorage("library.sort") private var storedSort = LibrarySort.recent.rawValue
 
     var body: some View {
         libraryScreen(filteredBooks)
-            .onAppear { reindex() }
+            .onAppear {
+                reindex()
+                restoreSort()
+            }
+            .onChange(of: filters.sort) { _, sort in
+                storedSort = sort.rawValue
+            }
             .onChange(of: books.map(\.updatedAt)) { _, _ in reindex() }
             .onChange(of: categories.map(\.name)) { _, _ in reindex() }
             .confirmationDialog(
@@ -162,6 +169,17 @@ struct LibraryView: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
+                    if let continueBook {
+                        // shortcut: onContinue lands on the detail screen until T025 ships the reader.
+                        ContinueCard(
+                            book: continueBook,
+                            onContinue: { open(continueBook) },
+                            onOpen: { open(continueBook) }
+                        )
+                        .padding(.horizontal, FLXSpacing.lg)
+                        .padding(.top, FLXSpacing.lg)
+                    }
+
                     if visible.isEmpty {
                         FLXEmpty {
                             FLXEmptyHeader {
@@ -198,6 +216,17 @@ struct LibraryView: View {
 
     private var filteredBooks: [Book] {
         filters.apply(to: books, search: searchIndex)
+    }
+
+    /// Filters narrow the grid, not the resume offer; an active filter hides the
+    /// card instead of pointing at a book the user just filtered out.
+    private var continueBook: Book? {
+        guard !filters.isActive else { return nil }
+        return ContinueCard.latest(in: books)
+    }
+
+    private func restoreSort() {
+        filters.sort = LibrarySort(rawValue: storedSort) ?? .recent
     }
 
     private func tile(_ book: Book) -> some View {
