@@ -1,10 +1,12 @@
 #if DEBUG
 import UIKit
 
-/// DEBUG-only frame meter for the physical-device scroll check. It is started by
-/// `BOOKREADER_SCROLL_BENCH=1` and prints one line when the pass finishes.
+/// DEBUG-only frame meter for the scroll and typing checks. The scroll pass is
+/// started by `BOOKREADER_SCROLL_BENCH=1`; the search pass by
+/// `BOOKREADER_SEARCH_BENCH=<query>`.
 @MainActor
 final class ScrollBenchmark {
+    private let tag: String
     private var link: CADisplayLink?
     private var firstTimestamp: CFTimeInterval = 0
     private var lastTimestamp: CFTimeInterval = 0
@@ -12,8 +14,12 @@ final class ScrollBenchmark {
     private var hitches = 0
     private var maxInterval: CFTimeInterval = 0
 
+    init(tag: String = "T017BENCH") {
+        self.tag = tag
+    }
+
     func start() {
-        print("[T017BENCH] started")
+        print("[\(tag)] started")
         let link = CADisplayLink(target: self, selector: #selector(tick))
         link.add(to: .main, forMode: .common)
         self.link = link
@@ -41,7 +47,7 @@ final class ScrollBenchmark {
         let elapsed = max(lastTimestamp - firstTimestamp, 0.001)
         let fps = Double(frames - 1) / elapsed
         print(
-            "[T017BENCH] frames=\(frames) seconds=\(String(format: "%.2f", elapsed)) "
+            "[\(tag)] frames=\(frames) seconds=\(String(format: "%.2f", elapsed)) "
                 + "avgFPS=\(String(format: "%.1f", fps)) "
                 + "hitchesOver20ms=\(hitches) "
                 + "maxFrameMs=\(String(format: "%.1f", maxInterval * 1_000))"

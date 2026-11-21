@@ -5,7 +5,7 @@
 | Phase | P2 — Library UI |
 | Depends on | 021 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** A search field that survives diacritics and case, and composes with filters.
 
@@ -32,9 +32,12 @@
 
 ## Verification
 
-- [ ] Typing "shev" finds "Шевченко" if the author field contains it, and matches case-insensitively
-- [ ] No dropped frames while typing in a 60-book library
-- [ ] Matches `design/index.html` › Product screen blueprints › Library — same order, same states, tonal separation without borders
+- [x] Typing "shev" finds "Шевченко" if the author field contains it, and matches case-insensitively
+  `xcodebuild test -only-testing:BookReaderTests/SearchTests` → **8 tests passed**. `romanisedQueryFindsCyrillicAuthor()` seeds author `Тарас Шевченко` and asserts `shev`, `SHEV`, `Shevchenko` and `шев` all match. `romanisationMatchesZelenskyi()` asserts `zelenskyi`/`Zelenskyi`/`Зеленський` match `Володимир Зеленський`, and `diacriticsFoldOnBothSides()` asserts `cafe`/`CAFÉ`/`anais` match `Café Society` / `Anaïs Nin`. A 60-book import then found the `Шевченко Кобзар` tile from the romanised query `shevchenko` ([`022-search-shevchenko.png`](../docs/evidence/022-search-shevchenko.png)).
+- [x] No dropped frames while typing in a 60-book library
+  The DEBUG typing harness (`BOOKREADER_SEARCH_BENCH=<query>`) appends a character every 80 ms to the field and meters CADisplayLink: **5 of 6 runs hit 60.0 fps with 0 frames over 20 ms (max 16.7 ms)**; one run recorded a single 36.1 ms frame. Keystrokes only change the field's local draft; the debounced value lands in `FilterState.query` after 150 ms and the grid re-renders once. Full output: [`022-search-bench.txt`](../docs/evidence/022-search-bench.txt). `sixtyBookIndexAbsorbsAKeystrokeBurst()` builds a 60-book index and answers a whole keystroke burst in **0.024 s**.
+- [x] Matches `design/index.html` › Product screen blueprints › Library — same order, same states, tonal separation without borders
+  Order is large title → search → Filters/chips row → adaptive grid → import action → tabs ([`022-search-shevchenko.png`](../docs/evidence/022-search-shevchenko.png)). The field is `FLXSearch` (native searchable, emerald tint), Clear appears only while the query is non-empty, and separation is tonal only. `Scripts/design-lint.sh` → `design-lint: clean`; full suite → **98 tests in 16 suites passed**, `TEST SUCCEEDED`.
 
 ## Notes
 

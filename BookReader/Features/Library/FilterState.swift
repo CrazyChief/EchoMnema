@@ -75,27 +75,38 @@ struct FilterState {
         query = ""
     }
 
-    func matches(_ book: Book) -> Bool {
+    func matches(_ book: Book, search: LibrarySearchIndex, query: String? = nil) -> Bool {
+        let needle = (query ?? self.query).trimmingCharacters(in: .whitespacesAndNewlines)
+        return matches(book, search: search, normalised: LibrarySearch.normalise(needle))
+    }
+
+    private func matches(_ book: Book, search: LibrarySearchIndex, normalised: String) -> Bool {
         guard category.matches(book) else { return false }
         if !tags.isEmpty, !book.tags.contains(where: tags.contains) { return false }
         guard completion.matches(book) else { return false }
-
-        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !needle.isEmpty else { return true }
-        let fields = [book.title, book.author ?? ""]
-            + book.tags.map(\.name)
-            + book.categories.map(\.name)
-        return fields.contains { $0.localizedStandardContains(needle) }
+        guard !normalised.isEmpty else { return true }
+        return search.matches(book, normalised: normalised)
     }
 
     /// SwiftData's `#Predicate` handles to-many `contains` poorly on iOS 17;
     /// under 2000 books this in-memory pass is the trade the architecture assumes.
-    func apply(to books: [Book]) -> [Book] {
-        books.filter(matches).sorted(by: sort.areInIncreasingOrder)
+    /// `search` and `query` let the library reuse its cached snapshot and
+    /// debounced text instead of rebuilding them on every keystroke.
+    func apply(to books: [Book], search: LibrarySearchIndex? = nil, query: String? = nil) -> [Book] {
+        let needle = (query ?? self.query).trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalised = LibrarySearch.normalise(needle)
+        let search = search ?? LibrarySearchIndex(books: normalised.isEmpty ? [] : books)
+        return books
+            .filter { matches($0, search: search, normalised: normalised) }
+            .sorted(by: sort.areInIncreasingOrder)
     }
 
     func count(in books: [Book]) -> Int {
-        books.reduce(0) { $0 + (matches($1) ? 1 : 0) }
+        let normalised = LibrarySearch.normalise(
+            query.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+        let search = LibrarySearchIndex(books: normalised.isEmpty ? [] : books)
+        return books.reduce(0) { $0 + (matches($1, search: search, normalised: normalised) ? 1 : 0) }
     }
 }
 
