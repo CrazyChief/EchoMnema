@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import SwiftUI
 import Testing
 import Translation
@@ -47,10 +48,23 @@ struct TranslationContractTests {
     }
 
     private func networkReachable() async -> Bool {
-        var request = URLRequest(url: URL(string: "https://captive.apple.com/hotspot-detect.html")!)
-        request.timeoutInterval = 5
+        let monitor = NWPathMonitor()
+        monitor.start(queue: .global())
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        let path = monitor.currentPath
+        print("T039 path=\(path.status) wifi=\(path.usesInterfaceType(.wifi)) cellular=\(path.usesInterfaceType(.cellular))")
+        monitor.cancel()
+
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.waitsForConnectivity = false
+        configuration.timeoutIntervalForRequest = 5
+        let session = URLSession(configuration: configuration)
+        var request = URLRequest(
+            url: URL(string: "https://captive.apple.com/hotspot-detect.html?t=\(UUID().uuidString)")!
+        )
+        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         do {
-            let (_, response) = try await URLSession.shared.data(for: request)
+            let (_, response) = try await session.data(for: request)
             return (response as? HTTPURLResponse)?.statusCode == 200
         } catch {
             return false
@@ -179,8 +193,8 @@ struct TranslationContractTests {
         let status = await AppleTranslationEngine.availability(source: "uk", target: "en")
         print("T039 device uk->en status=\(status)")
         print("T039 network reachable=\(await networkReachable())")
-        guard status == .installed else {
-            print("T039 pair not installed; the app downloads it on first use")
+        guard status != .unsupported else {
+            print("T039 pair not supported on this device")
             return
         }
 
