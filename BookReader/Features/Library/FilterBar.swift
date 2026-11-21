@@ -30,10 +30,11 @@ struct FilterBar: View {
                 }
             }
             .defaultScrollAnchor(.leading)
-
-            if filters.isActive {
-                FLXButton("Clear", variant: .link) { filters.clear() }
-            }
+            // Kept mounted: inserting the link on the first query costs a frame.
+            FLXButton("Clear", variant: .link) { filters.clear() }
+                .opacity(filters.hasFacets ? 1 : 0)
+                .allowsHitTesting(filters.hasFacets)
+                .accessibilityHidden(!filters.hasFacets)
         }
         .padding(.horizontal, FLXSpacing.lg)
     }

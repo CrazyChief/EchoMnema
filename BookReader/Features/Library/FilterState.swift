@@ -67,6 +67,12 @@ struct FilterState {
         category != .all || !tags.isEmpty || completion != .any || !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Chips-only state. Clear belongs to the chip row; the search field has
+    /// its own clear control, so a query alone must not toggle this.
+    var hasFacets: Bool {
+        category != .all || !tags.isEmpty || completion != .any
+    }
+
     /// Sort is presentation, not a filter: Clear keeps the chosen order.
     mutating func clear() {
         category = .all

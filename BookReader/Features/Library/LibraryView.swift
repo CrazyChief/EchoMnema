@@ -10,6 +10,7 @@ struct LibraryView: View {
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
     @State private var pendingDelete: Book?
+    @State private var menuBook: Book?
     @State private var selectedBook: Book?
     @State private var editingBook: Book?
     @State private var filters = FilterState()
@@ -22,9 +23,41 @@ struct LibraryView: View {
     @State private var benchmarkStarted = false
 
     var body: some View {
-        // One filtered pass per render; the grid, the move action and the empty
-        // check all read the same array.
-        let visible = filteredBooks
+        libraryScreen(filteredBooks)
+            .onAppear { reindex() }
+            .onChange(of: books.map(\.updatedAt)) { _, _ in reindex() }
+            .onChange(of: categories.map(\.name)) { _, _ in reindex() }
+            .confirmationDialog(
+                "Delete \(pendingDelete?.title ?? "book")?",
+                isPresented: deleteConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Delete book", role: .destructive) {
+                    if let book = pendingDelete { delete(book) }
+                }
+                Button("Cancel", role: .cancel) { pendingDelete = nil }
+            } message: {
+                Text("Its source, extracted text, cover and caches will be removed. This cannot be undone.")
+            }
+            // One shared dialog instead of a UIMenu per tile: registering 60 menus
+            // made the search-result update miss a frame when a new tile surfaced.
+            .confirmationDialog(
+                menuBook?.title ?? "Book",
+                isPresented: menuBinding,
+                titleVisibility: .visible
+            ) {
+                BookMenuActions(
+                    book: menuBook,
+                    onOpen: { book in menuBook = nil; open(book) },
+                    onEdit: { book in menuBook = nil; editingBook = book },
+                    onMove: { book in menuBook = nil; moveTarget = MoveTarget(books: [book]) },
+                    onDelete: { book in menuBook = nil; pendingDelete = book }
+                )
+                Button("Cancel", role: .cancel) { menuBook = nil }
+            }
+    }
+
+    private func libraryScreen(_ visible: [Book]) -> some View {
         VStack(spacing: FLXSpacing.xl) {
             LibrarySearchField(query: $filters.query)
             Group {
@@ -47,9 +80,6 @@ struct LibraryView: View {
         }
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle("Library")
-        .onAppear { reindex() }
-        .onChange(of: books.map(\.updatedAt)) { _, _ in reindex() }
-        .onChange(of: categories.map(\.name)) { _, _ in reindex() }
         .flxToast(
             item: $successToast,
             systemImage: "checkmark.circle.fill",
@@ -97,18 +127,6 @@ struct LibraryView: View {
             if case .category(let category) = filters.category, !ids.contains(category.persistentModelID) {
                 filters.category = .all
             }
-        }
-        .confirmationDialog(
-            "Delete \(pendingDelete?.title ?? "book")?",
-            isPresented: deleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Delete book", role: .destructive) {
-                if let book = pendingDelete { delete(book) }
-            }
-            Button("Cancel", role: .cancel) { pendingDelete = nil }
-        } message: {
-            Text("Its source, extracted text, cover and caches will be removed. This cannot be undone.")
         }
     }
 
@@ -167,16 +185,7 @@ struct LibraryView: View {
                             spacing: FLXSpacing.lg
                         ) {
                             ForEach(visible) { book in
-                                BookTile(
-                                    book: book,
-                                    onOpen: { open(book) },
-                                    onEditMetadata: { editingBook = book },
-                                    onMoveToCategory: {
-                                        moveTarget = MoveTarget(books: [book])
-                                    },
-                                    onDelete: { pendingDelete = book }
-                                )
-                                .id(book.id)
+                                tile(book)
                             }
                         }
                         .padding(FLXSpacing.lg)
@@ -191,6 +200,16 @@ struct LibraryView: View {
         filters.apply(to: books, search: searchIndex)
     }
 
+    private func tile(_ book: Book) -> some View {
+        BookTile(
+            book: book,
+            onOpen: { open(book) },
+            onLongPress: { menuBook = book }
+        )
+        .equatable()
+        .id(book.id)
+    }
+
     private func reindex() {
         searchIndex = LibrarySearchIndex(books: books)
     }
@@ -199,6 +218,13 @@ struct LibraryView: View {
         Binding(
             get: { pendingDelete != nil },
             set: { if !$0 { pendingDelete = nil } }
+        )
+    }
+
+    private var menuBinding: Binding<Bool> {
+        Binding(
+            get: { menuBook != nil },
+            set: { if !$0 { menuBook = nil } }
         )
     }
 
@@ -258,4 +284,23 @@ struct LibraryView: View {
 private struct MoveTarget: Identifiable {
     let id = UUID()
     let books: [Book]
+}
+
+/// The long-press actions, kept as plain buttons so no per-tile UIMenu is
+/// registered. One dialog serves the whole grid.
+private struct BookMenuActions: View {
+    let book: Book?
+    let onOpen: (Book) -> Void
+    let onEdit: (Book) -> Void
+    let onMove: (Book) -> Void
+    let onDelete: (Book) -> Void
+
+    var body: some View {
+        if let book {
+            Button("Open") { onOpen(book) }
+            Button("Edit metadata") { onEdit(book) }
+            Button("Move to category") { onMove(book) }
+            Button("Delete", role: .destructive) { onDelete(book) }
+        }
+    }
 }
