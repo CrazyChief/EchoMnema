@@ -13,6 +13,9 @@ struct LibraryView: View {
     @State private var selectedBook: Book?
     @State private var editingBook: Book?
     @State private var filters = FilterState()
+    /// Search fields are built from a library snapshot, not from `FilterState`:
+    /// rebuilding them per keystroke would rehydrate every book's relationships.
+    @State private var searchIndex = LibrarySearchIndex()
     @State private var showingFilters = false
     @State private var showingCategories = false
     @State private var moveTarget: MoveTarget?
@@ -20,6 +23,7 @@ struct LibraryView: View {
 
     var body: some View {
         VStack(spacing: FLXSpacing.xl) {
+            LibrarySearchField(query: $filters.query)
             Group {
                 if books.isEmpty {
                     emptyState
@@ -40,6 +44,9 @@ struct LibraryView: View {
         }
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle("Library")
+        .onAppear { reindex() }
+        .onChange(of: books.map(\.updatedAt)) { _, _ in reindex() }
+        .onChange(of: categories.map(\.name)) { _, _ in reindex() }
         .flxToast(
             item: $successToast,
             systemImage: "checkmark.circle.fill",
@@ -178,7 +185,11 @@ struct LibraryView: View {
     }
 
     private var filteredBooks: [Book] {
-        filters.apply(to: books)
+        filters.apply(to: books, search: searchIndex)
+    }
+
+    private func reindex() {
+        searchIndex = LibrarySearchIndex(books: books)
     }
 
     private var deleteConfirmation: Binding<Bool> {
