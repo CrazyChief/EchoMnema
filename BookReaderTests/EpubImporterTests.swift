@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import UIKit
+import ZIPFoundation
 @testable import BookReader
 
 @Suite("EpubImporter")
@@ -127,6 +128,28 @@ struct EpubImporterTests {
     @Test func rejectsDataThatIsNotAZip() {
         #expect(throws: (any Error).self) {
             try EpubImporter.parse(data: Data("not a zip".utf8), bookID: bookID, fallbackTitle: "bad")
+        }
+    }
+
+    @Test func rejectsDrmProtectedArchiveBeforeParsing() throws {
+        let archive = try Archive(accessMode: .create)
+        try addFile(to: archive, path: "META-INF/encryption.xml", contents: "<encryption/>")
+        let data = try #require(archive.data)
+
+        #expect(throws: EpubImporter.ParseError.drmProtected) {
+            try EpubImporter.parse(data: data, bookID: bookID, fallbackTitle: "drm")
+        }
+    }
+
+    private func addFile(to archive: Archive, path: String, contents: String) throws {
+        let data = Data(contents.utf8)
+        try archive.addEntry(
+            with: path,
+            type: .file,
+            uncompressedSize: Int64(data.count),
+            compressionMethod: .deflate
+        ) { position, size in
+            data.subdata(in: Int(position)..<Int(position) + size)
         }
     }
 

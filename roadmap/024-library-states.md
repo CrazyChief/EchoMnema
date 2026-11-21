@@ -5,7 +5,7 @@
 | Phase | P2 — Library UI |
 | Depends on | 017 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Every library surface has a designed state instead of a blank screen.
 
@@ -32,9 +32,12 @@
 
 ## Verification
 
-- [ ] All four states reachable and visually correct on device
-- [ ] No state shows a bordered container or a default grey placeholder
-- [ ] Matches `design/index.html` › Components and states › Empty and recovery states — same order, same states, tonal separation without borders
+- [x] All four states reachable and visually correct on device
+  Visual run on iPhone 15 (iOS 17.5): empty library shows `FLXEmpty` with `books.vertical`, **No books yet**, the import description and one emerald **Import books** primary ([`024-empty.png`](../docs/evidence/024-empty.png)); query `zzzz` shows **Nothing matches these filters** with one secondary **Clear filters**, which restores the grid when tapped ([`024-filtered-empty.png`](../docs/evidence/024-filtered-empty.png), [`024-clear-filters.png`](../docs/evidence/024-clear-filters.png)); a 2.9 MB TXT import shows a pulsing `FLXSkeleton` cover tile under the real grid ([`024-skeleton-under-grid.png`](../docs/evidence/024-skeleton-under-grid.png)); single-file failures name the file and the cause for DRM, scanned/needsOCR and corrupt EPUB ([`024-drm-failure.png`](../docs/evidence/024-drm-failure.png), [`024-ocr-failure.png`](../docs/evidence/024-ocr-failure.png), [`024-corrupt-failure.png`](../docs/evidence/024-corrupt-failure.png)). The same signed build installs and launches on the connected iPhone 14 (`devicectl device install` / `process launch` → "Launched application with com.crazychief.bookreader bundle identifier").
+- [x] No state shows a bordered container or a default grey placeholder
+  None of the four surfaces draws a stroke or shadow: `FLXEmptyMedia` uses `theme.colors.muted` with `theme.colors.foreground`, the empty action is the shared `FLXButton`, and `FLXSkeleton` fills with `theme.colors.accent`; the skeleton card repeats `theme.colors.card` and `theme.radius.lg` from `BookTile`. `Scripts/design-lint.sh` → `design-lint: clean`.
+- [x] Matches `design/index.html` › Components and states › Empty and recovery states — same order, same states, tonal separation without borders
+  Copy and order follow the reference: **No books yet** → **Import books**; **Nothing matches these filters** → **Clear filters**; failure toasts carry a symbol, the file name and a specific next step. A five-file batch produces one toast, not five: 4 added + 1 corrupt collapses to **Imported 4 of 5 · One file needs attention.** with a **Details** action that opens the per-file list ([`024-import-report.png`](../docs/evidence/024-import-report.png), [`024-import-details.png`](../docs/evidence/024-import-details.png)). The DRM check is covered by `EpubImporterTests.rejectsDrmProtectedArchiveBeforeParsing()`; full suite `xcodebuild test` → **108 tests in 17 suites passed**, `TEST SUCCEEDED`.
 
 ## Notes
 

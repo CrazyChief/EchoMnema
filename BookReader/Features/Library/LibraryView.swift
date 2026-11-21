@@ -9,6 +9,11 @@ struct LibraryView: View {
     @Query(sort: \Category.order) private var categories: [Category]
     @State private var successToast: ImportToast?
     @State private var failureToast: ImportToast?
+    @State private var reportToast: ImportToast?
+    @State private var reportDetails: ImportToast?
+    @State private var activeImports: [UUID: ImportUpdate] = [:]
+    @State private var importService: ImportService?
+    @State private var showingPicker = false
     @State private var pendingDelete: Book?
     @State private var menuBook: Book?
     @State private var route: LibraryRoute?
@@ -34,6 +39,14 @@ struct LibraryView: View {
             }
             .onChange(of: books.map(\.updatedAt)) { _, _ in reindex() }
             .onChange(of: categories.map(\.name)) { _, _ in reindex() }
+            .sheet(isPresented: $showingPicker) {
+                DocumentPicker(contentTypes: ImportButton.contentTypes) { urls in
+                    showingPicker = false
+                    importFiles(urls)
+                }
+                .ignoresSafeArea()
+            }
+            .task { runDebugImportHookIfNeeded() }
             .confirmationDialog(
                 "Delete \(pendingDelete?.title ?? "book")?",
                 isPresented: deleteConfirmation,
@@ -68,22 +81,18 @@ struct LibraryView: View {
         VStack(spacing: FLXSpacing.xl) {
             LibrarySearchField(query: $filters.query)
             Group {
-                if books.isEmpty {
-                    emptyState
+                if books.isEmpty && activeImports.isEmpty {
+                    LibraryEmptyView { showingPicker = true }
                 } else {
                     importedBooks(visible)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Kept outside the branch: when the first book lands, swapping the
-            // empty state must not tear down the in-flight batch.
-            ImportButton(
-                variant: books.isEmpty ? .primary : .secondary,
-                successToast: $successToast,
-                failureToast: $failureToast
-            )
-            .padding(.bottom, FLXSpacing.xl)
+            if !books.isEmpty || !activeImports.isEmpty {
+                ImportButton(variant: .secondary) { showingPicker = true }
+                    .padding(.bottom, FLXSpacing.xl)
+            }
         }
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle("Library")
@@ -101,9 +110,21 @@ struct LibraryView: View {
             title: { $0.title },
             message: { "\($0.message)" }
         )
+        // A partial batch stays until the reader opens the detail list.
+        .flxToast(
+            item: $reportToast,
+            systemImage: "exclamationmark.triangle.fill",
+            title: { $0.title },
+            message: { "\($0.message)" }
+        ) { toast in
+            Button("Details") { reportDetails = toast }
+        }
+        .flxSheet(item: $reportDetails) { toast in
+            ImportDetailsSheet(toast: toast)
+        }
         // The toast icon takes the environment tint: emerald for success, destructive
         // while a failure is on screen. Everything else uses explicit theme tokens.
-        .tint(failureToast == nil ? theme.colors.tint : theme.colors.destructive)
+        .tint(failureToast != nil || reportToast != nil ? theme.colors.destructive : theme.colors.tint)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showingCategories = true } label: {
@@ -142,34 +163,23 @@ struct LibraryView: View {
         }
     }
 
-    private var emptyState: some View {
-        FLXEmpty {
-            FLXEmptyHeader {
-                FLXEmptyMedia(variant: .icon) {
-                    Image(systemName: "books.vertical")
-                }
-                FLXEmptyTitle("No books yet")
-                FLXEmptyDescription("Import EPUB, TXT, PDF, or FB2 files to begin listening.")
-            }
-        }
-        .padding(FLXSpacing.xl)
-    }
-
     private func importedBooks(_ visible: [Book]) -> some View {
         VStack(spacing: FLXSpacing.md) {
-            FilterBar(filters: $filters, onOpen: { showingFilters = true })
+            if !books.isEmpty {
+                FilterBar(filters: $filters, onOpen: { showingFilters = true })
 
-            if !categories.isEmpty, filters.category != .all, !visible.isEmpty {
-                HStack {
-                    FLXButton(
-                        "Move \(CategoryStore.bookCount(visible.count)) to…",
-                        variant: .secondary
-                    ) {
-                        moveTarget = MoveTarget(books: visible)
+                if !categories.isEmpty, filters.category != .all, !visible.isEmpty {
+                    HStack {
+                        FLXButton(
+                            "Move \(CategoryStore.bookCount(visible.count)) to…",
+                            variant: .secondary
+                        ) {
+                            moveTarget = MoveTarget(books: visible)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                    .padding(.horizontal, FLXSpacing.lg)
                 }
-                .padding(.horizontal, FLXSpacing.lg)
             }
 
             ScrollViewReader { proxy in
@@ -184,38 +194,48 @@ struct LibraryView: View {
                         .padding(.top, FLXSpacing.lg)
                     }
 
-                    if visible.isEmpty {
-                        FLXEmpty {
-                            FLXEmptyHeader {
-                                FLXEmptyMedia(variant: .icon) {
-                                    Image(systemName: "line.3.horizontal.decrease")
-                                }
-                                FLXEmptyTitle("No books match these filters")
-                                FLXEmptyDescription("Clear a filter or choose another category.")
-                            }
-                            FLXEmptyContent {
-                                FLXButton("Clear filters", variant: .secondary) {
-                                    filters.clear()
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(FLXSpacing.xxl)
+                    if visible.isEmpty && activeImports.isEmpty {
+                        LibraryFilteredEmptyView { filters.clear() }
+                            .frame(maxWidth: .infinity)
                     } else {
-                        LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)],
-                            spacing: FLXSpacing.lg
-                        ) {
-                            ForEach(visible) { book in
-                                tile(book)
-                            }
+                        if !visible.isEmpty {
+                            bookGrid(visible)
                         }
-                        .padding(FLXSpacing.lg)
+
+                        // In-flight files sit below the real grid and take the same
+                        // cell shape, so the layout never jumps when covers land.
+                        if !activeImports.isEmpty {
+                            importGrid(visibleIsEmpty: visible.isEmpty)
+                        }
                     }
                 }
                 .task(id: books.count) { await runScrollBenchmarkIfNeeded(proxy) }
             }
         }
+    }
+
+    private func bookGrid(_ visible: [Book]) -> some View {
+        LazyVGrid(columns: gridColumns, spacing: FLXSpacing.lg) {
+            ForEach(visible) { book in
+                tile(book)
+            }
+        }
+        .padding(FLXSpacing.lg)
+    }
+
+    private func importGrid(visibleIsEmpty: Bool) -> some View {
+        LazyVGrid(columns: gridColumns, spacing: FLXSpacing.lg) {
+            ForEach(activeImports.values.sorted { $0.fileName < $1.fileName }) { update in
+                LibrarySkeletonTile(fileName: update.fileName)
+            }
+        }
+        .padding(.horizontal, FLXSpacing.lg)
+        .padding(.top, visibleIsEmpty ? FLXSpacing.lg : FLXSpacing.sm)
+        .padding(.bottom, FLXSpacing.lg)
+    }
+
+    private var gridColumns: [GridItem] {
+        [GridItem(.adaptive(minimum: 150), spacing: FLXSpacing.lg)]
     }
 
     private var filteredBooks: [Book] {
@@ -299,6 +319,116 @@ struct LibraryView: View {
         }
         pendingDelete = nil
     }
+
+    // MARK: - Import
+
+    private func importFiles(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        let service = sharedImportService
+        Task { @MainActor in
+            var added: [ImportUpdate] = []
+            var duplicates: [ImportUpdate] = []
+            var failures: [ImportUpdate] = []
+
+            for await update in service.importBooks(from: urls) {
+                switch update.phase {
+                case .copying, .parsing:
+                    activeImports[update.id] = update
+                case .finished:
+                    activeImports[update.id] = nil
+                    if update.isDuplicate { duplicates.append(update) } else { added.append(update) }
+                case .failed:
+                    activeImports[update.id] = nil
+                    failures.append(update)
+                }
+            }
+
+            present(added: added, duplicates: duplicates, failures: failures)
+        }
+    }
+
+    private var sharedImportService: ImportService {
+        if let importService { return importService }
+        let created = ImportService(container: modelContext.container)
+        importService = created
+        return created
+    }
+
+    private func present(added: [ImportUpdate], duplicates: [ImportUpdate], failures: [ImportUpdate]) {
+        if failures.isEmpty {
+            let title: String
+            let details: [String]
+            if added.isEmpty, duplicates.count == 1, let duplicate = duplicates.first {
+                title = "Already in library"
+                details = ["\(duplicate.fileName) is already in your library."]
+            } else {
+                title = "Import complete"
+                var parts: [String] = []
+                if !added.isEmpty { parts.append(addedText(added.count)) }
+                if !duplicates.isEmpty { parts.append("\(duplicates.count) already in the library.") }
+                details = [parts.joined(separator: " ")]
+            }
+            successToast = ImportToast(title: title, message: details.joined(separator: "\n"))
+            return
+        }
+
+        let total = added.count + duplicates.count + failures.count
+        if total == 1, let failure = failures.first {
+            failureToast = ImportToast(
+                title: "Could not import \(failure.fileName)",
+                message: failure.message ?? "The file could not be read."
+            )
+            return
+        }
+
+        var details = failures.map { "\($0.fileName): \($0.message ?? "The file could not be read.")" }
+        details.append(contentsOf: duplicates.map { "\($0.fileName): Already in your library." })
+        reportToast = ImportToast(
+            title: "Imported \(added.count) of \(total)",
+            message: attentionText(failures: failures.count, duplicates: duplicates.count),
+            details: details
+        )
+    }
+
+    private func attentionText(failures: Int, duplicates: Int) -> String {
+        var parts: [String] = []
+        if failures > 0 {
+            parts.append(failures == 1 ? "One file needs attention." : "\(failures) files need attention.")
+        }
+        if duplicates > 0 {
+            parts.append(duplicates == 1 ? "One is already in your library." : "\(duplicates) are already in your library.")
+        }
+        return parts.joined(separator: " ")
+    }
+
+    private func addedText(_ count: Int) -> String {
+        count == 1 ? "One book added." : "\(count) books added."
+    }
+
+    #if DEBUG
+    /// Lets a UI run drive the same path as the picker without tapping Files.
+    private func runDebugImportHookIfNeeded() {
+        if let query = ProcessInfo.processInfo.environment["BOOKREADER_LIBRARY_QUERY"] {
+            filters.query = query
+        }
+        if ProcessInfo.processInfo.environment["BOOKREADER_SHOW_PICKER"] != nil {
+            showingPicker = true
+            return
+        }
+        guard let value = ProcessInfo.processInfo.environment["BOOKREADER_IMPORT_FILES"] else { return }
+        // Relative entries resolve inside the app's Documents, which lets a
+        // physical-device run seed files without knowing the container UUID.
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        importFiles(
+            value.split(separator: ":").map { entry in
+                let path = String(entry)
+                return path.hasPrefix("/") ? URL(fileURLWithPath: path) : documents.appendingPathComponent(path)
+            }
+        )
+    }
+    #else
+    private func runDebugImportHookIfNeeded() {}
+    #endif
 
     /// Physical-device frame check: 60 seeded books, scroll to the end and back.
     private func runScrollBenchmarkIfNeeded(_ proxy: ScrollViewProxy) async {

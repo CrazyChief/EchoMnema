@@ -329,6 +329,8 @@ actor ImportService {
             return ImportError.unreadable.localizedDescription
         case EpubImporter.ParseError.missingContainer:
             return "This EPUB is damaged: its container could not be found."
+        case EpubImporter.ParseError.drmProtected:
+            return "This EPUB is protected by DRM. Import an unprotected copy."
         case EpubImporter.ParseError.missingPackage:
             return "This EPUB is damaged: its package document could not be found."
         case EpubImporter.ParseError.malformedXML:

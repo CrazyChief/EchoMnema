@@ -30,6 +30,9 @@ enum EpubImporter {
     /// `fallbackTitle` is used when the OPF has no `dc:title` (usually the filename).
     static func parse(data: Data, bookID: UUID, fallbackTitle: String) throws -> Imported {
         let archive = try Archive(data: data, accessMode: .read)
+        guard archive["META-INF/encryption.xml"] == nil else {
+            throw ParseError.drmProtected
+        }
 
         guard let containerXML = string(archive, "META-INF/container.xml") else {
             throw ParseError.missingContainer
@@ -113,6 +116,7 @@ enum EpubImporter {
         case missingContainer
         case missingPackage
         case malformedXML
+        case drmProtected
     }
 
     // MARK: - Archive helpers
