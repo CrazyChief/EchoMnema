@@ -35,3 +35,6 @@ protocol TTSEngine: AnyObject {
     func voices() -> [Voice]
     func synthesize(_ text: String, voice: String, rate: Float) async throws -> [Float] // 24 kHz mono
 }
+extension TTSEngine {
+    static var displayName: String { engineID.capitalized }
+}

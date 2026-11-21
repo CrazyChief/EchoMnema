@@ -188,6 +188,45 @@ struct PiperEngineTests {
     }
 
     @Test(.enabled(if: PiperFixture.isAvailable))
+    func rateExtremesScaleDurationAndKeepTheSameVoice() async throws {
+        let engine = try makeEngine()
+        try await engine.load { _ in }
+        defer { engine.unload() }
+        let output = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("t037-rate", isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        for (voice, sentence, tag) in [
+            ("en-lessac", englishSentences[0], "en"),
+            ("uk-lada", ukrainianSentences[0], "uk"),
+        ] {
+            let half = try await engine.synthesize(sentence, voice: voice, rate: 0.5)
+            let normal = try await engine.synthesize(sentence, voice: voice, rate: 1)
+            let double = try await engine.synthesize(sentence, voice: voice, rate: 2)
+            #expect(!half.isEmpty && !normal.isEmpty && !double.isEmpty)
+            #expect(rms(half) > 0.001 && rms(normal) > 0.001 && rms(double) > 0.001)
+            let halfRatio = Double(half.count) / Double(normal.count)
+            let doubleRatio = Double(double.count) / Double(normal.count)
+            print(
+                "T037_PIPER \(tag) voice=\(voice) "
+                    + "normal=\(String(format: "%.3f", Double(normal.count) / TTSAudioFormat.sampleRate))s "
+                    + "half=\(String(format: "%.3f", Double(half.count) / TTSAudioFormat.sampleRate))s "
+                    + "double=\(String(format: "%.3f", Double(double.count) / TTSAudioFormat.sampleRate))s "
+                    + "half_ratio=\(String(format: "%.3f", halfRatio)) "
+                    + "double_ratio=\(String(format: "%.3f", doubleRatio))"
+            )
+            // Piper keeps a roughly fixed lead/trail silence, so whole-file
+            // duration is monotonic but not exactly 2× / 0.5×.
+            #expect(halfRatio > 1.4, "0.5× must be clearly slower")
+            #expect(doubleRatio < 0.75, "2× must be clearly faster")
+            #expect(half.count > normal.count && normal.count > double.count)
+            try writeWave(half, to: output.appendingPathComponent("\(tag)-0.5.wav"))
+            try writeWave(normal, to: output.appendingPathComponent("\(tag)-1.0.wav"))
+            try writeWave(double, to: output.appendingPathComponent("\(tag)-2.0.wav"))
+        }
+        print("T037_RATE_DIR=\(output.path)")
+    }
+
+    @Test(.enabled(if: PiperFixture.isAvailable))
     func repeatedSentenceComesFromCacheInsteadOfTheEngine() async throws {
         let engine = try makeEngine()
         try await engine.load { _ in }

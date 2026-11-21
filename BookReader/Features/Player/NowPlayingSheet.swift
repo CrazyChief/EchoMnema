@@ -6,13 +6,20 @@ import UIKit
 struct NowPlayingSheet: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(NarrationDefaults.rateKey) private var defaultRate = Double(NarrationDefaults.rate)
 
     @ObservedObject var controller: NowPlayingController
 
     @State private var cover: UIImage?
     @State private var coverFailed = false
     @State private var breathing = false
-    @State private var showingChapters = false
+    @State private var route: SheetRoute?
+
+    private enum SheetRoute: String, Identifiable {
+        case chapters
+        case voice
+        var id: String { rawValue }
+    }
 
     private var snapshot: NowPlayingController.Snapshot { controller.snapshot }
 
@@ -48,8 +55,19 @@ struct NowPlayingSheet: View {
         .onChange(of: snapshot.isPlaying) { _, playing in
             breathing = playing
         }
-        .flxSheet(isPresented: $showingChapters) {
-            chapterList
+        .flxSheet(item: $route) { route in
+            switch route {
+            case .chapters:
+                chapterList
+            case .voice:
+                VoicePickerSheet(
+                    engine: controller.engineName,
+                    voices: controller.availableVoices,
+                    selectedVoiceID: controller.selectedVoiceID,
+                    bookLanguage: controller.bookLanguage,
+                    onSelect: controller.setVoice
+                )
+            }
         }
     }
 
@@ -221,17 +239,41 @@ struct NowPlayingSheet: View {
     private var actions: some View {
         FLXCard {
             VStack(alignment: .leading, spacing: FLXSpacing.none) {
-                row(
-                    systemImage: "gauge.with.dots.needle.33percent",
-                    title: "Speed",
-                    detail: rateLabel
-                )
+                Menu {
+                    ForEach(NarrationDefaults.rateOptions, id: \.self) { option in
+                        Button {
+                            controller.setRate(option)
+                        } label: {
+                            if option == snapshot.rate {
+                                Label(rateMenuText(option), systemImage: "checkmark")
+                            } else {
+                                Text(rateMenuText(option))
+                            }
+                        }
+                    }
+                } label: {
+                    row(
+                        systemImage: "gauge.with.dots.needle.33percent",
+                        title: "Speed",
+                        detail: rateLabel
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Speed, \(rateLabel)")
+                .accessibilityHint("Changes apply at the next sentence boundary")
                 FLXItemSeparator()
-                row(
-                    systemImage: "waveform",
-                    title: "Voice",
-                    detail: snapshot.voiceName.isEmpty ? "No voice" : snapshot.voiceName
-                )
+                Button {
+                    route = .voice
+                } label: {
+                    row(
+                        systemImage: "waveform",
+                        title: "Voice",
+                        detail: snapshot.voiceName.isEmpty ? "No voice" : snapshot.voiceName
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Voice, \(snapshot.voiceName.isEmpty ? "No voice" : snapshot.voiceName)")
+                .accessibilityHint("Changes start at the current sentence")
                 FLXItemSeparator()
                 row(
                     systemImage: "character.bubble",
@@ -240,7 +282,7 @@ struct NowPlayingSheet: View {
                 )
                 FLXItemSeparator()
                 Button {
-                    showingChapters = true
+                    route = .chapters
                 } label: {
                     FLXItem {
                         FLXItemMedia(variant: .icon) {
@@ -278,7 +320,13 @@ struct NowPlayingSheet: View {
     }
 
     private var rateLabel: String {
-        "\(snapshot.rate.formatted(.number.precision(.fractionLength(1))))×"
+        rateText(snapshot.rate)
+    }
+    private func rateText(_ rate: Float) -> String {
+        "\(rate.formatted(.number.precision(.fractionLength(1...2))))×"
+    }
+    private func rateMenuText(_ rate: Float) -> String {
+        rate == Float(defaultRate) ? "\(rateText(rate)) · Default" : rateText(rate)
     }
 
     // MARK: - Chapter list
@@ -300,7 +348,7 @@ struct NowPlayingSheet: View {
                             }
                             Button {
                                 controller.seek(toChapter: chapter.id)
-                                showingChapters = false
+                                route = nil
                             } label: {
                                 FLXItem {
                                     FLXItemContent {

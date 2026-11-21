@@ -56,7 +56,9 @@ final class NowPlayingController: ObservableObject {
         let context: ModelContext
         let progress: ProgressStore
         let coordinator: PlaybackCoordinator
-        let voiceName: String
+        var voiceName: String
+        let voices: [Voice]
+        let engineName: String
     }
 
     private var session: Session?
@@ -142,8 +144,7 @@ final class NowPlayingController: ObservableObject {
 
         guard token == beginToken else { return }
         let voices = engine.voices()
-        let language = book.sourceLanguage
-        let voice = voices.first { $0.language.hasPrefix(language) } ?? voices.first
+        let voice = resolvedVoice(in: voices, for: book)
         guard let voice else {
             fail("No narration voice is installed.")
             return
@@ -153,14 +154,17 @@ final class NowPlayingController: ObservableObject {
             document: document,
             start: sentence ?? resumedSentence(for: book),
             queue: SynthesisQueue(engine: engine, cache: AudioCache()),
-            voice: voice.id
+            voice: voice.id,
+            rate: resolvedRate(for: book)
         )
         adopt(
             coordinator: coordinator,
             book: book,
             document: document,
             context: context,
-            voiceName: voice.name
+            voiceName: voice.name,
+            voices: voices,
+            engineName: type(of: engine).displayName
         )
         coordinator.play()
         refreshSnapshot()
@@ -174,7 +178,9 @@ final class NowPlayingController: ObservableObject {
         book: Book,
         document: BookDocument,
         context: ModelContext,
-        voiceName: String
+        voiceName: String,
+        voices: [Voice] = [],
+        engineName: String = ""
     ) {
         let store = ProgressStore(context: context, book: book)
         session = Session(
@@ -183,7 +189,9 @@ final class NowPlayingController: ObservableObject {
             context: context,
             progress: store,
             coordinator: coordinator,
-            voiceName: voiceName
+            voiceName: voiceName,
+            voices: voices,
+            engineName: engineName
         )
 
         cancellables.removeAll()
@@ -212,6 +220,33 @@ final class NowPlayingController: ObservableObject {
         loadArtwork()
     }
 
+    var availableVoices: [Voice] { session?.voices ?? [] }
+    var selectedVoiceID: String? { session?.coordinator.voice }
+    var bookLanguage: String { session?.book.sourceLanguage ?? "en" }
+    var engineName: String { session?.engineName ?? "" }
+
+    /// Voice and rate for a new session: the book's stored choice wins, then the
+    /// global default, then a voice that matches the book's language.
+    private func resolvedVoice(in voices: [Voice], for book: Book) -> Voice? {
+        let stored = book.settings?.voiceID
+        let global = UserDefaults.standard.string(forKey: NarrationDefaults.voiceKey)
+        return voices.first { $0.id == stored }
+            ?? voices.first { $0.id == global }
+            ?? voices.first { $0.language.hasPrefix(book.sourceLanguage) }
+            ?? voices.first
+    }
+    private func resolvedRate(for book: Book) -> Float {
+        let stored = UserDefaults.standard.object(forKey: NarrationDefaults.rateKey) as? Double
+        let raw = book.settings?.speakingRate ?? Float(stored ?? Double(NarrationDefaults.rate))
+        return min(max(raw, NarrationDefaults.rateRange.lowerBound), NarrationDefaults.rateRange.upperBound)
+    }
+    private func bookSettings(for book: Book, context: ModelContext) -> BookSettings {
+        if let settings = book.settings { return settings }
+        let settings = BookSettings()
+        context.insert(settings)
+        book.settings = settings
+        return settings
+    }
     private func resumedSentence(for book: Book) -> SentenceID? {
         ReadingPosition(book: book)?.sentenceID
     }
@@ -300,6 +335,24 @@ final class NowPlayingController: ObservableObject {
         refreshSnapshot()
     }
 
+    func setRate(_ rate: Float) {
+        guard let session else { return }
+        let clamped = min(max(rate, NarrationDefaults.rateRange.lowerBound), NarrationDefaults.rateRange.upperBound)
+        session.coordinator.setRate(clamped)
+        bookSettings(for: session.book, context: session.context).speakingRate = clamped
+        try? session.context.save()
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+    func setVoice(_ voice: Voice) {
+        guard let session, session.voices.contains(where: { $0.id == voice.id }) else { return }
+        session.coordinator.setVoice(voice.id)
+        self.session?.voiceName = voice.name
+        bookSettings(for: session.book, context: session.context).voiceID = voice.id
+        try? session.context.save()
+        refreshSnapshot()
+        updateNowPlaying()
+    }
     func nextChapter() {
         session?.coordinator.nextChapter()
         refreshSnapshot()
@@ -397,7 +450,7 @@ final class NowPlayingController: ObservableObject {
             .first { $0.index == chapter?.index }?.wordCount ?? 0
         next.cursor = cursor
         next.state = coordinator.state
-        next.rate = 1
+        next.rate = coordinator.rate
         next.voiceName = session.voiceName
         next.chapters = chapters.map { item in
             ChapterRow(
