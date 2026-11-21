@@ -13,26 +13,29 @@ public struct FLXSlider<Label: View>: View {
     @Binding private var value: Double
     private let bounds: ClosedRange<Double>
     private let step: Double.Stride?
+    private let onEditingChanged: (Bool) -> Void
     private let label: () -> Label
 
     public init(
         value: Binding<Double>,
         in bounds: ClosedRange<Double> = 0...1,
         step: Double.Stride? = nil,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder label: @escaping () -> Label
     ) {
         self._value = value
         self.bounds = bounds
         self.step = step
+        self.onEditingChanged = onEditingChanged
         self.label = label
     }
 
     public var body: some View {
         Group {
             if let step {
-                Slider(value: $value, in: bounds, step: step, label: label)
+                Slider(value: $value, in: bounds, step: step, onEditingChanged: onEditingChanged, label: label)
             } else {
-                Slider(value: $value, in: bounds, label: label)
+                Slider(value: $value, in: bounds, onEditingChanged: onEditingChanged, label: label)
             }
         }
         .tint(theme.colors.tint)
@@ -45,22 +48,22 @@ extension FLXSlider where Label == Text {
     /// never renders its label visually, so this doesn't behave like
     /// `FLXTextField`'s `titleKey` placeholder. Pair with `FLXFieldLabel` for a
     /// visible caption.
-    public init(_ titleKey: LocalizedStringKey = "", value: Binding<Double>, in bounds: ClosedRange<Double> = 0...1, step: Double.Stride? = nil) {
-        self.init(value: value, in: bounds, step: step) {
+    public init(_ titleKey: LocalizedStringKey = "", value: Binding<Double>, in bounds: ClosedRange<Double> = 0...1, step: Double.Stride? = nil, onEditingChanged: @escaping (Bool) -> Void = { _ in }) {
+        self.init(value: value, in: bounds, step: step, onEditingChanged: onEditingChanged) {
             Text(titleKey)
         }
     }
 
     @_disfavoredOverload
-    public init(_ titleResource: LocalizedStringResource, value: Binding<Double>, in bounds: ClosedRange<Double> = 0...1, step: Double.Stride? = nil) {
-        self.init(value: value, in: bounds, step: step) {
+    public init(_ titleResource: LocalizedStringResource, value: Binding<Double>, in bounds: ClosedRange<Double> = 0...1, step: Double.Stride? = nil, onEditingChanged: @escaping (Bool) -> Void = { _ in }) {
+        self.init(value: value, in: bounds, step: step, onEditingChanged: onEditingChanged) {
             Text(titleResource)
         }
     }
 
     @_disfavoredOverload
-    public init<S: StringProtocol>(_ title: S, value: Binding<Double>, in bounds: ClosedRange<Double> = 0...1, step: Double.Stride? = nil) {
-        self.init(value: value, in: bounds, step: step) {
+    public init<S: StringProtocol>(_ title: S, value: Binding<Double>, in bounds: ClosedRange<Double> = 0...1, step: Double.Stride? = nil, onEditingChanged: @escaping (Bool) -> Void = { _ in }) {
+        self.init(value: value, in: bounds, step: step, onEditingChanged: onEditingChanged) {
             Text(title)
         }
     }

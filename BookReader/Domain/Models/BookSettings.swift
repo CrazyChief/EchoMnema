@@ -9,6 +9,11 @@ final class BookSettings {
     var targetLanguage: String?
     var extraPrompt: String?
     var speakingRate: Float
+    /// nil inherits the global `FLXReading.Defaults` values.
+    var readingSize: Double?
+    var readingLineHeight: Double?
+    /// Raw `FLXReadingFont` case name.
+    var readingFont: String?
     var book: Book?
 
     init(
@@ -17,7 +22,10 @@ final class BookSettings {
         translationEngine: String? = nil,
         targetLanguage: String? = nil,
         extraPrompt: String? = nil,
-        speakingRate: Float = 1
+        speakingRate: Float = 1,
+        readingSize: Double? = nil,
+        readingLineHeight: Double? = nil,
+        readingFont: String? = nil
     ) {
         self.ttsModelID = ttsModelID
         self.voiceID = voiceID
@@ -25,5 +33,8 @@ final class BookSettings {
         self.targetLanguage = targetLanguage
         self.extraPrompt = extraPrompt
         self.speakingRate = speakingRate
+        self.readingSize = readingSize
+        self.readingLineHeight = readingLineHeight
+        self.readingFont = readingFont
     }
 }

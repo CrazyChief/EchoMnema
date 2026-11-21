@@ -5,6 +5,8 @@ import UIKit
 struct ParagraphView: View {
     let paragraph: Paragraph
     let readingSize: CGFloat
+    let readingLineHeight: CGFloat
+    let readingFont: FLXReadingFont
     let activeSentence: SentenceID?
     let onSeek: (SentenceID) -> Void
 
@@ -14,6 +16,8 @@ struct ParagraphView: View {
                 SentenceView(
                     sentence: sentence,
                     readingSize: readingSize,
+                    readingLineHeight: readingLineHeight,
+                    readingFont: readingFont,
                     isActive: sentence.id == activeSentence,
                     onSeek: onSeek
                 )
@@ -29,12 +33,14 @@ private struct SentenceView: View {
 
     let sentence: Sentence
     let readingSize: CGFloat
+    let readingLineHeight: CGFloat
+    let readingFont: FLXReadingFont
     let isActive: Bool
     let onSeek: (SentenceID) -> Void
 
     var body: some View {
         Text(sentence.text)
-            .flxReading(size: readingSize)
+            .flxReading(size: readingSize, family: readingFont, lineHeight: readingLineHeight)
             .foregroundStyle(theme.colors.foreground)
             .padding(.horizontal, FLXSpacing.xs / 2)
             .background {

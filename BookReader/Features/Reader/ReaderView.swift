@@ -29,7 +29,14 @@ struct ReaderView: View {
     @State private var didScrollToInitial = false
     @State private var showingChapters = false
     @State private var showingBookSettings = false
-    @State private var readingSize = FLXReading.defaultSize
+    @State private var showingTypography = false
+    /// Sentence to put back on the reading line after a typography change.
+    @State private var layoutAnchor: SentenceID?
+    /// Bumped on every commit so the restore task reruns even for the same sentence.
+    @State private var layoutToken = 0
+    @AppStorage(FLXReading.Defaults.sizeKey) private var defaultReadingSize = Double(FLXReading.defaultSize)
+    @AppStorage(FLXReading.Defaults.lineHeightKey) private var defaultReadingLineHeight = Double(FLXReading.lineHeightFactor)
+    @AppStorage(FLXReading.Defaults.fontKey) private var defaultReadingFont = FLXReadingFont.serif.rawValue
     /// Bumped on every chapter pick so re-picking the same chapter still scrolls.
     @State private var scrollToken = 0
     @State private var highlight = HighlightController()
@@ -96,7 +103,7 @@ struct ReaderView: View {
                 .accessibilityHint("Opens the chapter list")
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                typographyMenu
+                typographyButton
                 overflowMenu
             }
         }
@@ -104,6 +111,9 @@ struct ReaderView: View {
             ChapterListSheet(book: book, currentChapter: chapterIndex ?? 0) { index in
                 jump(to: index)
             }
+        }
+        .flxSheet(isPresented: $showingTypography) {
+            typographySheet
         }
         .navigationDestination(isPresented: $showingBookSettings) {
             BookDetailView(book: book)
@@ -135,23 +145,37 @@ struct ReaderView: View {
 
     // MARK: Toolbar
 
-    private var typographyMenu: some View {
-        Menu {
-            Button("Smaller", systemImage: "textformat.size.smaller") {
-                setReadingSize(readingSize - 2)
-            }
-            .disabled(readingSize <= FLXReading.minSize)
-
-            Button("Larger", systemImage: "textformat.size.larger") {
-                setReadingSize(readingSize + 2)
-            }
-            .disabled(readingSize >= FLXReading.maxSize)
+    private var typographyButton: some View {
+        Button {
+            showingTypography = true
         } label: {
-            Text("A a")
+            Text("Aa")
                 .flxFont(.headline)
                 .foregroundStyle(theme.colors.foreground)
         }
-        .accessibilityLabel("Reading size")
+        .accessibilityLabel("Typography")
+        .accessibilityHint("Adjust size, line height and font for this book")
+        .disabled(document == nil)
+    }
+
+    private var typographySheet: some View {
+        TypographySheet(
+            size: readingSizeValue,
+            lineHeight: readingLineHeight,
+            family: readingFont,
+            previewText: previewParagraph,
+            onCommit: applyTypography
+        )
+    }
+
+    /// One real paragraph, so the preview uses this book's language and width.
+    private var previewParagraph: String {
+        guard let document,
+              let chapter = activeChapter(in: document),
+              let paragraph = chapter.paragraphs.first else {
+            return "Adjust the text until the page feels right."
+        }
+        return paragraph.sentences.prefix(2).map(\.text).joined(separator: " ")
     }
 
     private var overflowMenu: some View {
@@ -188,8 +212,25 @@ struct ReaderView: View {
         )
     }
 
-    private func setReadingSize(_ size: CGFloat) {
-        readingSize = min(max(size, FLXReading.minSize), FLXReading.maxSize)
+    private func applyTypography(_ size: CGFloat, _ lineHeight: CGFloat, _ family: FLXReadingFont) {
+        let settings = book.settings ?? makeSettings()
+        settings.readingSize = Double(size)
+        settings.readingLineHeight = Double(lineHeight)
+        settings.readingFont = family.rawValue
+        try? modelContext.save()
+
+        defaultReadingSize = Double(size)
+        defaultReadingLineHeight = Double(lineHeight)
+        defaultReadingFont = family.rawValue
+        layoutAnchor = spokenSentence ?? tappedSentence
+        layoutToken += 1
+    }
+
+    private func makeSettings() -> BookSettings {
+        let settings = BookSettings()
+        modelContext.insert(settings)
+        book.settings = settings
+        return settings
     }
 
     // MARK: Chapter content
@@ -211,6 +252,8 @@ struct ReaderView: View {
                                     ParagraphView(
                                         paragraph: chapter.paragraphs[index],
                                         readingSize: readingSizeValue,
+                                        readingLineHeight: readingLineHeight,
+                                        readingFont: readingFont,
                                         activeSentence: spokenSentence ?? tappedSentence,
                                         onSeek: seek
                                     )
@@ -246,6 +289,10 @@ struct ReaderView: View {
                     }
                     .task(id: "\(chapter.index)-\(scrollToken)") {
                         await scroll(proxy, chapter: chapter)
+                    }
+                    .task(id: layoutToken) {
+                        guard let layoutAnchor, layoutAnchor.chapter == chapter.index else { return }
+                        await restore(layoutAnchor, in: chapter, proxy: proxy)
                     }
                     .task(id: followTarget) {
                         guard let followTarget, followTarget.chapter == chapter.index else { return }
@@ -377,10 +424,29 @@ struct ReaderView: View {
         #if DEBUG
         if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_SIZE"],
            let value = Double(raw) {
-            return min(max(CGFloat(value), FLXReading.minSize), FLXReading.maxSize)
+            return clampSize(CGFloat(value))
         }
         #endif
         return readingSize
+    }
+
+    private var readingSize: CGFloat {
+        clampSize(book.settings?.readingSize.map { CGFloat($0) } ?? CGFloat(defaultReadingSize))
+    }
+
+    private var readingLineHeight: CGFloat {
+        let value = book.settings?.readingLineHeight ?? defaultReadingLineHeight
+        return min(max(CGFloat(value), FLXReading.minLineHeight), FLXReading.maxLineHeight)
+    }
+
+    private var readingFont: FLXReadingFont {
+        book.settings?.readingFont.flatMap(FLXReadingFont.init(rawValue:))
+            ?? FLXReadingFont(rawValue: defaultReadingFont)
+            ?? .serif
+    }
+
+    private func clampSize(_ size: CGFloat) -> CGFloat {
+        min(max(size, FLXReading.minSize), FLXReading.maxSize)
     }
 
     private var loading: some View {
@@ -483,6 +549,20 @@ struct ReaderView: View {
         } else {
             move()
         }
+    }
+
+    /// A typography change re-lays the whole chapter; put the sentence the
+    /// reader was on back on the 35 % line instead of keeping a stale offset.
+    private func restore(_ sentence: SentenceID, in chapter: BookDocument.Chapter, proxy: ScrollViewProxy) async {
+        await Task.yield()
+        if let index = chapter.paragraphs.firstIndex(where: { paragraph in
+            paragraph.sentences.contains { $0.id == sentence }
+        }) {
+            proxy.scrollTo(index, anchor: .top)
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled else { return }
+        }
+        scroll(sentence, proxy: proxy, animated: false)
     }
 
     /// Every chapter pick goes through here, including the current chapter so

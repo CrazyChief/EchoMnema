@@ -18,10 +18,10 @@ struct CoverPlaceholder: View {
             )
 
             VStack(alignment: .leading, spacing: FLXSpacing.none) {
-                // Serif is the brand's editorial voice; the cover is a generated
-                // graphic, so the reading serif applies without a hand-set size.
+                // The cover is chrome, so it stays on the system UI face; the
+                // reading serif is reserved for book body text.
                 Text(initials)
-                    .font(Font.system(.title, design: .serif, weight: .semibold))
+                    .flxFont(.title, weight: .semibold)
                     .foregroundStyle(theme.colors.primary)
                 Spacer(minLength: FLXSpacing.sm)
                 Text(title)
