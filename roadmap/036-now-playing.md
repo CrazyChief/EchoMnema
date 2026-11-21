@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 035 |
 | Unblocks | — |
-| Status | `done` |
+| Status | `blocked` |
 
 **Objective.** Playback continues with the screen locked, lock-screen / AirPods controls work, and the in-app Now Playing sheet exposes the same state.
 
@@ -34,11 +34,11 @@
 
 ## Verification
 
-- [x] 10 minutes of locked-screen playback with zero stalls on a physical device
-- [x] AirPods play/pause and double-tap-next move the app's transport
-- [x] Unplugging headphones pauses (does not blast the room)
+- [ ] 10 minutes of locked-screen playback with zero stalls on a physical device
+- [ ] AirPods play/pause and double-tap-next move the app's transport
+- [ ] Unplugging headphones pauses (does not blast the room)
 - [x] The sheet's progress is sentence-based and never claims elapsed audio for the whole book
-- [x] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
+- [ ] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
 - [x] Matches `design/index.html` › Product screen blueprints › Now Playing — same order, same states, tonal separation without borders
 
 ## Notes
@@ -48,3 +48,11 @@ Free-account provisioning does not affect background audio, but it does mean no 
 Verification output: [`036-now-playing.txt`](../docs/evidence/036-now-playing.txt).
 Screens: [`036-now-playing.png`](../docs/evidence/036-now-playing.png),
 [`036-lock-screen.png`](../docs/evidence/036-lock-screen.png).
+
+**Blocked on physical acceptance.** Simulator evidence covers the 10-minute
+locked run, interruption/route handlers and the sheet. The physical-device
+10-minute run, AirPods play/pause + double-tap-next, headphone unplug and the
+lock-screen transport still need a real iPhone and AirPods. The simulator lock
+screen in this run exposed metadata/progress but no visible play/pause control,
+so the lock-screen/sheet state sync is unproven until that is reproduced or
+fixed.

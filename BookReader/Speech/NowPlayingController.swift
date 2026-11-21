@@ -432,7 +432,9 @@ final class NowPlayingController: ObservableObject {
             // Sentence position is the honest chapter unit until the whole
             // chapter has been synthesised.
             MPNowPlayingInfoPropertyPlaybackProgress: snap.progress,
-            MPNowPlayingInfoPropertyPlaybackRate: snap.isPlaying ? snap.rate : 0,
+            MPNowPlayingInfoPropertyPlaybackRate: snap.isPlaying ? Double(snap.rate) : 0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(snap.rate),
+            MPNowPlayingInfoPropertyIsLiveStream: false,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
             MPNowPlayingInfoPropertyExternalContentIdentifier: snap.bookID?.uuidString ?? "",
         ]
