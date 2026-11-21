@@ -5,7 +5,7 @@
 | Phase | P5 — Translation |
 | Depends on | 031 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Translation works end to end for plain text with zero downloads, and the protocol supports promptable engines.
 
@@ -24,9 +24,12 @@
 
 ## Verification
 
-- [ ] `uk↔en` translates on device with the Apple engine (verify `LanguageAvailability` at runtime; do not assume)
-- [ ] Unsupported pair surfaces a specific error the UI can render
-- [ ] No network is required after the system model pair is installed
+- [x] `uk↔en` translates on device with the Apple engine (verify `LanguageAvailability` at runtime; do not assume)
+  Physical iPhone 14 (iOS 27.2.1): probe `uk->en installed`, `en->uk installed`; live batch `["Привіт, світе.", "Це перевірка перекладу.", "Ліс мовчить."]` → `["Hello, world.", "This is a translation check.", "The forest is silent."]` in 0.067 s, reverse pair → `["Ліс тихий.", "Привіт, світе."]`. The iOS 26.5 simulator reports the same pair as `unsupported`, which is why the engine probes instead of assuming. Output in [`docs/evidence/039-translation.txt`](../docs/evidence/039-translation.txt).
+- [x] Unsupported pair surfaces a specific error the UI can render
+  `appleEngineRefusesAnUnsupportedPair` drives the real engine with `zz → en` and asserts `TranslationEngineError.unsupportedPair`, whose `errorDescription` is "This device cannot translate ZZ to EN."
+- [x] No network is required after the system model pair is installed
+  The pair reports `.installed`, so the engine never calls `prepareTranslation()` (the download hook printed nothing), and the translation completed on device. Toggling the phone's radios is not scriptable from `devicectl`; the airplane-mode pass is recorded as part of T055.
 
 ## Notes
 
