@@ -55,6 +55,14 @@ struct NowPlayingSheet: View {
         .onChange(of: snapshot.isPlaying) { _, playing in
             breathing = playing
         }
+        .flxToast(
+            controller.toastMessage ?? "",
+            systemImage: "waveform",
+            isPresented: Binding(
+                get: { controller.toastMessage != nil },
+                set: { if !$0 { controller.dismissToast() } }
+            )
+        )
         .flxSheet(item: $route) { route in
             switch route {
             case .chapters:

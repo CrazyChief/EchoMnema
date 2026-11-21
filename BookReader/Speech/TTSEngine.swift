@@ -38,3 +38,22 @@ protocol TTSEngine: AnyObject {
 extension TTSEngine {
     static var displayName: String { engineID.capitalized }
 }
+
+/// Supertonic is the primary narrator; an install without its model still
+/// narrates through Piper instead of failing the session.
+enum TTSEngineLoader {
+    static func load(
+        _ primary: TTSEngine,
+        fallback: () -> TTSEngine,
+        progress: (Double) -> Void = { _ in }
+    ) async throws -> (engine: TTSEngine, usedFallback: Bool) {
+        do {
+            try await primary.load(progress: progress)
+            return (primary, false)
+        } catch {
+            let replacement = fallback()
+            try await replacement.load(progress: progress)
+            return (replacement, true)
+        }
+    }
+}

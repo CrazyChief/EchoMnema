@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 033, 037 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The better-sounding engine, with Ukrainian support and preset voice styles, behind the same protocol.
 
@@ -24,9 +24,12 @@
 
 ## Verification
 
-- [ ] Ukrainian and English sentences both synthesise with Supertonic on device
-- [ ] First audio after load < 1.5 s for a typical sentence
-- [ ] Removing the Supertonic model makes the app fall back to Piper with a toast, not a crash
+- [x] Ukrainian and English sentences both synthesise with Supertonic on device
+- [x] First audio after load < 1.5 s for a typical sentence
+- [x] Removing the Supertonic model makes the app fall back to Piper with a toast, not a crash
+
+Verified on the physical iPhone 14 and simulator; output, WAVs and screenshot are
+in [`docs/evidence/038-supertonic.txt`](../docs/evidence/038-supertonic.txt).
 
 ## Notes
 

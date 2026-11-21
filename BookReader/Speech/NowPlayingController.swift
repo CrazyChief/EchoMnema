@@ -49,6 +49,10 @@ final class NowPlayingController: ObservableObject {
     }
 
     @Published private(set) var snapshot = Snapshot()
+    /// Non-fatal narration notice, surfaced as a toast by the root and the sheet.
+    @Published private(set) var toastMessage: String?
+
+    func dismissToast() { toastMessage = nil }
 
     private struct Session {
         let book: Book
@@ -133,9 +137,13 @@ final class NowPlayingController: ObservableObject {
 
         activateSessionIfNeeded()
 
-        let engine = makeEngine()
+        let primary = makeEngine()
+        let engine: TTSEngine
+        let usedFallback: Bool
         do {
-            try await Task.detached { try await engine.load { _ in } }.value
+            (engine, usedFallback) = try await Task.detached {
+                try await TTSEngineLoader.load(primary) { PiperEngine() }
+            }.value
         } catch {
             guard token == beginToken else { return }
             fail("The narration model is not available. Download it in Settings.")
@@ -143,6 +151,9 @@ final class NowPlayingController: ObservableObject {
         }
 
         guard token == beginToken else { return }
+        if usedFallback {
+            toastMessage = "Supertonic is unavailable here. Using Piper."
+        }
         let voices = engine.voices()
         let voice = resolvedVoice(in: voices, for: book)
         guard let voice else {
@@ -257,7 +268,7 @@ final class NowPlayingController: ObservableObject {
             return FakeTTSEngine()
         }
         #endif
-        return PiperEngine()
+        return SupertonicEngine()
     }
 
     private func teardown(commitProgress: Bool = true) {

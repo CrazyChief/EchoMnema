@@ -30,6 +30,14 @@ struct RootTabView: View {
         .flxSheet(isPresented: $showingNowPlaying) {
             NowPlayingSheet(controller: nowPlaying)
         }
+        .flxToast(
+            nowPlaying.toastMessage ?? "",
+            systemImage: "waveform",
+            isPresented: Binding(
+                get: { nowPlaying.toastMessage != nil },
+                set: { if !$0 { nowPlaying.dismissToast() } }
+            )
+        )
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { nowPlaying.commitProgress() }
         }
