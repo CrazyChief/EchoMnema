@@ -203,11 +203,12 @@ struct ModelManifestTests {
     @Test func manifestMatchesHuggingFaceAPI() throws {
         let manifest = try ModelManifest.load(from: manifestURL())
         #expect(Set(manifest.models.map(\.id)) == Set([
-            "supertonic-3", "piper-uk-medium", "qwen3-1.7b-iq4xs", "qwen3-0.6b", "gemma-4-e2b-q4km",
+            "supertonic-3", "piper-uk-medium", "piper-en-medium", "qwen3-1.7b-iq4xs", "qwen3-0.6b", "gemma-4-e2b-q4km",
         ]))
         let byID = Dictionary(uniqueKeysWithValues: manifest.models.map { ($0.id, $0) })
         #expect(byID["supertonic-3"]?.bytes == 401_276_918)
-        #expect(byID["piper-uk-medium"]?.bytes == 76_737_665)
+        #expect(byID["piper-uk-medium"]?.bytes == 76_738_068)
+        #expect(byID["piper-en-medium"]?.bytes == 63_207_231)
         #expect(byID["qwen3-1.7b-iq4xs"]?.bytes == 1_010_383_424)
         #expect(byID["qwen3-0.6b"]?.bytes == 396_705_472)
         #expect(byID["gemma-4-e2b-q4km"]?.bytes == 3_427_880_384)

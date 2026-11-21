@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		0B1D2E3F4A5B6C7D8E9F0A12 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 3E4F5A6B7C8D9E0F1A2B3C45 /* ZIPFoundation */; };
+		A1B2C3D4E5F60718293A4B5C /* SherpaOnnxC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */; };
+		A1B2C3D4E5F60718293A4B71 /* SherpaOnnxC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A1B2C3D4E5F60718293A4B5D /* espeak-ng-data in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -20,9 +23,25 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		A1B2C3D4E5F60718293A4B70 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				A1B2C3D4E5F60718293A4B71 /* SherpaOnnxC.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		0AA3869243ECDBE76564DB87 /* BookReader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BookReader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF8600B49B4A7B791620535E /* BookReaderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BookReaderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = "SherpaOnnxC.xcframework"; path = "Vendor/SherpaOnnxC.xcframework"; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "espeak-ng-data"; path = "Vendor/espeak-ng-data"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -83,6 +102,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0B1D2E3F4A5B6C7D8E9F0A12 /* ZIPFoundation in Frameworks */,
+				A1B2C3D4E5F60718293A4B5C /* SherpaOnnxC.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -94,8 +114,18 @@
 			children = (
 				3D7490BF8EE791B286317B4C /* BookReader */,
 				A2DB8957CBDF3EF729410602 /* BookReaderTests */,
+				A1B2C3D4E5F60718293A4B60 /* Vendor */,
 				C9F4CBB2D05F0D9EBFF33A6F /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B60 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */,
+				A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */,
+			);
+			name = Vendor;
 			sourceTree = "<group>";
 		};
 		C9F4CBB2D05F0D9EBFF33A6F /* Products */ = {
@@ -139,6 +169,7 @@
 				5A1D9C0E4F2B7A6D8C3E1F04 /* Design lint */,
 				C4D373A88AE706F5AD9922DB /* Sources */,
 				1C2D3E4F5A6B7C8D9E0F1A23 /* Frameworks */,
+				A1B2C3D4E5F60718293A4B70 /* Embed Frameworks */,
 				F423D0B5B48E845C7B62DE47 /* Resources */,
 			);
 			buildRules = (
@@ -202,6 +233,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F60718293A4B5D /* espeak-ng-data in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -400,6 +432,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = BookReader/Resources/Info.plist;
+				OTHER_LDFLAGS = "-lc++";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -438,6 +471,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = BookReader/Resources/Info.plist;
+				OTHER_LDFLAGS = "-lc++";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

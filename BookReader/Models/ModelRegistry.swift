@@ -76,7 +76,7 @@ final class ModelRegistry {
 
     // MARK: Paths
 
-    static var defaultStorageRoot: URL {
+    nonisolated static var defaultStorageRoot: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("Models", isDirectory: true)
     }

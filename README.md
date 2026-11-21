@@ -28,7 +28,7 @@ An iOS app that reads books to you: import EPUB/TXT/PDF/FB2, narrate on device i
 |---|---|---|
 | UI | SwiftUI + FlexNative `swiftui-flx` | Every hard part of the app is a C/C++ runtime; native keeps them out of a bridge layer, and the component library was the owner's stated preference |
 | TTS (primary) | **Supertonic 3** (ONNX, 31 languages incl. `uk`) | Best quality-per-compute with Ukrainian; official iOS + Swift samples in the repo |
-| TTS (fallback) | **Piper** `uk_UA-ukrainian_tts-medium` via sherpa-onnx | **77 MB**, maintained runtime, and the same code path that runs a custom voice |
+| TTS (fallback) | **Piper** `uk_UA-ukrainian_tts-medium` via sherpa-onnx | **77 MB**, 3 Ukrainian speakers plus an English voice, and the same code path that runs a custom voice |
 | Voice (custom) | **Piper VITS fine-tune, trained on the Mac → ONNX imported on the phone** | The only voice path that fits an iPhone. Zero-shot cloning does not: ZONOS3-Mini's runtime assets measure 2.7 GB minimum, 6.6 GB with the cloning encoder (`00-analysis.md` §2.2b) |
 | Translation (default) | Apple Translation framework | Free, instant, on device, no download |
 | Translation (context-aware) | **Qwen3-1.7B** IQ4_XS via llama.cpp | **964 MB** measured; an instruct LLM, so a free-form context prompt works |

@@ -18,6 +18,7 @@ struct Voice: Identifiable, Hashable, Codable, Sendable {
 enum TTSEngineError: Error, Equatable {
     case notLoaded
     case unknownVoice(String)
+    case modelMissing(String)
 }
 
 /// Every engine emits 24 kHz mono PCM, ready for the audio graph.

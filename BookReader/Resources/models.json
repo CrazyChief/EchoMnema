@@ -121,24 +121,62 @@
       "kind": "tts",
       "displayName": "Piper Ukrainian (medium)",
       "version": "e9c8a394",
-      "url": "https://huggingface.co/rhasspy/piper-voices",
-      "bytes": 76737665,
-      "sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+      "url": "https://huggingface.co/csukuangfj/vits-piper-uk_UA-ukrainian_tts-medium",
+      "bytes": 76738068,
+      "sha256": "18d3c09ab8be906b240249e52178c089c4be9d1907b873d9066bfadcfef8d6ba",
       "ramClass": 6,
-      "license": "OpenRAIL-M",
+      "license": "CC0-1.0",
       "licenseURL": "https://huggingface.co/rhasspy/piper-voices",
       "files": [
         {
-          "path": "uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx",
-          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx",
-          "bytes": 76735663,
-          "sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f"
+          "path": "uk_UA-ukrainian_tts-medium.onnx",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-uk_UA-ukrainian_tts-medium/resolve/main/uk_UA-ukrainian_tts-medium.onnx",
+          "bytes": 76735793,
+          "sha256": "18d3c09ab8be906b240249e52178c089c4be9d1907b873d9066bfadcfef8d6ba"
         },
         {
-          "path": "uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json",
-          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json",
+          "path": "uk_UA-ukrainian_tts-medium.onnx.json",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-uk_UA-ukrainian_tts-medium/resolve/main/uk_UA-ukrainian_tts-medium.onnx.json",
           "bytes": 2002,
           "sha256": "4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55"
+        },
+        {
+          "path": "tokens.txt",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-uk_UA-ukrainian_tts-medium/resolve/main/tokens.txt",
+          "bytes": 273,
+          "sha256": "67a6c6b42c95340c3bd64dabcd74259bb12839ffcd5fe347700dcb2656e90d52"
+        }
+      ]
+    },
+    {
+      "id": "piper-en-medium",
+      "kind": "tts",
+      "displayName": "Piper English (medium)",
+      "version": "2f5c0a1e",
+      "url": "https://huggingface.co/csukuangfj/vits-piper-en_US-lessac-medium",
+      "bytes": 63207231,
+      "sha256": "ea793a648ce0370665f99fbf891eae3b3a973565c72b08534bb5b2c04e8f2332",
+      "ramClass": 6,
+      "license": "MIT",
+      "licenseURL": "https://huggingface.co/rhasspy/piper-voices",
+      "files": [
+        {
+          "path": "en_US-lessac-medium.onnx",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-en_US-lessac-medium/resolve/main/en_US-lessac-medium.onnx",
+          "bytes": 63201425,
+          "sha256": "ea793a648ce0370665f99fbf891eae3b3a973565c72b08534bb5b2c04e8f2332"
+        },
+        {
+          "path": "en_US-lessac-medium.onnx.json",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-en_US-lessac-medium/resolve/main/en_US-lessac-medium.onnx.json",
+          "bytes": 4885,
+          "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
+        },
+        {
+          "path": "tokens.txt",
+          "url": "https://huggingface.co/csukuangfj/vits-piper-en_US-lessac-medium/resolve/main/tokens.txt",
+          "bytes": 921,
+          "sha256": "87c8ef66eae5473ed0cc0366b3964c736ca6c5f676c979522ea31234e47430b9"
         }
       ]
     },
