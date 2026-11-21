@@ -8,6 +8,7 @@ final class HighlightControllerTests: XCTestCase {
     func testDragDropsFollowAndOffersThePillOnlyWhileSpeaking() {
         let controller = HighlightController()
         controller.sentenceChanged(sentence)
+        controller.playbackChanged(true)
         XCTAssertTrue(controller.followMode)
         XCTAssertFalse(controller.showsFollowPill)
 
@@ -15,6 +16,10 @@ final class HighlightControllerTests: XCTestCase {
         XCTAssertFalse(controller.followMode)
         XCTAssertTrue(controller.showsFollowPill)
 
+        controller.playbackChanged(false)
+        XCTAssertFalse(controller.showsFollowPill)
+
+        controller.playbackChanged(true)
         controller.sentenceChanged(nil)
         XCTAssertFalse(controller.showsFollowPill)
     }
@@ -22,6 +27,7 @@ final class HighlightControllerTests: XCTestCase {
     func testResumeFollowingClearsThePill() {
         let controller = HighlightController()
         controller.sentenceChanged(sentence)
+        controller.playbackChanged(true)
         controller.userDidDrag()
         controller.resumeFollowing()
 

@@ -33,13 +33,13 @@
 ## Verification
 
 - [x] Highlight advances in lockstep with the audio over a 5-minute passage
-  `BOOKREADER_FOLLOW_DEMO` fed 375 sentence boundaries over **313.01 s** (5 m 13 s) to the same `activeSentence` inlet playback will use. The raw boundary log is [`027-follow-boundaries.txt`](../docs/evidence/027-follow-boundaries.txt); [`027-follow-end.png`](../docs/evidence/027-follow-end.png) is the final sentence held on the 35 % line after the run. TTS does not exist until T033–T036, so this is the boundary stream, not synthesised audio.
+  `BOOKREADER_FOLLOW_AUDIO` spoke the chapter with `AVSpeechSynthesizer` and emitted a `SentenceID` from each real utterance start: **175 unique, monotonic boundaries, 0:0 → 0:174, 0.41 s → 299.64 s**, gaps 1.49–1.90 s. Raw log: [`027-audio-boundaries.txt`](../docs/evidence/027-audio-boundaries.txt). [`027-audio-5min.png`](../docs/evidence/027-audio-5min.png) is the final boundary held on the 35 % line after five minutes of speech.
 - [x] Manual scroll does not fight the autoscroll (no jitter)
   A real simulator drag while boundaries continued set follow off; the view stayed where the drag left it and the next boundaries only moved the highlight, not the viewport ([`027-follow-pill.png`](../docs/evidence/027-follow-pill.png)). Scroll is invoked only from `onChange(of: sentence)`, and `reveal`/the follow task re-check `followMode` after each suspension.
 - [x] Follow pill reappears only while follow mode is off and playback is running
-  The pill appeared after the drag and remained while boundaries kept arriving; tapping it hid the pill, jumped to the spoken sentence and resumed following ([`027-follow-resumed.png`](../docs/evidence/027-follow-resumed.png)). `HighlightControllerTests` covers the state pair, including hiding the pill when the sentence becomes nil.
+  The pill appeared after a drag during speech and stayed while boundaries arrived ([`027-follow-pill.png`](../docs/evidence/027-follow-pill.png)); tapping it hid the pill, jumped to the spoken sentence and resumed following ([`027-follow-resumed.png`](../docs/evidence/027-follow-resumed.png)). After speech stopped with the active sentence still current, the pill was gone ([`027-follow-paused.png`](../docs/evidence/027-follow-paused.png)) because `HighlightController.showsFollowPill` now requires `isPlaying`; the unit test covers playing, paused and nil-sentence states.
 - [x] Matches `design/index.html` › Components and states › Sentence highlight — same order, same states, tonal separation without borders
-  [`027-active-sentence.png`](../docs/evidence/027-active-sentence.png): unchanged `foreground` text on `primary.opacity(0.12)`, radius 8, 3 pt leading marker with `.flxShadow(.glowStrong)`, no border. `Scripts/design-lint.sh` → `design-lint: clean`; full suite → **115 tests in 18 suites passed**, `TEST SUCCEEDED`.
+  [`027-audio-5min.png`](../docs/evidence/027-audio-5min.png): unchanged `foreground` text on `primary.opacity(0.12)`, radius 8, 3 pt leading marker with `.flxShadow(.glowStrong)`, no border. `Scripts/design-lint.sh` → `design-lint: clean`; full suite → **115 tests in 18 suites passed**, `TEST SUCCEEDED`.
 
 ## Notes
 

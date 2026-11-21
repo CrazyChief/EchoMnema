@@ -1,5 +1,8 @@
 import SwiftData
 import SwiftUI
+#if DEBUG
+import AVFoundation
+#endif
 
 /// A chapter as read prose: every sentence is its own tappable, highlightable view.
 struct ReaderView: View {
@@ -12,6 +15,8 @@ struct ReaderView: View {
     let startAt: SentenceID?
     /// Spoken sentence supplied by playback in T027.
     let activeSentence: SentenceID?
+    /// Whether playback is running; a paused sentence does not offer Follow.
+    let isPlaying: Bool
     let onSeek: (SentenceID) -> Void
 
     @State private var document: BookDocument?
@@ -30,8 +35,10 @@ struct ReaderView: View {
     /// A far jump must build its lazy paragraph before the final 35 % scroll.
     @State private var followNeedsReveal = false
     #if DEBUG
-    /// Sentence-boundary driver for read-along evidence; playback lands in T036.
+    /// Spoken-boundary driver for read-along evidence; playback lands in T036.
     @State private var demoSentence: SentenceID?
+    @State private var demoPlaying = false
+    @State private var audioHarness: FollowAudioHarness?
     #endif
 
     private static let chapterTopID = "reader-chapter-top"
@@ -40,11 +47,13 @@ struct ReaderView: View {
         book: Book,
         startAt: SentenceID? = nil,
         activeSentence: SentenceID? = nil,
+        isPlaying: Bool = false,
         onSeek: @escaping (SentenceID) -> Void = { _ in }
     ) {
         self.book = book
         self.startAt = startAt
         self.activeSentence = activeSentence
+        self.isPlaying = isPlaying
         self.onSeek = onSeek
     }
 
@@ -197,6 +206,9 @@ struct ReaderView: View {
                             highlight.userDidDrag()
                         }
                     )
+                    .onChange(of: playing) { _, playing in
+                        highlight.playbackChanged(playing)
+                    }
                     .onChange(of: spokenSentence) { _, sentence in
                         highlight.sentenceChanged(sentence)
                         guard let sentence, highlight.followMode else { return }
@@ -317,6 +329,14 @@ struct ReaderView: View {
         demoSentence ?? activeSentence
         #else
         activeSentence
+        #endif
+    }
+
+    private var playing: Bool {
+        #if DEBUG
+        isPlaying || demoPlaying
+        #else
+        isPlaying
         #endif
     }
 
@@ -529,50 +549,127 @@ struct ReaderView: View {
             chapterIndex = target
             scrollToken += 1
             highlight.sentenceChanged(spokenSentence)
+            highlight.playbackChanged(playing)
             if let spoken = spokenSentence {
                 followTarget = spoken
                 followNeedsReveal = true
             }
 
             #if DEBUG
-            if ProcessInfo.processInfo.environment["BOOKREADER_FOLLOW_DEMO"] != nil {
-                Task { await runFollowDemo() }
+            if ProcessInfo.processInfo.environment["BOOKREADER_FOLLOW_AUDIO"] != nil {
+                runFollowAudio()
             }
             #endif
         }
     }
 
     #if DEBUG
-    /// Feeds the same sentence-boundary input playback will provide, so the
-    /// highlight and autoscroll can be checked before T036 exists.
-    private func runFollowDemo() async {
+    /// Speaks the chapter and feeds the boundary callbacks playback will
+    /// provide, so read-along can be checked before T036 exists.
+    private func runFollowAudio() {
         guard let document else { return }
-        let ids = document.chapters.sorted { $0.index < $1.index }
-            .flatMap { chapter in chapter.paragraphs.flatMap { $0.sentences.map(\.id) } }
-        guard !ids.isEmpty else { return }
+        let sentences = document.chapters.sorted { $0.index < $1.index }
+            .flatMap { chapter in chapter.paragraphs.flatMap(\.sentences) }
+            .map { ($0.id, $0.text) }
+        guard !sentences.isEmpty else { return }
 
-        try? await Task.sleep(for: .seconds(1))
-        let started = Date()
-        var log = ""
-        for id in ids.prefix(375) {
-            guard !Task.isCancelled else { break }
-            demoSentence = id
-            log += String(
-                format: "%.2f %d:%d\n",
-                Date().timeIntervalSince(started),
-                id.chapter,
-                id.index
-            )
-            try? await Task.sleep(for: .milliseconds(800))
-        }
-
-        if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
-            try? log.write(
-                to: documents.appendingPathComponent("t027-follow.log"),
-                atomically: true,
-                encoding: .utf8
-            )
-        }
+        let limit = ProcessInfo.processInfo.environment["BOOKREADER_FOLLOW_AUDIO_SECONDS"]
+            .flatMap(Double.init) ?? 300
+        let harness = FollowAudioHarness(
+            sentences: sentences,
+            limit: limit,
+            onSentence: { id in
+                demoPlaying = true
+                demoSentence = id
+            },
+            onFinish: { log in
+                demoPlaying = false
+                if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                    try? log.write(
+                        to: documents.appendingPathComponent("t027-audio-boundaries.txt"),
+                        atomically: true,
+                        encoding: .utf8
+                    )
+                }
+            }
+        )
+        audioHarness = harness
+        harness.start()
     }
     #endif
 }
+
+#if DEBUG
+/// Spoken boundaries from the system voice, standing in for the T033+ engine.
+private final class FollowAudioHarness: NSObject, AVSpeechSynthesizerDelegate {
+    private let synthesizer = AVSpeechSynthesizer()
+    private let sentences: [(SentenceID, String)]
+    private let limit: TimeInterval
+    private let onSentence: (SentenceID) -> Void
+    private let onFinish: (String) -> Void
+    private let startedAt = Date()
+    private var index = 0
+    private var log = ""
+    private var finished = false
+
+    init(
+        sentences: [(SentenceID, String)],
+        limit: TimeInterval,
+        onSentence: @escaping (SentenceID) -> Void,
+        onFinish: @escaping (String) -> Void
+    ) {
+        self.sentences = sentences
+        self.limit = limit
+        self.onSentence = onSentence
+        self.onFinish = onFinish
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func start() {
+        speakCurrent()
+    }
+
+    private func speakCurrent() {
+        guard !finished else { return }
+        guard index < sentences.count, Date().timeIntervalSince(startedAt) < limit else {
+            finish()
+            return
+        }
+
+        let utterance = AVSpeechUtterance(string: sentences[index].1)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.voice = AVSpeechSynthesisVoice(language: "uk-UA")
+            ?? AVSpeechSynthesisVoice(language: "en-US")
+        synthesizer.speak(utterance)
+    }
+
+    private func finish() {
+        guard !finished else { return }
+        finished = true
+        synthesizer.stopSpeaking(at: .immediate)
+        onFinish(log)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+        guard index < sentences.count else { return }
+        let id = sentences[index].0
+        log += String(
+            format: "%.2f %d:%d\n",
+            Date().timeIntervalSince(startedAt),
+            id.chapter,
+            id.index
+        )
+        onSentence(id)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        index += 1
+        speakCurrent()
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        finish()
+    }
+}
+#endif
