@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 030 |
 | Unblocks | 032, 039 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Every TTS engine plugs into one protocol, and the pipeline is testable without any model.
 
@@ -23,8 +23,11 @@
 
 ## Verification
 
-- [ ] `xcodebuild test -only-testing:BookReaderTests/TTSEngineContractTests` passes
-- [ ] The whole narration pipeline can run headless with the fake engine
+- [x] `xcodebuild test -only-testing:BookReaderTests/TTSEngineContractTests` passes
+  `xcodebuild test -only-testing:BookReaderTests/TTSEngineContractTests` → **7 tests in 1 suite passed**, `TEST SUCCEEDED`. Covers idempotent `load`, `.notLoaded` before load and after unload, unknown-voice rejection, deterministic proportional sine output, and the fake's `en`/`uk` voices.
+- [x] The whole narration pipeline can run headless with the fake engine
+  `narrationPipelineRunsHeadlessWithFakeEngine` splits a chapter with `SentenceSegmenter`, synthesises every sentence through `FakeTTSEngine`, converts sample counts to `PlaybackTimeline` durations, advances a 0.05 s clock and drives `HighlightController` to the last sentence — no model, audio graph or device.
+  Full suite: **134 tests in 22 suites passed**, `TEST SUCCEEDED`; `Scripts/design-lint.sh` → `design-lint: clean`.
 
 ## Notes
 
