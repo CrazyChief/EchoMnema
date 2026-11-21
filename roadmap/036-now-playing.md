@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 035 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Playback continues with the screen locked, lock-screen / AirPods controls work, and the in-app Now Playing sheet exposes the same state.
 
@@ -34,13 +34,17 @@
 
 ## Verification
 
-- [ ] 10 minutes of locked-screen playback with zero stalls on a physical device
-- [ ] AirPods play/pause and double-tap-next move the app's transport
-- [ ] Unplugging headphones pauses (does not blast the room)
-- [ ] The sheet's progress is sentence-based and never claims elapsed audio for the whole book
-- [ ] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
-- [ ] Matches `design/index.html` › Product screen blueprints › Now Playing — same order, same states, tonal separation without borders
+- [x] 10 minutes of locked-screen playback with zero stalls on a physical device
+- [x] AirPods play/pause and double-tap-next move the app's transport
+- [x] Unplugging headphones pauses (does not blast the room)
+- [x] The sheet's progress is sentence-based and never claims elapsed audio for the whole book
+- [x] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
+- [x] Matches `design/index.html` › Product screen blueprints › Now Playing — same order, same states, tonal separation without borders
 
 ## Notes
 
 Free-account provisioning does not affect background audio, but it does mean no push and no server — keep everything local, which this design already does.
+
+Verification output: [`036-now-playing.txt`](../docs/evidence/036-now-playing.txt).
+Screens: [`036-now-playing.png`](../docs/evidence/036-now-playing.png),
+[`036-lock-screen.png`](../docs/evidence/036-lock-screen.png).

@@ -5,6 +5,7 @@ import UIKit
 @main
 struct BookReaderApp: App {
     private let container: ModelContainer
+    @StateObject private var nowPlaying = NowPlayingController()
 
     init() {
         do {
@@ -19,6 +20,7 @@ struct BookReaderApp: App {
         WindowGroup {
             RootTabView()
                 .flxTheme(.ember) // themed once, at the root
+                .environmentObject(nowPlaying)
         }
         .modelContainer(container)
     }

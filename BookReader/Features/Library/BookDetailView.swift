@@ -8,6 +8,7 @@ struct BookDetailView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @EnvironmentObject private var nowPlaying: NowPlayingController
 
     let book: Book
 
@@ -39,7 +40,17 @@ struct BookDetailView: View {
         .task(id: book.updatedAt) { await loadCover() }
         .onAppear { recordOpen() }
         .navigationDestination(isPresented: $reading) {
-            ReaderView(book: book, startAt: readerStart)
+            ReaderView(
+                book: book,
+                startAt: readerStart,
+                activeSentence: nowPlaying.snapshot.bookID == book.id ? nowPlaying.snapshot.cursor : nil,
+                isPlaying: nowPlaying.snapshot.bookID == book.id && nowPlaying.snapshot.isPlaying,
+                onSeek: { sentence in
+                    if nowPlaying.snapshot.bookID == book.id {
+                        nowPlaying.seek(to: sentence)
+                    }
+                }
+            )
         }
         .flxSheet(isPresented: $showingEditor) {
             MetadataEditorView(book: book)
@@ -265,7 +276,9 @@ struct BookDetailView: View {
         // Recency is recorded here so the library's recent sort has its input
         // from every entry point.
         recordOpen()
-        readerStart = ReadingPosition(book: book)?.sentenceID
+        let position = ReadingPosition(book: book)?.sentenceID
+        readerStart = position
+        nowPlaying.start(book: book, context: modelContext, at: position)
         reading = true
     }
 

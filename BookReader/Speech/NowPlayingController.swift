@@ -1,0 +1,602 @@
+import AVFoundation
+import Combine
+import MediaPlayer
+import SwiftData
+import SwiftUI
+import UIKit
+
+/// One narration session for the whole app. The coordinator stays the only
+/// writer of the cursor; this controller translates its published state into
+/// lock-screen metadata and remote commands, and projects it for the sheet.
+@MainActor
+final class NowPlayingController: ObservableObject {
+    struct ChapterRow: Identifiable, Equatable {
+        let id: Int
+        let title: String
+        let sentenceCount: Int
+        let isCurrent: Bool
+    }
+
+    struct Snapshot: Equatable {
+        var bookID: UUID?
+        var title = ""
+        var author = ""
+        var coverPath: String?
+        var coverUpdatedAt: Date = .distantPast
+        var chapterTitle = ""
+        var chapterNumber = 0
+        var chapterCount = 0
+        var sentenceIndex = 0
+        var sentenceCount = 0
+        var chapterWordCount = 0
+        var cursor: SentenceID?
+        var state: PlaybackCoordinator.State = .idle
+        var rate: Float = 1
+        var voiceName = ""
+        var chapters: [ChapterRow] = []
+        var isPreparing = false
+        var isFinished = false
+        var errorMessage: String?
+
+        var hasSession: Bool { bookID != nil }
+        var isPlaying: Bool { state == .playing && !isFinished }
+        /// Sentence position inside the current chapter — never elapsed audio.
+        var progress: Double {
+            if isFinished { return 1 }
+            guard sentenceCount > 0 else { return 0 }
+            return min(max(Double(sentenceIndex) / Double(sentenceCount), 0), 1)
+        }
+    }
+
+    @Published private(set) var snapshot = Snapshot()
+
+    private struct Session {
+        let book: Book
+        let document: BookDocument
+        let context: ModelContext
+        let progress: ProgressStore
+        let coordinator: PlaybackCoordinator
+        let voiceName: String
+    }
+
+    private var session: Session?
+    private var pendingStart: (book: Book, context: ModelContext, sentence: SentenceID?)?
+    private var cancellables: Set<AnyCancellable> = []
+    private var beginToken = 0
+    private var artwork: MPMediaItemArtwork?
+    private var sessionActivated = false
+    private var resumeAfterInterruption = false
+    private var commandsConfigured = false
+
+    private let configuresSystemIntegration: Bool
+    private let audioSession: AVAudioSession?
+    private let nowPlayingCenter: MPNowPlayingInfoCenter?
+    private let commandCenter: MPRemoteCommandCenter?
+
+    /// Tests pass `false` so several controllers can exist without competing
+    /// for the process-wide audio session and remote-command targets.
+    init(configuresSystemIntegration: Bool = true) {
+        self.configuresSystemIntegration = configuresSystemIntegration
+        audioSession = configuresSystemIntegration ? .sharedInstance() : nil
+        nowPlayingCenter = configuresSystemIntegration ? .default() : nil
+        commandCenter = configuresSystemIntegration ? .shared() : nil
+        if configuresSystemIntegration {
+            configureRemoteCommands()
+            observeSystemAudio()
+        }
+    }
+
+    // MARK: - Session lifecycle
+
+    func start(book: Book, context: ModelContext, at sentence: SentenceID? = nil, force: Bool = false) {
+        if !force, snapshot.isPreparing, snapshot.bookID == book.id { return }
+        if !force, let session, session.book.id == book.id {
+            if session.coordinator.state == .playing { return }
+            if snapshot.isFinished { return }
+            play()
+            return
+        }
+
+        beginToken += 1
+        let token = beginToken
+        teardown()
+        pendingStart = (book, context, sentence)
+        snapshot = Snapshot()
+        snapshot.bookID = book.id
+        snapshot.title = book.title
+        snapshot.author = book.author ?? ""
+        snapshot.coverPath = book.coverPath
+        snapshot.coverUpdatedAt = book.updatedAt
+        snapshot.isPreparing = true
+
+        Task { await begin(book: book, context: context, at: sentence, token: token) }
+    }
+
+    private func begin(book: Book, context: ModelContext, at sentence: SentenceID?, token: Int) async {
+        guard let textPath = book.textPath else {
+            fail("This book has no extracted text yet.")
+            return
+        }
+
+        let document: BookDocument? = await Task.detached(priority: .userInitiated) {
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: textPath)) else { return nil }
+            return try? JSONDecoder().decode(BookDocument.self, from: data)
+        }.value
+
+        guard token == beginToken else { return }
+        guard let document, !document.chapters.isEmpty else {
+            fail("The extracted text could not be read.")
+            return
+        }
+
+        activateSessionIfNeeded()
+
+        let engine = makeEngine()
+        do {
+            try await Task.detached { try await engine.load { _ in } }.value
+        } catch {
+            guard token == beginToken else { return }
+            fail("The narration model is not available. Download it in Settings.")
+            return
+        }
+
+        guard token == beginToken else { return }
+        let voices = engine.voices()
+        let language = book.sourceLanguage
+        let voice = voices.first { $0.language.hasPrefix(language) } ?? voices.first
+        guard let voice else {
+            fail("No narration voice is installed.")
+            return
+        }
+
+        let coordinator = PlaybackCoordinator(
+            document: document,
+            start: sentence ?? resumedSentence(for: book),
+            queue: SynthesisQueue(engine: engine, cache: AudioCache()),
+            voice: voice.id
+        )
+        adopt(
+            coordinator: coordinator,
+            book: book,
+            document: document,
+            context: context,
+            voiceName: voice.name
+        )
+        coordinator.play()
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+
+    /// Internal seam: tests attach an offline coordinator without touching the
+    /// audio session or loading a model.
+    func adopt(
+        coordinator: PlaybackCoordinator,
+        book: Book,
+        document: BookDocument,
+        context: ModelContext,
+        voiceName: String
+    ) {
+        let store = ProgressStore(context: context, book: book)
+        session = Session(
+            book: book,
+            document: document,
+            context: context,
+            progress: store,
+            coordinator: coordinator,
+            voiceName: voiceName
+        )
+
+        cancellables.removeAll()
+        coordinator.$state
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.coordinatorChanged() }
+            }
+            .store(in: &cancellables)
+        coordinator.$cursor
+            .sink { [weak self] cursor in
+                Task { @MainActor in self?.cursorChanged(cursor) }
+            }
+            .store(in: &cancellables)
+        coordinator.onFinished = { [weak self] in
+            Task { @MainActor in self?.markFinished() }
+        }
+        coordinator.onError = { [weak self] _, _ in
+            Task { @MainActor in self?.fail("Narration stopped because a sentence could not be synthesised.") }
+        }
+        if let cursor = coordinator.cursor {
+            store.record(cursor)
+        }
+
+        refreshSnapshot()
+        updateNowPlaying()
+        loadArtwork()
+    }
+
+    private func resumedSentence(for book: Book) -> SentenceID? {
+        ReadingPosition(book: book)?.sentenceID
+    }
+
+    private func makeEngine() -> TTSEngine {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TTS"] != nil {
+            return FakeTTSEngine()
+        }
+        #endif
+        return PiperEngine()
+    }
+
+    private func teardown() {
+        cancellables.removeAll()
+        if let session {
+            session.progress.commit(audioOffset: session.coordinator.currentOffset)
+            session.coordinator.pause()
+        }
+        session?.coordinator.onFinished = nil
+        session?.coordinator.onError = nil
+        session = nil
+        pendingStart = nil
+        artwork = nil
+        resumeAfterInterruption = false
+        nowPlayingCenter?.nowPlayingInfo = nil
+    }
+
+    /// Stop and release the audio session. Normal pause keeps it active.
+    func stop() {
+        beginToken += 1
+        teardown()
+        snapshot = Snapshot()
+        if sessionActivated {
+            try? audioSession?.setActive(false, options: .notifyOthersOnDeactivation)
+            sessionActivated = false
+        }
+    }
+
+    // MARK: - Transport
+
+    func play() {
+        if snapshot.isFinished {
+            restart()
+            return
+        }
+        guard let coordinator = session?.coordinator else {
+            if let pendingStart {
+                start(
+                    book: pendingStart.book,
+                    context: pendingStart.context,
+                    at: pendingStart.sentence,
+                    force: true
+                )
+            }
+            return
+        }
+        if coordinator.state == .playing { return }
+        activateSessionIfNeeded()
+        coordinator.play()
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+
+    func pause() {
+        guard let session else { return }
+        session.progress.commit(audioOffset: session.coordinator.currentOffset)
+        session.coordinator.pause()
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+
+    func toggle() {
+        snapshot.isPlaying ? pause() : play()
+    }
+
+    func nextSentence() {
+        session?.coordinator.nextSentence()
+        refreshSnapshot()
+    }
+
+    func previousSentence() {
+        session?.coordinator.previousSentence()
+        refreshSnapshot()
+    }
+
+    func nextChapter() {
+        session?.coordinator.nextChapter()
+        refreshSnapshot()
+    }
+
+    func previousChapter() {
+        session?.coordinator.previousChapter()
+        refreshSnapshot()
+    }
+
+    func seek(to sentence: SentenceID) {
+        session?.coordinator.seek(to: sentence)
+        refreshSnapshot()
+    }
+
+    func seek(toChapter chapterIndex: Int) {
+        guard let session,
+              let chapter = session.document.chapters.first(where: { $0.index == chapterIndex }),
+              let first = chapter.paragraphs.lazy.flatMap(\.sentences).first
+        else { return }
+        seek(to: first.id)
+    }
+
+    func restart() {
+        guard let session else { return }
+        let book = session.book
+        let context = session.context
+        session.progress.reset()
+        start(book: book, context: context, at: nil, force: true)
+    }
+
+    func commitProgress() {
+        guard let session else { return }
+        session.progress.commit(audioOffset: session.coordinator.currentOffset)
+    }
+
+    // MARK: - State projection
+
+    private func cursorChanged(_ cursor: SentenceID?) {
+        guard let session, let cursor else { return }
+        session.progress.record(cursor)
+        refreshSnapshot()
+        // Cheap lock-screen fields only: the artwork image is already cached.
+        updateNowPlaying()
+    }
+
+    private func coordinatorChanged() {
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+
+    private func markFinished() {
+        session?.progress.finish()
+        refreshSnapshot()
+        snapshot.isFinished = true
+        updateNowPlaying()
+        if sessionActivated {
+            try? audioSession?.setActive(false, options: .notifyOthersOnDeactivation)
+            sessionActivated = false
+        }
+    }
+
+    private func fail(_ message: String) {
+        session?.coordinator.pause()
+        snapshot.isPreparing = false
+        snapshot.errorMessage = message
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+
+    private func refreshSnapshot() {
+        guard let session else { return }
+        let coordinator = session.coordinator
+        let chapters = session.document.chapters.sorted { $0.index < $1.index }
+        let cursor = coordinator.cursor ?? firstSentence(in: chapters)
+
+        let chapterPosition = cursor.flatMap { id in
+            chapters.firstIndex { $0.index == id.chapter }
+        } ?? 0
+        let chapter = chapters.indices.contains(chapterPosition) ? chapters[chapterPosition] : nil
+        let sentences = chapter?.paragraphs.flatMap(\.sentences) ?? []
+
+        var next = Snapshot()
+        next.bookID = session.book.id
+        next.title = session.book.title
+        next.author = session.book.author ?? ""
+        next.coverPath = session.book.coverPath
+        next.coverUpdatedAt = session.book.updatedAt
+        next.chapterTitle = chapter?.title ?? (chapter.map { "Chapter \($0.index + 1)" } ?? "")
+        next.chapterNumber = chapters.isEmpty ? 0 : chapterPosition + 1
+        next.chapterCount = chapters.count
+        next.sentenceIndex = cursor?.index ?? 0
+        next.sentenceCount = sentences.count
+        next.chapterWordCount = session.book.chapters
+            .first { $0.index == chapter?.index }?.wordCount ?? 0
+        next.cursor = cursor
+        next.state = coordinator.state
+        next.rate = 1
+        next.voiceName = session.voiceName
+        next.chapters = chapters.map { item in
+            ChapterRow(
+                id: item.index,
+                title: item.title ?? "Chapter \(item.index + 1)",
+                sentenceCount: item.paragraphs.reduce(0) { $0 + $1.sentences.count },
+                isCurrent: item.index == chapter?.index
+            )
+        }
+        next.isPreparing = false
+        next.isFinished = snapshot.isFinished
+        next.errorMessage = snapshot.errorMessage
+        snapshot = next
+    }
+
+    private func firstSentence(in chapters: [BookDocument.Chapter]) -> SentenceID? {
+        chapters.lazy.flatMap(\.paragraphs).first?.sentences.first?.id
+    }
+
+    // MARK: - Now Playing metadata
+
+    /// Exposed for tests: the same dictionary handed to `MPNowPlayingInfoCenter`.
+    func makeNowPlayingInfo() -> [String: Any] {
+        let snap = snapshot
+        guard snap.hasSession else { return [:] }
+
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: snap.title,
+            MPMediaItemPropertyAlbumTitle: snap.chapterTitle,
+            MPNowPlayingInfoPropertyChapterNumber: snap.chapterNumber,
+            MPNowPlayingInfoPropertyChapterCount: snap.chapterCount,
+            // Sentence position is the honest chapter unit until the whole
+            // chapter has been synthesised.
+            MPNowPlayingInfoPropertyPlaybackProgress: snap.progress,
+            MPNowPlayingInfoPropertyPlaybackRate: snap.isPlaying ? snap.rate : 0,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+            MPNowPlayingInfoPropertyExternalContentIdentifier: snap.bookID?.uuidString ?? "",
+        ]
+        // 150 words/minute is the same stated estimate as the book detail
+        // screen. It is chapter-scoped so lock screen never claims whole-book
+        // elapsed audio.
+        let chapterSeconds = Double(snap.chapterWordCount) / 150 * 60 / Double(max(snap.rate, 0.01))
+        if chapterSeconds > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = chapterSeconds
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = snap.progress * chapterSeconds
+        }
+        if !snap.author.isEmpty {
+            info[MPMediaItemPropertyArtist] = snap.author
+        }
+        if let artwork {
+            info[MPMediaItemPropertyArtwork] = artwork
+        }
+        return info
+    }
+
+    private func updateNowPlaying() {
+        guard let center = nowPlayingCenter else { return }
+        if !snapshot.hasSession {
+            center.nowPlayingInfo = nil
+            return
+        }
+        center.nowPlayingInfo = makeNowPlayingInfo()
+        #if os(iOS)
+        center.playbackState = snapshot.isPlaying ? .playing : .paused
+        #endif
+    }
+
+    private func loadArtwork() {
+        guard let session, let path = session.book.coverPath else { return }
+        let book = session.book
+        Task { [weak self] in
+            let image = await ThumbnailCache.shared.thumbnail(
+                for: book.id,
+                coverPath: path,
+                updatedAt: book.updatedAt,
+                maxPixelSize: 600
+            )
+            guard let self, let image else { return }
+            self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            self.updateNowPlaying()
+        }
+    }
+
+    // MARK: - Audio session and system events
+
+    private func activateSessionIfNeeded() {
+        guard configuresSystemIntegration, !sessionActivated, let audioSession else { return }
+        do {
+            try audioSession.setCategory(.playback, mode: .spokenAudio)
+            try audioSession.setActive(true)
+            sessionActivated = true
+        } catch {
+            // The graph can still render; only lock-screen/background behaviour
+            // is lost, and the sheet reports it through the same error surface.
+            snapshot.errorMessage = "Audio could not take over the device session."
+        }
+    }
+
+    private func observeSystemAudio() {
+        let center = NotificationCenter.default
+        center.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: raw)
+            else { return }
+            let optionsRaw = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            let options = AVAudioSession.InterruptionOptions(rawValue: optionsRaw)
+            Task { @MainActor in self?.handleInterruption(type, options: options) }
+        }
+        center.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  let reason = AVAudioSession.RouteChangeReason(rawValue: raw)
+            else { return }
+            Task { @MainActor in self?.handleRouteChange(reason) }
+        }
+    }
+
+    /// Pause on `.began`; resume on `.ended` only when the system says we may.
+    func handleInterruption(
+        _ type: AVAudioSession.InterruptionType,
+        options: AVAudioSession.InterruptionOptions
+    ) {
+        switch type {
+        case .began:
+            resumeAfterInterruption = snapshot.isPlaying
+            sessionActivated = false
+            pause()
+        case .ended:
+            if resumeAfterInterruption, options.contains(.shouldResume) {
+                play()
+            }
+            resumeAfterInterruption = false
+        @unknown default:
+            break
+        }
+    }
+
+    /// Headphones unplugged: pause instead of switching to the loudspeaker.
+    func handleRouteChange(_ reason: AVAudioSession.RouteChangeReason) {
+        guard reason == .oldDeviceUnavailable else { return }
+        pause()
+    }
+
+    // MARK: - Remote commands
+
+    private func configureRemoteCommands() {
+        guard let center = commandCenter, !commandsConfigured else { return }
+        commandsConfigured = true
+
+        center.playCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remotePlay() }
+            return .success
+        }
+        center.pauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remotePause() }
+            return .success
+        }
+        center.togglePlayPauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remoteToggle() }
+            return .success
+        }
+        center.nextTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remoteNext() }
+            return .success
+        }
+        center.previousTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remotePrevious() }
+            return .success
+        }
+        center.skipForwardCommand.preferredIntervals = [1]
+        center.skipForwardCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remoteNext() }
+            return .success
+        }
+        center.skipBackwardCommand.preferredIntervals = [1]
+        center.skipBackwardCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.remotePrevious() }
+            return .success
+        }
+        center.changePlaybackPositionCommand.isEnabled = false
+        center.playCommand.isEnabled = true
+        center.pauseCommand.isEnabled = true
+        center.togglePlayPauseCommand.isEnabled = true
+        center.nextTrackCommand.isEnabled = true
+        center.previousTrackCommand.isEnabled = true
+        center.skipForwardCommand.isEnabled = true
+        center.skipBackwardCommand.isEnabled = true
+    }
+
+    /// Handlers are internal so the mapping is testable without the process-wide
+    /// command center.
+    func remotePlay() { play() }
+    func remotePause() { pause() }
+    func remoteToggle() { toggle() }
+    func remoteNext() { nextSentence() }
+    func remotePrevious() { previousSentence() }
+}

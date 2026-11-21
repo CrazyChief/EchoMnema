@@ -107,8 +107,8 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func pause() {
-        guard state == .playing else { return }
         requestedPlaying = false
+        guard state == .playing else { return }
         graph.pause()
         state = .paused
     }
@@ -146,6 +146,13 @@ final class PlaybackCoordinator: ObservableObject {
     func seek(within offset: TimeInterval) {
         guard !sentences.isEmpty else { return }
         load(at: index, offset: max(0, offset))
+    }
+
+    /// Chapter-list taps and reader taps land here.
+    func seek(to sentence: SentenceID) {
+        guard let target = sentences.firstIndex(where: { $0.id == sentence }) else { return }
+        finished = false
+        load(at: target, offset: 0)
     }
 
     private func move(to target: Int) {
