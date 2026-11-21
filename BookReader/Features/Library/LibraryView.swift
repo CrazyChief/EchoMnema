@@ -11,7 +11,7 @@ struct LibraryView: View {
     @State private var failureToast: ImportToast?
     @State private var pendingDelete: Book?
     @State private var menuBook: Book?
-    @State private var selectedBook: Book?
+    @State private var route: LibraryRoute?
     @State private var editingBook: Book?
     @State private var filters = FilterState()
     /// Search fields are built from a library snapshot, not from `FilterState`:
@@ -112,8 +112,13 @@ struct LibraryView: View {
                 .accessibilityLabel("Manage categories")
             }
         }
-        .navigationDestination(item: $selectedBook) { book in
-            BookDetailView(book: book)
+        .navigationDestination(item: $route) { route in
+            switch route {
+            case .detail(let book):
+                BookDetailView(book: book)
+            case .resume(let book, let position):
+                ResumeView(book: book, position: position)
+            }
         }
         .flxSheet(isPresented: editingSheetPresented) {
             if let editingBook {
@@ -170,10 +175,9 @@ struct LibraryView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     if let continueBook {
-                        // shortcut: onContinue lands on the detail screen until T025 ships the reader.
                         ContinueCard(
                             book: continueBook,
-                            onContinue: { open(continueBook) },
+                            onContinue: { resume(continueBook) },
                             onOpen: { open(continueBook) }
                         )
                         .padding(.horizontal, FLXSpacing.lg)
@@ -265,11 +269,25 @@ struct LibraryView: View {
     }
 
     private func open(_ book: Book) {
+        stampOpen(book)
+        route = .detail(book)
+    }
+
+    /// Continue goes to the persisted sentence, not to the book's start.
+    private func resume(_ book: Book) {
+        guard let position = ReadingPosition(book: book) else {
+            open(book)
+            return
+        }
+        stampOpen(book)
+        route = .resume(book, position)
+    }
+
+    private func stampOpen(_ book: Book) {
         // The detail screen records recency when an action starts; opening the
         // grid tile is itself an open, so it is stamped here too.
         book.lastOpenedAt = .now
         try? modelContext.save()
-        selectedBook = book
     }
 
     private func delete(_ book: Book) {
@@ -307,6 +325,20 @@ struct LibraryView: View {
         meter.finish()
         exit(0)
         #endif
+    }
+}
+
+private enum LibraryRoute: Identifiable, Hashable {
+    case detail(Book)
+    case resume(Book, ReadingPosition)
+
+    var id: String {
+        switch self {
+        case .detail(let book):
+            "detail-\(book.id)"
+        case .resume(let book, let position):
+            "resume-\(book.id)-\(position.chapterIndex)-\(position.sentenceIndex)"
+        }
     }
 }
 

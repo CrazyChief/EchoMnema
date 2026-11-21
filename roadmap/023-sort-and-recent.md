@@ -22,6 +22,9 @@
 
 - Modify: `BookReader/Features/Library/LibraryView.swift`
 - Create: `BookReader/Features/Library/ContinueCard.swift`
+- Create: `BookReader/Domain/ReadingPosition.swift`
+- Create: `BookReader/Features/Reader/ResumeView.swift`
+- Test: `BookReaderTests/ReadingPositionTests.swift`
 
 ## Steps
 
@@ -35,9 +38,9 @@
 - [x] Switching sort reorders instantly without re-import
   The sort picker exposes Recent · Title · Author · Date imported · Longest ([`023-sort-options.png`](../docs/evidence/023-sort-options.png)). `xcodebuild test -only-testing:BookReaderTests/FilterQueryTests` → **15 tests passed**, including `recentSortUsesLastOpenedAndPutsUnopenedLast`, `authorAndDateImportedSortTheirOwnWay` and `longestSortUsesWordCountThenTitle`. Selecting Title re-rendered the same 81 imported books: recent order put Шевченко Кобзар first ([`023-continue-card.png`](../docs/evidence/023-continue-card.png)); Title order put Book01/Book02 first ([`023-sorted-title.png`](../docs/evidence/023-sorted-title.png)). The choice survives a cold launch — `plutil -p …/Library/Preferences/com.crazychief.bookreader.plist` → `"library.sort" => "title"`.
 - [x] Continue card targets the exact persisted sentence after a cold launch
-  The card is rendered only from the newest unfinished `ReadingProgress` row (`ContinueCard.latest`); `continueCardTargetsNewestUnfinishedSentence()` asserts the target and its `sentenceIndex`, and `noContinueCardWithoutUnfinishedProgress()` keeps finished/untouched books out. After terminating and relaunching the simulator app, [`023-sorted-title.png`](../docs/evidence/023-sorted-title.png) still shows **Шевченко Кобзар — ch. 2 of 2 · 5%**, and `sqlite3 … ZREADINGPROGRESS` → `81|1|0|0` (book 81, chapter 1, sentence 0, unfinished) — the same row the card was built from. Tapping the card/open path stamps recency and leaves that row untouched.
+  **Continue** builds a `ReadingPosition` from the persisted `(chapterIndex, sentenceIndex)`, clamps a stale row to the nearest real sentence, and pushes `ResumeView`, which loads `text.json` and shows the sentence at that `SentenceID`; **Open book** still pushes `BookDetailView`. After a cold launch, tapping Continue opened [`023-resume-sentence.png`](../docs/evidence/023-resume-sentence.png) at **ch. 2 of 2 · 5% — “This is a seeded book for the T022 typing benchmark.”, sentence 1 of 21**. The same values in the store: `sqlite3 … ZREADINGPROGRESS` → `81|1|0|0`, and the chapter 1 / sentence 0 entry in that book's `text.json` is the identical string. `ReadingPositionTests` → **4 tests passed**, including exact chapter/sentence targeting, stale-index clamping and document resolution; `ContinueCard.latest` still excludes finished and untouched books. Opening **Open book** shows the detail screen instead ([`023-open-book-detail.png`](../docs/evidence/023-open-book-detail.png)).
 - [x] Matches `design/index.html` › Product screen blueprints › Library — same order, same states, tonal separation without borders
-  [`023-continue-card.png`](../docs/evidence/023-continue-card.png) follows search → filter bar → continue card → adaptive two-column grid → import → tabs; card and tiles use `theme.colors.card` on `background` with `theme.radius.lg`, no stroke or shadow, and exactly one emerald primary action (Continue). The card hides when a filter is active instead of pointing at a filtered-out book. `Scripts/design-lint.sh` → `design-lint: clean`; full suite `xcodebuild test` → **103 tests in 16 suites passed**, `TEST SUCCEEDED`.
+  [`023-continue-card.png`](../docs/evidence/023-continue-card.png) follows search → filter bar → continue card → adaptive two-column grid → import → tabs; card and tiles use `theme.colors.card` on `background` with `theme.radius.lg`, no stroke or shadow, and exactly one emerald primary action (Continue). The card hides when a filter is active instead of pointing at a filtered-out book. `Scripts/design-lint.sh` → `design-lint: clean`; full suite `xcodebuild test` → **107 tests in 17 suites passed**, `TEST SUCCEEDED`.
 
 ## Notes
 
