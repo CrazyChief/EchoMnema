@@ -26,6 +26,10 @@ xcodebuild test -only-testing:BookReaderTests/<SuiteName>
 ## Git
 
 > **HARD RULE**: UNDER ANY CIRCUMSTANCES DO NOT COMMIT INTO THE MASTER!!!
+> Never author commits directly on `master`.
+> Integration happens only by fast-forwarding a fully gated feature branch
+> (or an explicitly approved merge commit). A merge is the last step, not a
+> way to close an unfinished task.
 
 ### Branch naming convention
 
@@ -37,6 +41,34 @@ xcodebuild test -only-testing:BookReaderTests/<SuiteName>
 1. Every commit message should start with `[XXX] `, where XXX is a task number
 2. No prose
 3. Only compressed translation of what have been done/achieved
+
+### Merge gate
+
+The branch merges only after a separate verification pass, and only when:
+- all done criteria above are met;
+- `git diff master...HEAD --stat` contains only task files;
+- `xcodebuild test …` and `Scripts/design-lint.sh` pass on the branch tip;
+- no reviewer objection is open.
+
+Never merge in the same turn as the first implementation pass.
+Never merge a branch with a known gap, a placeholder destination, or an
+unticked verification box. Use `Status: blocked` and name the blocking task.
+
+## Definition of done
+
+A task is done only when:
+- Every **Step** is implemented end-to-end on the user-visible path.
+- Every **Verification** box is ticked with output from that path — not just a unit test,
+  screenshot, or label that proves the surface exists.
+- No `shortcut:` marker added by this task remains, unless the user explicitly accepted it.
+- The task's **Depends on** list is actually sufficient. If a step needs a later task,
+  the task is **blocked**, not done: record the dependency and stop.
+
+## Reviewer feedback
+
+A finding after merge reopens the task: set `Status` back to `doing`, fix it on the
+branch, and re-run the merge gate. Do not continue under a “done” label, and do
+not merge again until the finding is resolved or the user explicitly waives it.
 
 ## Details
 
