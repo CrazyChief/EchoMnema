@@ -46,3 +46,5 @@
 ## Notes
 
 Persist on the background notification, not only on pause — a swipe-up kill never calls `pause()`, and losing 20 minutes of position is the most annoying possible bug in this app.
+
+Implementation note: `ReaderView.audioOffset` is the playback inlet; pause and background write it through `ProgressStore.commit(audioOffset:)`. The T027 voice harness has no within-sentence clock, so the simulator run stores the boundary value (0.0 s); T030 supplies the live offset without changing this path.
