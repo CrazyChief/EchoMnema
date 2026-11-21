@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 033 |
 | Unblocks | 035, 045 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Audio for the next sentences is already synthesised before the voice needs it, and any seek discards work in flight.
 
@@ -25,12 +25,14 @@
 
 ## Verification
 
-- [ ] 60 sentences synthesised with the fake engine: playback never starves
-- [ ] Seek to sentence 40 mid-synthesis → no audio from sentences 2–5 plays afterwards
-- [ ] A 600-character sentence produces a single cursor step and continuous audio
-- [ ] Second play of the same sentence performs no engine call (assert via fake engine counter)
-- [ ] Cache stays under the cap (LRU evicts oldest)
+- [x] 60 sentences synthesised with the fake engine: playback never starves
+- [x] Seek to sentence 40 mid-synthesis → no audio from sentences 2–5 plays afterwards
+- [x] A 600-character sentence produces a single cursor step and continuous audio
+- [x] Second play of the same sentence performs no engine call (assert via fake engine counter)
+- [x] Cache stays under the cap (LRU evicts oldest)
 
 ## Notes
 
 ONNX inference is not interruptible mid-call — the generation counter is what actually saves you, because `Task.cancel()` only stops work between steps.
+
+Verification output: [`034-synthesis.txt`](../docs/evidence/034-synthesis.txt).
