@@ -207,3 +207,39 @@ extension View {
         }
     }
 }
+
+#if DEBUG
+/// Device harness for the first-use download (`BOOKREADER_TRANSLATION_DEMO=fr`).
+@available(iOS 18.0, *)
+struct AppleTranslationDemoView: View {
+    @StateObject private var engine = AppleTranslationEngine()
+    @State private var outcome = "T039 WAITING"
+
+    var body: some View {
+        Text(outcome)
+            .font(.body)
+            .multilineTextAlignment(.center)
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.opacity(0.9))
+            .foregroundStyle(Color.white)
+            .appleTranslationHost(engine)
+            .task {
+                let target = ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_DEMO"] ?? "fr"
+                let sentence = Sentence(
+                    id: SentenceID(bookID: UUID(), chapter: 0, index: 0),
+                    text: "The forest is silent."
+                )
+                do {
+                    let result = try await engine.translate(
+                        [sentence],
+                        context: TranslationContext(sourceLanguage: "en", targetLanguage: target)
+                    )
+                    outcome = "T039 RESULT \(result.joined(separator: " | "))"
+                } catch {
+                    outcome = "T039 ERROR \(error.localizedDescription)"
+                }
+            }
+    }
+}
+#endif

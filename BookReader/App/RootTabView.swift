@@ -11,6 +11,9 @@ struct RootTabView: View {
     @EnvironmentObject private var nowPlaying: NowPlayingController
 
     @State private var showingNowPlaying = false
+    #if DEBUG
+    @State private var showingTranslationDemo = false
+    #endif
 
     var body: some View {
         FLXTabView {
@@ -43,6 +46,11 @@ struct RootTabView: View {
         }
         #if DEBUG
         .task { await openDemoIfRequested() }
+        .overlay {
+            if #available(iOS 18.0, *), showingTranslationDemo {
+                AppleTranslationDemoView()
+            }
+        }
         #endif
     }
 
@@ -50,6 +58,10 @@ struct RootTabView: View {
     /// Screenshot and simulator evidence hook: import with `BOOKREADER_IMPORT_FILES`
     /// first, then `BOOKREADER_NOW_PLAYING_DEMO=1` opens a real session.
     private func openDemoIfRequested() async {
+        if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_DEMO"] != nil {
+            showingTranslationDemo = true
+            return
+        }
         guard ProcessInfo.processInfo.environment["BOOKREADER_NOW_PLAYING_DEMO"] != nil else { return }
         guard let book = try? modelContext.fetch(
             FetchDescriptor<Book>(sortBy: [SortDescriptor(\.lastOpenedAt, order: .reverse)])

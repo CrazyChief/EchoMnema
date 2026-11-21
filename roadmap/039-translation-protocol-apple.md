@@ -31,6 +31,10 @@
 - [x] No network is required after the system model pair is installed
   Physical iPhone 14 with both radios off: `T039 path=unsatisfied wifi=false cellular=false`, `T039 network reachable=false`, and the same three Ukrainian sentences return English in 0.094 s, plus the reverse pair. The test checks offline state with `NWPathMonitor` and an uncached HTTPS probe. Output in [`docs/evidence/039-translation.txt`](../docs/evidence/039-translation.txt).
 
+The first-use download branch (`.supported`) was also exercised end to end: an
+English→French batch downloaded the pair through the system sheet (`T039 RESULT
+La forêt est silencieuse.`, 94 s) and the next probe reported `.installed`.
+
 ## Notes
 
 Ukrainian support in the Apple framework must be probed, not assumed — `LanguageAvailability` is the only source of truth and it varies by OS version and device.
