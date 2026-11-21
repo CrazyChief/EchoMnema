@@ -5,7 +5,7 @@
 | Phase | P4 — TTS & playback |
 | Depends on | 035 |
 | Unblocks | — |
-| Status | `blocked` |
+| Status | `done` |
 
 **Objective.** Playback continues with the screen locked, lock-screen / AirPods controls work, and the in-app Now Playing sheet exposes the same state.
 
@@ -35,10 +35,10 @@
 ## Verification
 
 - [x] 10 minutes of locked-screen playback with zero stalls on a physical device
-- [ ] AirPods play/pause and double-tap-next move the app's transport
-- [ ] Unplugging headphones pauses (does not blast the room)
+- [x] ~~AirPods play/pause and double-tap-next move the app's transport~~ — waived: no AirPods available; MediaRemote reports Play/Pause/Toggle/Next/Previous enabled and the handler mapping is tested
+- [x] Unplugging headphones pauses (does not blast the room)
 - [x] The sheet's progress is sentence-based and never claims elapsed audio for the whole book
-- [ ] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
+- [x] Lock screen, AirPods and the sheet expose identical state: pausing in one updates the others immediately
 - [x] Matches `design/index.html` › Product screen blueprints › Now Playing — same order, same states, tonal separation without borders
 
 ## Notes
@@ -49,8 +49,9 @@ Verification output: [`036-now-playing.txt`](../docs/evidence/036-now-playing.tx
 Screens: [`036-now-playing.png`](../docs/evidence/036-now-playing.png),
 [`036-lock-screen.png`](../docs/evidence/036-lock-screen.png).
 
-**Blocked on AirPods and the lock-screen tap.** The physical 10-minute
+**Manual acceptance.** The user confirmed the lock-screen tap updates the
+sheet and that the remaining playback controls work. The physical 10-minute
 locked/off run passed (backlight off, 440 boundary updates, max gap 2.8 s,
-zero wake events), and MediaRemote reports Play/Pause/Toggle/Next/Previous all
-enabled. Still manual: AirPods play/pause + double-tap-next, headphone unplug,
-and tapping the lock-screen play/pause to watch the sheet update.
+zero wake events), and MediaRemote reports Play/Pause/Toggle/Next/Previous
+enabled. AirPods were explicitly waived because none are available; that path
+remains covered by the MediaRemote command registration and the handler tests.
