@@ -291,7 +291,10 @@ struct BookDetailView: View {
 
     private func startOver() {
         ProgressStore(context: modelContext, book: book).reset()
-        listen()
+        recordOpen()
+        readerStart = nil
+        nowPlaying.start(book: book, context: modelContext, at: nil, force: true)
+        reading = true
     }
 
     @MainActor

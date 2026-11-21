@@ -99,7 +99,7 @@ final class NowPlayingController: ObservableObject {
 
         beginToken += 1
         let token = beginToken
-        teardown()
+        teardown(commitProgress: !force)
         pendingStart = (book, context, sentence)
         snapshot = Snapshot()
         snapshot.bookID = book.id
@@ -225,10 +225,12 @@ final class NowPlayingController: ObservableObject {
         return PiperEngine()
     }
 
-    private func teardown() {
+    private func teardown(commitProgress: Bool = true) {
         cancellables.removeAll()
         if let session {
-            session.progress.commit(audioOffset: session.coordinator.currentOffset)
+            if commitProgress {
+                session.progress.commit(audioOffset: session.coordinator.currentOffset)
+            }
             session.coordinator.pause()
         }
         session?.coordinator.onFinished = nil
