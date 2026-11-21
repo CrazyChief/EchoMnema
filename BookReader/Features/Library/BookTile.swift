@@ -3,14 +3,12 @@ import UIKit
 
 /// One library cell: 2:3 cover, two-line title, one-line author, progress ring
 /// or "Done" badge, and the long-press actions from the Book tile contract.
-struct BookTile: View {
+struct BookTile: View, Equatable {
     @Environment(\.flxTheme) private var theme
 
     let book: Book
     var onOpen: () -> Void = {}
-    var onEditMetadata: () -> Void = {}
-    var onMoveToCategory: () -> Void = {}
-    let onDelete: () -> Void
+    var onLongPress: () -> Void = {}
 
     @State private var thumbnail: UIImage?
     @State private var coverFailed = false
@@ -22,39 +20,46 @@ struct BookTile: View {
         ThumbnailKey(bookID: book.id, updatedAt: book.updatedAt)
     }
 
+    /// Only what the tile draws takes part; action closures change every render.
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.book.id == rhs.book.id
+            && lhs.book.updatedAt == rhs.book.updatedAt
+            && lhs.book.progress?.updatedAt == rhs.book.progress?.updatedAt
+    }
+
     var body: some View {
-        FLXCard {
-            VStack(alignment: .leading, spacing: FLXSpacing.sm) {
-                cover
-
-                Text(book.title)
-                    .flxFont(.subheadline)
-                    .foregroundStyle(theme.colors.cardForeground)
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-
-                Text(book.author ?? "Unknown author")
-                    .flxFont(.caption)
-                    .foregroundStyle(theme.colors.mutedForeground)
-                    .lineLimit(1)
-            }
-        }
+        card
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
-        .contextMenu {
-            // The reader and metadata/category surfaces arrive in T018/T019/T025;
-            // the menu contract is fixed here so the tile never changes shape later.
-            Button { onOpen() } label: { Label("Open", systemImage: "book") }
-            Button { onEditMetadata() } label: { Label("Edit metadata", systemImage: "pencil") }
-            Button { onMoveToCategory() } label: { Label("Move to category", systemImage: "folder") }
-            Divider()
-            Button(role: .destructive) { onDelete() } label: { Label("Delete", systemImage: "trash") }
-        }
+        .onLongPressGesture(perform: onLongPress)
         .task(id: thumbnailKey) { await loadCover() }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: FLXSpacing.sm) {
+            cover
+
+            Text(book.title)
+                .flxFont(.subheadline)
+                .foregroundStyle(theme.colors.cardForeground)
+                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.leading)
+
+            Text(book.author ?? "Unknown author")
+                .flxFont(.caption)
+                .foregroundStyle(theme.colors.mutedForeground)
+                .lineLimit(1)
+        }
+        // A tonal card surface, not FLXCard: the style indirection (AnyView) is
+        // rebuilt for every cell on a grid update and its border breaks the
+        // no-border rule. Same padding, radius and card fill as the component.
+        .padding(FLXSpacing.lg)
+        .background(theme.colors.card)
+        .clipShape(RoundedRectangle(cornerRadius: theme.radius.lg))
     }
 
     // MARK: Cover
