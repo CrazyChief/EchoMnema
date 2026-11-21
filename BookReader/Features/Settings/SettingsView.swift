@@ -1,33 +1,37 @@
 import SwiftUI
 
-/// Placeholder for the settings screens. The push target proves this tab owns
-/// its own back stack.
+/// Settings root. Reading, narration, translation and storage sections are
+/// built by later tasks; the model manager is reachable from here now.
 struct SettingsView: View {
     @Environment(\.flxTheme) private var theme
 
     var body: some View {
-        VStack(spacing: FLXSpacing.xl) {
-            FLXEmpty {
-                FLXEmptyHeader {
-                    FLXEmptyMedia(variant: .icon) {
-                        Image(systemName: "gearshape")
+        ScrollView {
+            VStack(alignment: .leading, spacing: FLXSpacing.lg) {
+                Text("On-device")
+                    .flxFont(.headline)
+                    .foregroundStyle(theme.colors.mutedForeground)
+                FLXItemGroup {
+                    NavigationLink {
+                        ModelManagerView()
+                    } label: {
+                        FLXItem(variant: .muted) {
+                            FLXItemContent {
+                                FLXItemTitle("Models & storage")
+                                FLXItemDescription("Download, verify, activate and delete narration and translation models.")
+                            }
+                            FLXItemActions {
+                                Image(systemName: "chevron.right")
+                                    .flxFont(.body)
+                                    .foregroundStyle(theme.colors.mutedForeground)
+                            }
+                        }
                     }
-                    FLXEmptyTitle("No settings yet")
-                    FLXEmptyDescription("Reading, narration, translation and storage controls arrive in later tasks.")
+                    .buttonStyle(.plain)
                 }
             }
-
-            NavigationLink("Preview settings detail") {
-                Text("Settings detail")
-                    .flxFont(.body)
-                    .foregroundStyle(theme.colors.foreground)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(theme.colors.background.ignoresSafeArea())
-                    .navigationTitle("Settings detail")
-            }
-            .flxFont(.body)
+            .padding(FLXSpacing.xl)
         }
-        .padding(FLXSpacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle("Settings")
