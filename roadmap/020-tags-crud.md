@@ -5,7 +5,7 @@
 | Phase | P2 — Library UI |
 | Depends on | 018 |
 | Unblocks | 021 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Many-to-many tags with normalised names and autocomplete while typing.
 
@@ -32,9 +32,12 @@
 
 ## Verification
 
-- [ ] A book can hold N tags and the same set survives relaunch
-- [ ] Typing "sci" suggests the existing "Sci-Fi" tag
-- [ ] Matches `design/index.html` › Components and states › Badges and filter chips — same order, same states, tonal separation without borders
+- [x] A book can hold N tags and the same set survives relaunch
+  `xcodebuild test -only-testing:BookReaderTests/TagTests` → `sciFiAndLowercaseSciFiResolveToOneTag()`, `surroundingAndRepeatedWhitespaceCollapses()`, `assigningTheSameTagTwiceIsIdempotent()`, `duplicateNamesInOneAssignmentCollapse()`, `bookKeepsItsTagSetAcrossContexts()`, `metadataDraftSavesTagsWithTheSameNormalisation()` and 2 more passed (**8 tests**). `bookKeepsItsTagSetAcrossContexts()` assigns `Sci-Fi, Favourite, Award Winner`, then reads them back through a fresh `ModelContext` from the same container. On the iPhone 15 / iOS 17.5 run the metadata sheet held `Award Winner` + `Sci-Fi` ([`020-tag-editor.png`](../docs/evidence/020-tag-editor.png)); after Save and `simctl launch --terminate-running-process`, the detail screen still showed both badges ([`020-detail-tags.png`](../docs/evidence/020-detail-tags.png)). Direct store check: `sqlite3 default.store "SELECT ZNAME, ZNAMEKEY FROM ZTAG; SELECT b.ZTITLE, t.ZNAME FROM ZBOOK b JOIN Z_1TAGS j ON j.Z_1BOOKS = b.Z_PK JOIN ZTAG t ON t.Z_PK = j.Z_8TAGS WHERE b.ZTITLE='dune';"` → `Award Winner|award winner`, `Sci-Fi|sci-fi`; `dune` joined to both tags.
+- [x] Typing "sci" suggests the existing "Sci-Fi" tag
+  `typingSciSuggestsSciFiAndHidesSelectedTags()` passed: `suggestions(for: "sci")` returns `Sci-Fi` and `Science` case-insensitively, `suggestions(for: "SCI", excluding: [Sci-Fi])` returns only `Science`, and an empty draft returns no suggestions. In the sheet, typing `sci` rendered the existing `Sci-Fi` under the field ([`020-suggest-sci.png`](../docs/evidence/020-suggest-sci.png)); already-attached tags are omitted so the row never offers a duplicate.
+- [x] Matches `design/index.html` › Components and states › Badges and filter chips — same order, same states, tonal separation without borders
+  The editor reuses `FLXBadge`: every attached tag is a milk `secondary` chip with a visible `×` removal action ("Sci-Fi ×", accessibility "Remove tag Sci-Fi"), and the suggestion row uses the same chip at rest. No strokes, no `.outline`, no literal colours; Save is the only emerald fill in the viewport. `Scripts/design-lint.sh` → `design-lint: clean`; `xcodebuild … build` → `BUILD SUCCEEDED`; full `xcodebuild test` → **80 tests in 14 suites passed**, `TEST SUCCEEDED`.
 
 ## Notes
 

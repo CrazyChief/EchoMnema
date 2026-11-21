@@ -47,13 +47,22 @@ struct BookMetadataDraft {
     var language: String
     var encoding: SourceEncoding
     var category: Category?
+    var tags: [String]
 
-    init(title: String, author: String, language: String, encoding: SourceEncoding, category: Category? = nil) {
+    init(
+        title: String,
+        author: String,
+        language: String,
+        encoding: SourceEncoding,
+        category: Category? = nil,
+        tags: [String] = []
+    ) {
         self.title = title
         self.author = author
         self.language = language
         self.encoding = encoding
         self.category = category
+        self.tags = tags
     }
 
     init(book: Book) {
@@ -62,7 +71,9 @@ struct BookMetadataDraft {
             author: book.author ?? "",
             language: book.sourceLanguage,
             encoding: SourceEncoding(stored: book.encodingOverride),
-            category: book.categories.first
+            category: book.categories.first,
+            tags: book.tags.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                .map(\.name)
         )
     }
 }
@@ -95,6 +106,7 @@ enum BookMetadata {
         // An embedded cover is kept, never replaced. The generated cover is derived
         // from the title at render time, so bumping `updatedAt` is enough.
         book.categories = draft.category.map { [$0] } ?? []
+        book.tags = try TagStore.resolve(draft.tags, in: context)
 
         var result = SaveResult()
         if let document {
@@ -157,6 +169,7 @@ struct MetadataEditorView: View {
     @State private var language: String
     @State private var encoding: SourceEncoding
     @State private var category: Category?
+    @State private var tags: [String]
     @State private var pending: PendingReextraction?
     @State private var isWorking = false
     @State private var errorMessage: String?
@@ -169,6 +182,10 @@ struct MetadataEditorView: View {
         _language = State(initialValue: book.sourceLanguage)
         _encoding = State(initialValue: SourceEncoding(stored: book.encodingOverride))
         _category = State(initialValue: book.categories.first)
+        _tags = State(
+            initialValue: book.tags.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                .map(\.name)
+        )
     }
 
     var body: some View {
@@ -208,6 +225,10 @@ struct MetadataEditorView: View {
 
                     formField("Category") {
                         CategoryPicker(selection: $category)
+                    }
+
+                    formField("Tags") {
+                        TagEditor(tags: $tags)
                     }
                 }
                 .padding(FLXSpacing.xl)
@@ -316,7 +337,8 @@ struct MetadataEditorView: View {
             author: author,
             language: language,
             encoding: encoding,
-            category: category
+            category: category,
+            tags: tags
         )
         do {
             let result = try BookMetadata.apply(draft, document: document, to: book, in: modelContext)
