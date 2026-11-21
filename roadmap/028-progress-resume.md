@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Phase | P3 — Reader |
-| Depends on | 026, 027 |
+| Depends on | 026, 027, 030 |
 | Unblocks | — |
-| Status | `done` |
+| Status | `blocked` |
 
 **Objective.** Killing the app mid-sentence resumes at the same sentence, within half a second.
 
@@ -34,8 +34,8 @@
 
 ## Verification
 
-- [x] Force-quit mid-sentence → relaunch → Continue resumes the same sentence (±0.5 s offset)
-  Killed without pause at 25 s while sentence 005 (index 4) was active; the SwiftData row was `(chapter 0, sentence 4, audio 0.0, finished 0)` and relaunch opened 005 on the same 35 % line ([`028-before-kill.png`](../docs/evidence/028-before-kill.png), [`028-after-relaunch.png`](../docs/evidence/028-after-relaunch.png)). The 0.0 s offset is the last sentence boundary; the pause/background path stores the within-sentence offset (`2.4 s` round-trip in `sentenceBoundaryThenBackgroundSurvivesRelaunch`), which T030's timeline supplies.
+- [ ] Force-quit mid-sentence → relaunch → Continue resumes the same sentence (±0.5 s offset)
+  **Blocked on T030.** Sentence-level resume is proven: killed without pause at 25 s while sentence 005 (index 4) was active; the row was `(chapter 0, sentence 4, audio 0.0, finished 0)` and relaunch opened 005 on the same 35 % line ([`028-before-kill.png`](../docs/evidence/028-before-kill.png), [`028-after-relaunch.png`](../docs/evidence/028-after-relaunch.png)). The half-second requirement is **not** proven: `0.0 s` is the sentence boundary, and the `2.4 s` within-sentence value is injected by a unit test, not produced by playback. T030's `PlaybackTimeline` must feed `ReaderView.audioOffset` before this box can be ticked.
 - [x] Progress survives purging the audio cache
   Emptied the app's `Library/Caches` while terminated and relaunched: the row stayed `(0, 4, 0.0)` and the reader reopened 005 ([`028-after-cache-purge.png`](../docs/evidence/028-after-cache-purge.png)). `purgingTheAudioCacheLeavesProgressAlone` asserts the same rule.
 - [x] Progress survives a re-import of the identical file
@@ -48,3 +48,5 @@
 Persist on the background notification, not only on pause — a swipe-up kill never calls `pause()`, and losing 20 minutes of position is the most annoying possible bug in this app.
 
 Implementation note: `ReaderView.audioOffset` is the playback inlet; pause and background write it through `ProgressStore.commit(audioOffset:)`. The T027 voice harness has no within-sentence clock, so the simulator run stores the boundary value (0.0 s); T030 supplies the live offset without changing this path.
+
+**Blocked:** T030 (`PlaybackTimeline`) is required for the ±0.5 s mid-sentence verification. Do not merge this branch until T030 exists and a background commit stores a real offset that survives relaunch. The remaining three boxes are satisfied.
