@@ -43,6 +43,7 @@ struct ReaderView: View {
     /// Spoken-boundary driver for read-along evidence; playback lands in T036.
     @State private var demoSentence: SentenceID?
     @State private var demoPlaying = false
+    @State private var demoOffset: TimeInterval = 0
     @State private var audioHarness: FollowAudioHarness?
     #endif
 
@@ -118,10 +119,10 @@ struct ReaderView: View {
             }
         }
         .onChange(of: playing) { _, isPlaying in
-            if !isPlaying { progressStore?.commit(audioOffset: audioOffset) }
+            if !isPlaying { progressStore?.commit(audioOffset: currentAudioOffset) }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { progressStore?.commit(audioOffset: audioOffset) }
+            if phase == .background { progressStore?.commit(audioOffset: currentAudioOffset) }
         }
         #if DEBUG
         .onAppear {
@@ -362,6 +363,16 @@ struct ReaderView: View {
         #endif
     }
 
+    /// Live offset inside the active sentence. Production playback supplies it
+    /// through `audioOffset`; the debug drivers supply their own cursor.
+    private var currentAudioOffset: TimeInterval {
+        #if DEBUG
+        demoSentence != nil ? demoOffset : audioOffset
+        #else
+        audioOffset
+        #endif
+    }
+
     private var readingSizeValue: CGFloat {
         #if DEBUG
         if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_SIZE"],
@@ -590,8 +601,11 @@ struct ReaderView: View {
             }
 
             #if DEBUG
-            if ProcessInfo.processInfo.environment["BOOKREADER_FOLLOW_AUDIO"] != nil {
+            let environment = ProcessInfo.processInfo.environment
+            if environment["BOOKREADER_FOLLOW_AUDIO"] != nil {
                 runFollowAudio()
+            } else if environment["BOOKREADER_TIMELINE_DEMO"] != nil {
+                runTimelineDemo()
             }
             #endif
         }
@@ -615,11 +629,13 @@ struct ReaderView: View {
             onSentence: { id in
                 demoPlaying = true
                 demoSentence = id
+                demoOffset = 0
             },
             onFinish: { log in
                 // Nil first: ReaderView treats "after the last sentence" as finished.
                 demoSentence = nil
                 demoPlaying = false
+                demoOffset = 0
                 if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
                     try? log.write(
                         to: documents.appendingPathComponent("t027-audio-boundaries.txt"),
@@ -631,6 +647,40 @@ struct ReaderView: View {
         )
         audioHarness = harness
         harness.start()
+    }
+
+    /// Drives T030's timeline from a wall clock so the reader gets a real
+    /// in-sentence offset before the audio engine lands.
+    private func runTimelineDemo() {
+        guard let document else { return }
+        let sentences = document.chapters.sorted { $0.index < $1.index }
+            .flatMap { chapter in chapter.paragraphs.flatMap(\.sentences) }
+            .map(\.id)
+        guard !sentences.isEmpty else { return }
+
+        let step = ProcessInfo.processInfo.environment["BOOKREADER_TIMELINE_SENTENCE_SECONDS"]
+            .flatMap(Double.init) ?? 2
+        let entries = sentences.map { PlaybackTimeline.Entry(sentence: $0, duration: step) }
+
+        demoPlaying = true
+        Task { @MainActor in
+            var timeline = PlaybackTimeline(entries: entries)
+            let startedAt = Date()
+            while !Task.isCancelled {
+                let time = Date().timeIntervalSince(startedAt)
+                if let sentence = timeline.advance(to: time).last {
+                    demoSentence = sentence
+                    demoOffset = 0
+                }
+                guard let cursor = timeline.cursor(at: time) else {
+                    demoSentence = nil
+                    demoPlaying = false
+                    return
+                }
+                demoOffset = cursor.offset
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
     }
     #endif
 }

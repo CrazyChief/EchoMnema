@@ -69,7 +69,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | [025](025-reader-view.md) | Render a chapter as tappable, highlightable sentences | 016 | 026, 027, 029 |
 | [026](026-chapter-navigation.md) | Chapter list, next/previous chapter, jump | 025 | 028 |
 | [027](027-highlight-and-autoscroll.md) | Active-sentence highlight, autoscroll, follow mode | 025 | 028, 030 |
-| [028](028-progress-resume.md) | Persist and resume exact position — **blocked on 030** | 026, 027, 030 | — |
+| [028](028-progress-resume.md) | Persist and resume exact position | 026, 027, 030 | — |
 | [029](029-typography-controls.md) | Reading typography controls | 025 | — |
 | [030](030-read-along-pairing.md) | Pair audio position with the sentence model | 027 | 031 |
 
