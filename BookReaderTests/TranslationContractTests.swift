@@ -46,6 +46,17 @@ struct TranslationContractTests {
         )
     }
 
+    private func networkReachable() async -> Bool {
+        var request = URLRequest(url: URL(string: "https://captive.apple.com/hotspot-detect.html")!)
+        request.timeoutInterval = 5
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+            return (response as? HTTPURLResponse)?.statusCode == 200
+        } catch {
+            return false
+        }
+    }
+
     @Test func batchOrderIsPreserved() async throws {
         let engine = FakeTranslationEngine()
         let input = sentences(["Перше.", "Друге.", "Третє."])
@@ -167,6 +178,7 @@ struct TranslationContractTests {
         let input = sentences(["Привіт, світе.", "Це перевірка перекладу.", "Ліс мовчить."])
         let status = await AppleTranslationEngine.availability(source: "uk", target: "en")
         print("T039 device uk->en status=\(status)")
+        print("T039 network reachable=\(await networkReachable())")
         guard status == .installed else {
             print("T039 pair not installed; the app downloads it on first use")
             return
@@ -198,8 +210,7 @@ struct TranslationContractTests {
 #if !targetEnvironment(simulator)
 @available(iOS 18.0, *)
 @MainActor
-private struct AppleTranslationLiveHostView: View {
-    @ObservedObject var engine: AppleTranslationEngine
+private struct AppleTranslationLiveHostView: View {    @ObservedObject var engine: AppleTranslationEngine
 
     var body: some View {
         Color.clear
