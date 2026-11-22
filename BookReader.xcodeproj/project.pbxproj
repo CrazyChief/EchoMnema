@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0B1D2E3F4A5B6C7D8E9F0A12 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 3E4F5A6B7C8D9E0F1A2B3C45 /* ZIPFoundation */; };
+		4A404C4C414D410000000003 /* LlamaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 4A404C4C414D410000000002 /* LlamaSwift */; };
 		A1B2C3D4E5F60718293A4B5C /* SherpaOnnxC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */; };
 		A1B2C3D4E5F60718293A4B5D /* espeak-ng-data in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */; };
 		A1B2C3D4E5F60718293A4B71 /* SherpaOnnxC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -98,6 +99,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0B1D2E3F4A5B6C7D8E9F0A12 /* ZIPFoundation in Frameworks */,
+				4A404C4C414D410000000003 /* LlamaSwift in Frameworks */,
 				A1B2C3D4E5F60718293A4B5C /* SherpaOnnxC.xcframework in Frameworks */,
 				B2C3D4E5F60718293A4B5C6E /* onnxruntime.xcframework in Frameworks */,
 			);
@@ -180,6 +182,7 @@
 			name = BookReader;
 			packageProductDependencies = (
 				3E4F5A6B7C8D9E0F1A2B3C45 /* ZIPFoundation */,
+				4A404C4C414D410000000002 /* LlamaSwift */,
 			);
 			productName = BookReader;
 			productReference = 0AA3869243ECDBE76564DB87 /* BookReader.app */;
@@ -205,6 +208,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				2D3E4F5A6B7C8D9E0F1A2B34 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				4A404C4C414D410000000001 /* XCRemoteSwiftPackageReference "llama.swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C9F4CBB2D05F0D9EBFF33A6F /* Products */;
@@ -535,6 +539,14 @@
 				minimumVersion = 0.9.19;
 			};
 		};
+		4A404C4C414D410000000001 /* XCRemoteSwiftPackageReference "llama.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mattt/llama.swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10446.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -542,6 +554,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 2D3E4F5A6B7C8D9E0F1A2B34 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;
+		};
+		4A404C4C414D410000000002 /* LlamaSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A404C4C414D410000000001 /* XCRemoteSwiftPackageReference "llama.swift" */;
+			productName = LlamaSwift;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

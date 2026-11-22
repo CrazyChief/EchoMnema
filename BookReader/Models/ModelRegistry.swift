@@ -83,7 +83,7 @@ final class ModelRegistry {
 
     /// Marketing RAM classes are 2/4/6/8 GB. `physicalMemory` on a 6 GB iPhone
     /// reports ~5.3 GiB, so round up to the next class rather than truncating.
-    static func ramClass(for bytes: UInt64) -> Int {
+    nonisolated static func ramClass(for bytes: UInt64) -> Int {
         let gib = 1_073_741_824.0
         return [2, 4, 6, 8].first { Double($0) * gib >= Double(bytes) } ?? 8
     }

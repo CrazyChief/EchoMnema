@@ -13,6 +13,7 @@ struct RootTabView: View {
     @State private var showingNowPlaying = false
     #if DEBUG
     @State private var showingTranslationDemo = false
+    @State private var showingLlamaDemo = false
     #endif
 
     var body: some View {
@@ -47,7 +48,9 @@ struct RootTabView: View {
         #if DEBUG
         .task { await openDemoIfRequested() }
         .overlay {
-            if #available(iOS 18.0, *), showingTranslationDemo {
+            if showingLlamaDemo {
+                LlamaTranslationDemoView()
+            } else if #available(iOS 18.0, *), showingTranslationDemo {
                 AppleTranslationDemoView()
             }
         }
@@ -58,6 +61,10 @@ struct RootTabView: View {
     /// Screenshot and simulator evidence hook: import with `BOOKREADER_IMPORT_FILES`
     /// first, then `BOOKREADER_NOW_PLAYING_DEMO=1` opens a real session.
     private func openDemoIfRequested() async {
+        if ProcessInfo.processInfo.environment["BOOKREADER_LLAMA_DEMO"] != nil {
+            showingLlamaDemo = true
+            return
+        }
         if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_DEMO"] != nil {
             showingTranslationDemo = true
             return
