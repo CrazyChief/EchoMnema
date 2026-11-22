@@ -11,11 +11,16 @@ actor TranslationPrefetcher {
     }
 
     private let engine: TranslationEngine
+    private let cache: TranslationCache?
     private let lookahead: Int
     private let lowWater: Int
     private let batchSize: Int
 
     private(set) var generation = 0
+    /// Set by `start` when stale-prompt translations were dropped; the reader
+    /// shows a "re-translating" warning.
+    private(set) var promptChanged = false
+    private var promptHash = ""
 
     private var sentences: [Sentence] = []
     private var indexByID: [SentenceID: Int] = [:]
@@ -28,8 +33,14 @@ actor TranslationPrefetcher {
 
     /// `lookahead` counts sentences after the cursor, so the window is
     /// `cursor...cursor+lookahead`.
-    init(engine: TranslationEngine, lookahead: Int = 12, lowWater: Int = 2) {
+    init(
+        engine: TranslationEngine,
+        cache: TranslationCache? = nil,
+        lookahead: Int = 12,
+        lowWater: Int = 2
+    ) {
         self.engine = engine
+        self.cache = cache
         self.lookahead = max(1, lookahead)
         self.lowWater = max(1, lowWater)
         // Prompt engines need one prompt per sentence; array engines batch.
@@ -38,8 +49,9 @@ actor TranslationPrefetcher {
 
     var lowWaterMark: Int { lowWater }
 
-    /// New chapter: drop every translation and start from `cursor`.
-    func start(_ sentences: [Sentence], at cursor: SentenceID, context: TranslationContext) {
+    /// New chapter: drop every translation and start from `cursor`. A prompt
+    /// change also drops the book's translations built under the old prompt.
+    func start(_ sentences: [Sentence], at cursor: SentenceID, context: TranslationContext) async {
         generation += 1
         stopWorker()
         resumeWaiters(throwing: CancellationError())
@@ -50,6 +62,13 @@ actor TranslationPrefetcher {
         self.context = context
         translations.removeAll()
         cursorIndex = indexByID[cursor] ?? 0
+        promptHash = type(of: engine).supportsPrompt
+            ? TranslationPrompt.promptHash(engineID: type(of: engine).engineID, context: context)
+            : ""
+        promptChanged = false
+        if let cache, type(of: engine).supportsPrompt, let bookID = sentences.first?.id.bookID {
+            promptChanged = await cache.invalidate(promptHash: promptHash, bookID: bookID) > 0
+        }
         startWorker()
     }
 
@@ -175,36 +194,62 @@ actor TranslationPrefetcher {
         while gen == generation {
             let batch = nextBatch()
             guard !batch.isEmpty else { return }
-            for sentence in batch { inFlight.insert(sentence.id) }
+
+            var misses: [Sentence] = []
+            if let cache {
+                for sentence in batch {
+                    if let cached = await cache.get(
+                        cacheKey(for: sentence),
+                        bookID: sentence.id.bookID
+                    ) {
+                        store(cached, for: sentence.id)
+                    } else {
+                        misses.append(sentence)
+                    }
+                }
+            } else {
+                misses = batch
+            }
+            guard !misses.isEmpty else { continue }
+            for sentence in misses { inFlight.insert(sentence.id) }
 
             do {
                 let texts = try await engine.translate(
-                    batch,
-                    context: context(for: batch[0].id)
+                    misses,
+                    context: context(for: misses[0].id)
                 )
                 guard gen == generation else { return }
-                guard texts.count == batch.count else {
+                guard texts.count == misses.count else {
                     throw PrefetchError.engineReturnedWrongCount(
-                        expected: batch.count,
+                        expected: misses.count,
                         actual: texts.count
                     )
                 }
-                for (sentence, text) in zip(batch, texts) {
+                for (sentence, text) in zip(misses, texts) {
+                    if let cache {
+                        await cache.put(
+                            cacheKey(for: sentence),
+                            text: text,
+                            bookID: sentence.id.bookID,
+                            chapter: sentence.id.chapter,
+                            promptHash: promptHash
+                        )
+                    }
                     store(text, for: sentence.id)
                 }
             } catch is CancellationError {
-                for sentence in batch { inFlight.remove(sentence.id) }
+                for sentence in misses { inFlight.remove(sentence.id) }
                 return
             } catch {
                 guard gen == generation else { return }
-                for sentence in batch {
+                for sentence in misses {
                     resolveWaiters(sentence.id, throwing: error)
                 }
-                for sentence in batch { inFlight.remove(sentence.id) }
+                for sentence in misses { inFlight.remove(sentence.id) }
                 return
             }
 
-            for sentence in batch { inFlight.remove(sentence.id) }
+            for sentence in misses { inFlight.remove(sentence.id) }
         }
     }
 
@@ -233,6 +278,15 @@ actor TranslationPrefetcher {
         let begin = max(0, index - limit)
         perSentence.previousSentences = sentences[begin..<index].map(\.text)
         return perSentence
+    }
+
+    private func cacheKey(for sentence: Sentence) -> String {
+        TranslationCache.key(
+            text: sentence.text,
+            engineID: type(of: engine).engineID,
+            targetLanguage: context.targetLanguage,
+            promptHash: promptHash
+        )
     }
 
     private func store(_ text: String, for cursor: SentenceID) {
