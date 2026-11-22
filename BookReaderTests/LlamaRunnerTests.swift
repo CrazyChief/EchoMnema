@@ -35,16 +35,18 @@ struct LlamaRunnerTests {
             previousSentences: ["Перше.", "Друге.", "Третє.", "Четверте."],
             chapterTitle: "Розділ 2",
             bookTitle: "Тіні забутих предків",
+            bookAuthor: "Михайло Коцюбинський",
             glossary: ["ліс=forest"],
             extraPrompt: "Keep names unchanged."
         )
 
         let prompt = LlamaTranslationEngine.prompt(for: "Ліс мовчить.", context: context)
 
-        #expect(prompt.contains("Ukrainian to English"))
+        #expect(prompt.contains("Ukrainian into English"))
         #expect(prompt.contains("Book: Тіні забутих предків"))
+        #expect(prompt.contains("Author: Михайло Коцюбинський"))
         #expect(prompt.contains("Chapter: Розділ 2"))
-        #expect(prompt.contains("- ліс=forest"))
+        #expect(prompt.contains("- ліс → forest"))
         #expect(prompt.contains("Keep names unchanged."))
         #expect(prompt.contains("do not translate them"))
         #expect(prompt.contains("Ліс мовчить."))

@@ -8,6 +8,7 @@ struct TranslationContext: Equatable, Sendable {
     var previousSentences: [String] = []
     var chapterTitle: String?
     var bookTitle: String?
+    var bookAuthor: String?
     var glossary: [String] = []
     var extraPrompt: String?
 }

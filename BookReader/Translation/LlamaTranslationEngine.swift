@@ -17,7 +17,7 @@ enum LlamaTranslationError: LocalizedError, Equatable {
 final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
     nonisolated static let engineID = "qwen3"
     /// The prompt builder may carry the previous three source sentences.
-    nonisolated static let maxContextSentences = 3
+    nonisolated static let maxContextSentences = TranslationPrompt.maxContextSentences
 
     let model: ModelEntry
     let installed: InstalledModel
@@ -103,47 +103,14 @@ final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
 
     // MARK: - Prompt
 
-    /// Small system preamble plus the `TranslationContext`; T041 replaces the
-    /// wording, not the shape.
+    /// The single prompt builder (`TranslationPrompt.swift`).
     nonisolated static func prompt(for sentence: String, context: TranslationContext) -> String {
-        let source = languageName(context.sourceLanguage)
-        let target = languageName(context.targetLanguage)
-        var lines: [String] = [
-            "<|im_start|>system",
-            "You are a precise literary translator. Translate \(source) to \(target). "
-                + "Return only the translation, on one line, with no notes, no quotation marks and no source text.",
-            "<|im_end|>",
-            "<|im_start|>user",
-        ]
+        TranslationPrompt.build(context: context, sentence: sentence, engineID: engineID)
+    }
 
-        if let bookTitle = context.bookTitle, !bookTitle.isEmpty {
-            lines.append("Book: \(bookTitle)")
-        }
-        if let chapterTitle = context.chapterTitle, !chapterTitle.isEmpty {
-            lines.append("Chapter: \(chapterTitle)")
-        }
-        let previous = context.previousSentences.suffix(3).filter { !$0.isEmpty }
-        if !previous.isEmpty {
-            lines.append("Previous sentences, for context only — do not translate them:")
-            lines.append(contentsOf: previous.map { "- \($0)" })
-        }
-        if !context.glossary.isEmpty {
-            lines.append("Glossary (source → target):")
-            lines.append(contentsOf: context.glossary.map { "- \($0)" })
-        }
-        if let extra = context.extraPrompt, !extra.isEmpty {
-            lines.append("Style note: \(extra)")
-        }
-
-        lines.append("Sentence to translate:")
-        lines.append(sentence)
-        lines.append("/no_think")
-        lines.append("<|im_end|>")
-        lines.append("<|im_start|>assistant")
-        // ChatML's assistant turn is opened with a newline; without it Qwen3
-        // emits end-of-turn immediately.
-        lines.append("")
-        return lines.joined(separator: "\n")
+    /// Cache identity for the editable prompt settings (T043).
+    nonisolated static func promptHash(for context: TranslationContext) -> String {
+        TranslationPrompt.promptHash(engineID: engineID, context: context)
     }
 
     /// Strips a chat-template tail, role labels and an echoed source line;
@@ -206,18 +173,6 @@ final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
         let number = line[..<dot]
         guard !number.isEmpty, number.allSatisfy(\.isNumber) else { return line }
         return String(line[line.index(after: dot)...]).trimmingCharacters(in: .whitespaces)
-    }
-
-    private nonisolated static func languageName(_ code: String) -> String {
-        switch code {
-        case "uk": "Ukrainian"
-        case "en": "English"
-        case "de": "German"
-        case "fr": "French"
-        case "es": "Spanish"
-        case "pl": "Polish"
-        default: code.uppercased()
-        }
     }
 
     // MARK: - Installed files
