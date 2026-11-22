@@ -1,0 +1,252 @@
+import Foundation
+
+/// Keeps the translated window ahead of the reading cursor. A single worker
+/// drains nearest-first, so a slow engine delays the next spoken sentence
+/// least. A seek or chapter change bumps the generation; results still in
+/// flight for the old cursor are discarded instead of shown.
+actor TranslationPrefetcher {
+    enum PrefetchError: Error, Equatable {
+        case sentenceNotInChapter(SentenceID)
+        case engineReturnedWrongCount(expected: Int, actual: Int)
+    }
+
+    private let engine: TranslationEngine
+    private let lookahead: Int
+    private let lowWater: Int
+    private let batchSize: Int
+
+    private(set) var generation = 0
+
+    private var sentences: [Sentence] = []
+    private var indexByID: [SentenceID: Int] = [:]
+    private var context = TranslationContext(targetLanguage: "")
+    private var cursorIndex = 0
+    private var translations: [SentenceID: String] = [:]
+    private var inFlight: Set<SentenceID> = []
+    private var waiters: [SentenceID: [UUID: CheckedContinuation<String, Error>]] = [:]
+    private var worker: Task<Void, Never>?
+
+    /// `lookahead` counts sentences after the cursor, so the window is
+    /// `cursor...cursor+lookahead`.
+    init(engine: TranslationEngine, lookahead: Int = 12, lowWater: Int = 2) {
+        self.engine = engine
+        self.lookahead = max(1, lookahead)
+        self.lowWater = max(1, lowWater)
+        // Prompt engines need one prompt per sentence; array engines batch.
+        self.batchSize = type(of: engine).supportsPrompt ? 1 : 8
+    }
+
+    var lowWaterMark: Int { lowWater }
+
+    /// New chapter: drop every translation and start from `cursor`.
+    func start(_ sentences: [Sentence], at cursor: SentenceID, context: TranslationContext) {
+        generation += 1
+        stopWorker()
+        resumeWaiters(throwing: CancellationError())
+        self.sentences = sentences
+        indexByID = Dictionary(
+            uniqueKeysWithValues: sentences.enumerated().map { ($1.id, $0) }
+        )
+        self.context = context
+        translations.removeAll()
+        cursorIndex = indexByID[cursor] ?? 0
+        startWorker()
+    }
+
+    /// Same chapter seek. Completed translations are kept; queued work is not.
+    func seek(to cursor: SentenceID) {
+        guard let index = indexByID[cursor] else { return }
+        restart(at: index)
+    }
+
+    /// Called on every sentence boundary. A jump outside the current window is
+    /// treated as a seek, so landing at the end never drains the chapter.
+    func ensureWindow(_ cursor: SentenceID) {
+        guard let index = indexByID[cursor] else { return }
+        focus(on: index)
+    }
+
+    /// Suspends until the sentence exists. The caller never receives an
+    /// untranslated sentence: playback is meant to pause above this call.
+    func awaitNext(_ cursor: SentenceID) async throws -> String {
+        guard let index = indexByID[cursor] else {
+            throw PrefetchError.sentenceNotInChapter(cursor)
+        }
+        focus(on: index)
+        if let text = translations[cursor] { return text }
+
+        let token = UUID()
+        try Task.checkCancellation()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                waiters[cursor, default: [:]][token] = continuation
+            }
+        } onCancel: {
+            Task { await self.cancelWaiter(cursor, token: token) }
+        }
+    }
+
+    /// Pause/stop: nothing from the old generation may reach the reader.
+    func cancel() {
+        generation += 1
+        stopWorker()
+        resumeWaiters(throwing: CancellationError())
+    }
+
+    func translation(for cursor: SentenceID) -> String? {
+        translations[cursor]
+    }
+
+    /// Consecutive translated sentences after `cursor`, capped by the window.
+    func readyAhead(_ cursor: SentenceID) -> Int {
+        guard let index = indexByID[cursor] else { return 0 }
+        var count = 0
+        var next = index + 1
+        while next < sentences.count,
+              next <= index + lookahead,
+              translations[sentences[next].id] != nil {
+            count += 1
+            next += 1
+        }
+        return count
+    }
+
+    /// The player pauses before a sentence when this is true.
+    func needsMorePreparation(_ cursor: SentenceID) -> Bool {
+        readyAhead(cursor) < lowWater
+    }
+
+    // MARK: - Cursor
+
+    private func focus(on index: Int) {
+        if index < cursorIndex || index > cursorIndex + lookahead {
+            restart(at: index)
+        } else {
+            cursorIndex = index
+            startWorker()
+        }
+    }
+
+    private func restart(at index: Int) {
+        generation += 1
+        stopWorker()
+        resumeWaiters(throwing: CancellationError())
+        cursorIndex = index
+        startWorker()
+    }
+
+    private func stopWorker() {
+        worker?.cancel()
+        worker = nil
+        inFlight.removeAll()
+    }
+
+    private func cancelWaiter(_ cursor: SentenceID, token: UUID) {
+        guard let continuation = waiters[cursor]?.removeValue(forKey: token) else { return }
+        if waiters[cursor]?.isEmpty == true { waiters[cursor] = nil }
+        continuation.resume(throwing: CancellationError())
+    }
+
+    private func resumeWaiters(throwing error: Error) {
+        let pending = waiters
+        waiters.removeAll()
+        for continuations in pending.values {
+            for continuation in continuations.values {
+                continuation.resume(throwing: error)
+            }
+        }
+    }
+
+    // MARK: - Worker
+
+    private func startWorker() {
+        guard worker == nil else { return }
+        let gen = generation
+        worker = Task { [weak self] in
+            await self?.drain(generation: gen)
+        }
+    }
+
+    private func drain(generation gen: Int) async {
+        defer {
+            if gen == generation { worker = nil }
+        }
+
+        while gen == generation {
+            let batch = nextBatch()
+            guard !batch.isEmpty else { return }
+            for sentence in batch { inFlight.insert(sentence.id) }
+
+            do {
+                let texts = try await engine.translate(
+                    batch,
+                    context: context(for: batch[0].id)
+                )
+                guard gen == generation else { return }
+                guard texts.count == batch.count else {
+                    throw PrefetchError.engineReturnedWrongCount(
+                        expected: batch.count,
+                        actual: texts.count
+                    )
+                }
+                for (sentence, text) in zip(batch, texts) {
+                    store(text, for: sentence.id)
+                }
+            } catch is CancellationError {
+                for sentence in batch { inFlight.remove(sentence.id) }
+                return
+            } catch {
+                guard gen == generation else { return }
+                for sentence in batch {
+                    resolveWaiters(sentence.id, throwing: error)
+                }
+                for sentence in batch { inFlight.remove(sentence.id) }
+                return
+            }
+
+            for sentence in batch { inFlight.remove(sentence.id) }
+        }
+    }
+
+    /// Nearest-first: scan from the cursor and take the first missing sentence.
+    private func nextBatch() -> [Sentence] {
+        let start = min(cursorIndex, sentences.count)
+        let end = min(start + lookahead + 1, sentences.count)
+        guard start < end else { return [] }
+
+        var batch: [Sentence] = []
+        batch.reserveCapacity(batchSize)
+        for index in start..<end {
+            let sentence = sentences[index]
+            if translations[sentence.id] != nil || inFlight.contains(sentence.id) { continue }
+            batch.append(sentence)
+            if batch.count == batchSize { break }
+        }
+        return batch
+    }
+
+    private func context(for cursor: SentenceID) -> TranslationContext {
+        guard type(of: engine).supportsPrompt,
+              let index = indexByID[cursor] else { return context }
+        var perSentence = context
+        let limit = type(of: engine).maxContextSentences
+        let begin = max(0, index - limit)
+        perSentence.previousSentences = sentences[begin..<index].map(\.text)
+        return perSentence
+    }
+
+    private func store(_ text: String, for cursor: SentenceID) {
+        translations[cursor] = text
+        guard let continuations = waiters.removeValue(forKey: cursor) else { return }
+        for continuation in continuations.values {
+            continuation.resume(returning: text)
+        }
+    }
+
+    private func resolveWaiters(_ cursor: SentenceID, throwing error: Error) {
+        guard let continuations = waiters.removeValue(forKey: cursor) else { return }
+        for continuation in continuations.values {
+            continuation.resume(throwing: error)
+        }
+    }
+}

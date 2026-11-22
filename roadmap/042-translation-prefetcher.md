@@ -5,7 +5,7 @@
 | Phase | P5 — Translation |
 | Depends on | 041 |
 | Unblocks | 043, 044 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Translated sentences stay ≥12 ahead of the cursor, and seeking restarts the window instantly.
 
@@ -24,9 +24,21 @@
 
 ## Verification
 
-- [ ] Simulated 300 ms/sentence engine keeps playback fed after the first 30 s
-- [ ] Seeking to the end of a chapter never translates the whole chapter
-- [ ] No duplicate translation of the same sentence while one is in flight
+- [x] Simulated 300 ms/sentence engine keeps playback fed after the first 30 s
+  `threeHundredMillisecondEngineKeepsPlaybackFed`: a 300 ms fake engine feeds a
+  consumer taking one sentence per second for 33 s. `max_wait_after_warmup=0.000s`
+  with `engine_calls=45` for 34 consumed sentences.
+- [x] Seeking to the end of a chapter never translates the whole chapter
+  `seekToChapterEndDoesNotTranslateTheChapter`: 100-sentence chapter, seek to
+  sentence 95. The generation bump drops the queue and only `engine_calls=4`
+  (`s95...s98`) are made; the test caps the run at 13 calls.
+- [x] No duplicate translation of the same sentence while one is in flight
+  `noDuplicateTranslationWhileOneIsInFlight` gates the first call, repeats
+  `ensureWindow` and `awaitNext`, and the fake engine still sees `s0_calls=1`
+  before and after completion.
+
+Output in [`docs/evidence/042-prefetcher.txt`](../docs/evidence/042-prefetcher.txt):
+9 tests passed in 34.227 s, full suite 216 tests passed, `design-lint: clean`.
 
 ## Notes
 
