@@ -12,6 +12,9 @@
 ## Files
 
 - Create: `BookReader/Translation/TranslationCache.swift`
+- Create: `BookReader/Features/Reader/TranslationInstructionsSheet.swift`
+- Modify: `BookReader/Features/Reader/ReaderView.swift`
+- Modify: `BookReader/Domain/TranslationPrefetcher.swift`
 - Test: `BookReaderTests/TranslationCacheTests.swift`
 
 ## Steps
@@ -30,7 +33,10 @@
 - [x] Changing `extraPrompt` re-translates from the cursor with a warning
   `changingExtraPromptRetranslatesFromTheCursor`: `start` with the new prompt
   sets `promptChanged=true`, drops the old-prompt entries, and the cursor
-  sentence goes back to the engine (`re-translated=s5`).
+  sentence goes back to the engine (`re-translated=s5`). User path: Reader ›
+  Translation instructions saves the prompt, invalidates the cache and shows
+  the "Instructions changed / Translations are being rebuilt from your current
+  sentence." toast ([screenshot](../docs/evidence/043-translation-warning.png)).
 - [x] Purging translations does not touch book text or progress
   `purgeRemovesTranslationsButNotBookTextOrProgress`: `Books/<bookID>/text.json`
   and the saved `ReadingProgress` row (1/7, 1.5 s) survive `purge`.
@@ -43,6 +49,8 @@ Output in [`docs/evidence/043-translation-cache.txt`](../docs/evidence/043-trans
 Include `promptHash` in the key, or the user edits their extra prompt, sees no change, and concludes the app ignores it.
 
 The prompt-change warning is `TranslationPrefetcher.promptChanged`, set by
-`start` when `invalidate(promptHash:)` dropped stale entries; T045's player bar
-renders it. `TranslationPrefetcher` gained an optional `cache:` parameter, so
-T045 constructs it with the book's `TranslationCache`.
+`start` when `invalidate(promptHash:)` dropped stale entries; T045's narration
+pipeline consumes it. The reader's Translation instructions sheet uses the same
+invalidation and shows the `FLXToast` immediately. `TranslationPrefetcher`
+gained an optional `cache:` parameter, so T045 constructs it with the book's
+`TranslationCache`.

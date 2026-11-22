@@ -30,6 +30,8 @@ struct ReaderView: View {
     @State private var showingChapters = false
     @State private var showingBookSettings = false
     @State private var showingTypography = false
+    @State private var showingTranslationInstructions = false
+    @State private var showingPromptWarning = false
     /// Sentence to put back on the reading line after a typography change.
     @State private var layoutAnchor: SentenceID?
     /// Bumped on every commit so the restore task reruns even for the same sentence.
@@ -115,6 +117,20 @@ struct ReaderView: View {
         .flxSheet(isPresented: $showingTypography) {
             typographySheet
         }
+        .flxSheet(isPresented: $showingTranslationInstructions) {
+            TranslationInstructionsSheet(
+                prompt: book.settings?.extraPrompt ?? "",
+                supportsPrompt: translationSupportsPrompt
+            ) { prompt in
+                saveTranslationPrompt(prompt)
+            }
+        }
+        .flxToast(
+            "Instructions changed",
+            systemImage: "arrow.triangle.2.circlepath",
+            isPresented: $showingPromptWarning,
+            message: "Translations are being rebuilt from your current sentence."
+        )
         .navigationDestination(isPresented: $showingBookSettings) {
             BookDetailView(book: book)
         }
@@ -138,6 +154,9 @@ struct ReaderView: View {
         .onAppear {
             if ProcessInfo.processInfo.environment["BOOKREADER_SHOW_CHAPTERS"] != nil {
                 showingChapters = true
+            }
+            if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_PROMPT_DEMO"] != nil {
+                Task { await runTranslationPromptWarningDemo() }
             }
         }
         #endif
@@ -186,6 +205,14 @@ struct ReaderView: View {
                 Label("Book settings", systemImage: "slider.horizontal.3")
             }
 
+            if translateEnabled.wrappedValue {
+                Button {
+                    showingTranslationInstructions = true
+                } label: {
+                    Label("Translation instructions", systemImage: "text.quote")
+                }
+            }
+
             Toggle("Translate while reading", isOn: translateEnabled)
         } label: {
             Image(systemName: "ellipsis")
@@ -210,6 +237,34 @@ struct ReaderView: View {
                 try? modelContext.save()
             }
         )
+    }
+
+    /// Qwen3 is the only engine that takes a prompt today; Apple's framework
+    /// ignores extra instructions.
+    private var translationSupportsPrompt: Bool {
+        book.settings?.translationEngine?.hasPrefix("qwen3") == true
+    }
+
+    private func saveTranslationPrompt(_ prompt: String) {
+        let settings = book.settings ?? makeSettings()
+        settings.extraPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        try? modelContext.save()
+
+        guard settings.translationEngine != nil, translationSupportsPrompt else { return }
+        let context = TranslationContext(
+            sourceLanguage: book.sourceLanguage,
+            targetLanguage: settings.targetLanguage ?? "en",
+            extraPrompt: settings.extraPrompt
+        )
+        let hash = TranslationPrompt.promptHash(
+            engineID: LlamaTranslationEngine.engineID,
+            context: context
+        )
+        Task {
+            let dropped = await TranslationCache().invalidate(promptHash: hash, bookID: book.id)
+            guard dropped > 0 else { return }
+            showingPromptWarning = true
+        }
     }
 
     private func applyTypography(_ size: CGFloat, _ lineHeight: CGFloat, _ family: FLXReadingFont) {
@@ -632,6 +687,40 @@ struct ReaderView: View {
             )
         }
         exit(0)
+    }
+
+    /// Screenshot hook for T043: seed a translation under the old prompt, then
+    /// save a new prompt so the reader shows the invalidation warning.
+    private func runTranslationPromptWarningDemo() async {
+        let settings = book.settings ?? makeSettings()
+        settings.translationEngine = "qwen3-1.7b-iq4xs"
+        settings.targetLanguage = "en"
+        settings.extraPrompt = "Старий стиль"
+        try? modelContext.save()
+
+        let oldContext = TranslationContext(
+            sourceLanguage: book.sourceLanguage,
+            targetLanguage: "en",
+            extraPrompt: settings.extraPrompt
+        )
+        let oldHash = TranslationPrompt.promptHash(
+            engineID: LlamaTranslationEngine.engineID,
+            context: oldContext
+        )
+        let key = TranslationCache.key(
+            text: "demo sentence",
+            engineID: LlamaTranslationEngine.engineID,
+            targetLanguage: "en",
+            promptHash: oldHash
+        )
+        await TranslationCache().put(
+            key,
+            text: "demo translation",
+            bookID: book.id,
+            chapter: chapterIndex ?? 0,
+            promptHash: oldHash
+        )
+        saveTranslationPrompt("Новий стиль")
     }
     #else
     private func runBenchmarkIfNeeded(_ proxy: ScrollViewProxy, paragraphCount: Int) async {}
