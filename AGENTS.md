@@ -13,7 +13,7 @@ BookReader is an iOS 17 SwiftUI app (bundle `com.crazychief.bookreader`) that im
 - iPhone first: never offer a capability on a device class where it does not measurably fit.
 - Every time use `ub-mode` skill — this is your discipline. `caveman` — this his how you talk. `ripwire`-related skills for effective navigation through the project + impact and blast radius analysis. `swiftui-ui-patterns`, `swiftui-pro`, `swiftui`, `swift-concurrency-expert` for Swift related work.
 - If you see during execution that you're repeating yourself, your actions, or perform mechanical work which is possible to transfer to a script or a skill, then create a request in `docs/agents/requests.md` file. Keep it structural.
-- If you need test books for use, they are stored in `debug/books` folder (it's gitingnored).
+- Test books for use, they are stored in `debug/books` folder (it's gitingnored). Applying them will rely on "battle tested" data and scenarious.
 
 ## Build and test
 
