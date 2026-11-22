@@ -143,7 +143,8 @@ final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
                     lines[0] = stripped
                     break
                 }
-            } else if lowered.hasPrefix("assistant") || lowered == "sure" || first == sourceLine {
+            } else if lowered.hasPrefix("assistant") || lowered == "sure" || first == sourceLine
+                || lowered == "<think>" || lowered == "thinking" {
                 lines.removeFirst()
             } else {
                 break

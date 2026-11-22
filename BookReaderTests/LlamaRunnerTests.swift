@@ -78,6 +78,25 @@ struct LlamaRunnerTests {
         )
         #expect(LlamaTranslationEngine.parse("\n  \n", source: source).isEmpty)
     }
+
+    /// T046: Qwen3-1.7B answers a uk→en prompt with a bare `<think>` line and no
+    /// closing tag; the app read that line aloud as the translation.
+    @Test func bareThinkTagIsNotTheAnswer() {
+        let source = "Ліс мовчить, і тільки вітер гойдає верхівки старих смерек."
+
+        #expect(
+            LlamaTranslationEngine.parse(
+                "<think>\nThe forest is silent, and only the wind sways the tops of the old firs.",
+                source: source
+            ) == "The forest is silent, and only the wind sways the tops of the old firs."
+        )
+        #expect(
+            LlamaTranslationEngine.parse(
+                "Thinking\n\nThe forest is silent.",
+                source: source
+            ) == "The forest is silent."
+        )
+    }
 }
 
 #if !targetEnvironment(simulator)
