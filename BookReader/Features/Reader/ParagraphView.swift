@@ -27,19 +27,26 @@ struct ParagraphView: View {
     }
 }
 
-private struct SentenceView: View {
+/// One sentence as body text with the active highlight. Shared with
+/// `TranslatedParagraphView`, where the same `SentenceID` renders the
+/// translated text instead.
+struct SentenceView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let sentence: Sentence
+    /// Replaces the original for a translated rendering; nil renders the source.
+    var text: String? = nil
     let readingSize: CGFloat
     let readingLineHeight: CGFloat
     let readingFont: FLXReadingFont
     let isActive: Bool
     let onSeek: (SentenceID) -> Void
 
+    private var displayText: String { text ?? sentence.text }
+
     var body: some View {
-        Text(sentence.text)
+        Text(displayText)
             .flxReading(size: readingSize, family: readingFont, lineHeight: readingLineHeight)
             .foregroundStyle(theme.colors.foreground)
             .padding(.horizontal, FLXSpacing.xs / 2)
@@ -61,13 +68,13 @@ private struct SentenceView: View {
             .onTapGesture { onSeek(sentence.id) }
             .onLongPressGesture(minimumDuration: 0.5) { copy() }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(sentence.text)
+            .accessibilityLabel(displayText)
             .accessibilityHint("Read from this sentence")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: "Copy") { copy() }
     }
 
     private func copy() {
-        UIPasteboard.general.string = sentence.text
+        UIPasteboard.general.string = displayText
     }
 }

@@ -30,8 +30,17 @@ struct ReaderView: View {
     @State private var showingChapters = false
     @State private var showingBookSettings = false
     @State private var showingTypography = false
-    @State private var showingTranslationInstructions = false
+    @State private var showingTranslationSettings = false
     @State private var showingPromptWarning = false
+    /// Hosts Apple's translation session for this reader, when iOS 18 allows it.
+    @StateObject private var appleTranslation = AppleTranslationBridge()
+    /// Translations keyed by the original sentence, so identity survives mode changes.
+    @State private var translations: [SentenceID: String] = [:]
+    @State private var translationError: String?
+    @State private var translationRevision = 0
+    @State private var translationEngine: TranslationEngine?
+    @State private var translationEngineID: String?
+    @State private var tappedTranslation: SentenceID?
     /// Sentence to put back on the reading line after a typography change.
     @State private var layoutAnchor: SentenceID?
     /// Bumped on every commit so the restore task reruns even for the same sentence.
@@ -75,6 +84,10 @@ struct ReaderView: View {
     }
 
     var body: some View {
+        appleTranslation.host(readerBody)
+    }
+
+    private var readerBody: some View {
         Group {
             if let document {
                 if let chapter = activeChapter(in: document) {
@@ -117,13 +130,8 @@ struct ReaderView: View {
         .flxSheet(isPresented: $showingTypography) {
             typographySheet
         }
-        .flxSheet(isPresented: $showingTranslationInstructions) {
-            TranslationInstructionsSheet(
-                prompt: book.settings?.extraPrompt ?? "",
-                supportsPrompt: translationSupportsPrompt
-            ) { prompt in
-                saveTranslationPrompt(prompt)
-            }
+        .flxSheet(isPresented: $showingTranslationSettings) {
+            translationSettingsSheet
         }
         .flxToast(
             "Instructions changed",
@@ -135,6 +143,7 @@ struct ReaderView: View {
             BookDetailView(book: book)
         }
         .task(id: book.textPath) { await load() }
+        .task(id: translationTaskID) { await translateChapterIfNeeded() }
         // A boundary persists at once, so even a swipe-up kill keeps the
         // sentence. Pause and background re-commit the same cursor.
         .onChange(of: spokenSentence) { previous, sentence in
@@ -157,6 +166,9 @@ struct ReaderView: View {
             }
             if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_PROMPT_DEMO"] != nil {
                 Task { await runTranslationPromptWarningDemo() }
+            }
+            if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_DISPLAY_DEMO"] != nil {
+                runTranslationDisplayDemo()
             }
         }
         #endif
@@ -207,9 +219,9 @@ struct ReaderView: View {
 
             if translateEnabled.wrappedValue {
                 Button {
-                    showingTranslationInstructions = true
+                    showingTranslationSettings = true
                 } label: {
-                    Label("Translation instructions", systemImage: "text.quote")
+                    Label("Translation settings", systemImage: "text.bubble")
                 }
             }
 
@@ -242,18 +254,100 @@ struct ReaderView: View {
     /// Qwen3 is the only engine that takes a prompt today; Apple's framework
     /// ignores extra instructions.
     private var translationSupportsPrompt: Bool {
-        book.settings?.translationEngine?.hasPrefix("qwen3") == true
+        TranslationEngineSupport.supportsPrompt(book.settings?.translationEngine)
+    }
+
+    private var displayMode: TranslationDisplayMode {
+        TranslationDisplayMode.stored(book.settings?.translationDisplayMode)
+    }
+
+    private var translationEnabled: Bool {
+        TranslationEngineSupport.isEnabled(book.settings?.translationEngine)
+    }
+
+    /// The book's narration model wins; otherwise the registry's active TTS
+    /// model. Supertonic is the primary narrator when nothing is installed.
+    private var activeTTSModelID: String? {
+        book.settings?.ttsModelID
+            ?? UserDefaults.standard.string(forKey: "models.active.tts")
+            ?? "supertonic-3"
+    }
+
+    private var targetOptions: [String] {
+        TranslationTargets.available(
+            sourceLanguage: book.sourceLanguage,
+            ttsModelID: activeTTSModelID
+        )
+    }
+
+    private var targetLanguage: String {
+        if let stored = book.settings?.targetLanguage, targetOptions.contains(stored) {
+            return stored
+        }
+        if let first = targetOptions.first { return first }
+        return book.settings?.targetLanguage ?? "en"
+    }
+
+    /// Changing the chapter, mode, engine, target or prompt restarts the
+    /// translated window; a plain scroll does not.
+    private var translationTaskID: String {
+        [
+            String(chapterIndex ?? -1),
+            displayMode.rawValue,
+            book.settings?.translationEngine ?? "off",
+            targetLanguage,
+            book.settings?.extraPrompt ?? "",
+            String(translationRevision)
+        ].joined(separator: "|")
+    }
+
+    private var translationSettingsSheet: some View {
+        TranslationSettingsSheet(
+            mode: displayMode,
+            target: targetLanguage,
+            prompt: book.settings?.extraPrompt ?? "",
+            targetOptions: targetOptions,
+            supportsPrompt: translationSupportsPrompt,
+            voiceName: TranslationTargets.voiceName(activeTTSModelID),
+            onSave: saveTranslationSettings
+        )
+    }
+
+    private func saveTranslationSettings(
+        _ mode: TranslationDisplayMode,
+        _ target: String,
+        _ prompt: String
+    ) {
+        let settings = book.settings ?? makeSettings()
+        let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let promptChanged = (settings.extraPrompt ?? "") != trimmed
+        let targetChanged = settings.targetLanguage != target
+
+        settings.translationDisplayMode = mode.rawValue
+        settings.targetLanguage = target
+        settings.extraPrompt = trimmed
+        try? modelContext.save()
+        if targetChanged { translations.removeAll() }
+        translationRevision += 1
+
+        if promptChanged { invalidateTranslations(settings) }
     }
 
     private func saveTranslationPrompt(_ prompt: String) {
         let settings = book.settings ?? makeSettings()
         settings.extraPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         try? modelContext.save()
+        translationRevision += 1
+        invalidateTranslations(settings)
+    }
 
-        guard settings.translationEngine != nil, translationSupportsPrompt else { return }
+    /// Drop translations built under the old style note so the next window is
+    /// rebuilt, then name the rebuild in a toast when anything was dropped.
+    private func invalidateTranslations(_ settings: BookSettings) {
+        guard TranslationEngineSupport.supportsPrompt(settings.translationEngine) else { return }
         let context = TranslationContext(
             sourceLanguage: book.sourceLanguage,
-            targetLanguage: settings.targetLanguage ?? "en",
+            targetLanguage: settings.targetLanguage ?? targetLanguage,
             extraPrompt: settings.extraPrompt
         )
         let hash = TranslationPrompt.promptHash(
@@ -288,6 +382,161 @@ struct ReaderView: View {
         return settings
     }
 
+    // MARK: Translation
+
+    /// The reader fills the current chapter from the same prefetcher playback
+    /// uses, awaiting sentences in order so Apple can keep batching.
+    @MainActor
+    private func translateChapterIfNeeded() async {
+        translationError = nil
+        guard translationEnabled,
+              displayMode != .original,
+              let document,
+              let chapter = activeChapter(in: document) else { return }
+        guard !targetOptions.isEmpty else {
+            translationError = "The active voice cannot speak any language this book can translate into."
+            return
+        }
+
+        let sentences = chapter.paragraphs.flatMap(\.sentences)
+        guard let first = sentences.first else { return }
+
+        let engine: TranslationEngine
+        do {
+            engine = try resolvedTranslationEngine()
+        } catch {
+            translationError = error.localizedDescription
+            return
+        }
+
+        translations = translations.filter { $0.key.chapter != chapter.index }
+        let start = [spokenSentence, tappedSentence]
+            .compactMap { $0 }
+            .first { $0.chapter == chapter.index } ?? first.id
+        let prefetcher = TranslationPrefetcher(engine: engine, cache: TranslationCache())
+        await prefetcher.start(sentences, at: start, context: translationContext(chapter))
+
+        do {
+            for sentence in sentences {
+                try Task.checkCancellation()
+                translations[sentence.id] = try await prefetcher.awaitNext(sentence.id)
+            }
+        } catch is CancellationError {
+            await prefetcher.cancel()
+        } catch {
+            translationError = error.localizedDescription
+            await prefetcher.cancel()
+        }
+    }
+
+    /// Original-with-tap-to-translate: one engine call for the tapped sentence,
+    /// cached under the same keys the prefetcher uses.
+    @MainActor
+    private func translateTapped(_ id: SentenceID) {
+        guard displayMode == .original,
+              translationEnabled,
+              !targetOptions.isEmpty,
+              translations[id] == nil,
+              tappedTranslation != id,
+              let document,
+              let sentence = document.sentence(at: id) else { return }
+        tappedTranslation = id
+        translationError = nil
+        Task { @MainActor in
+            defer { tappedTranslation = nil }
+            do {
+                translations[id] = try await translateOne(sentence)
+            } catch is CancellationError {
+                return
+            } catch {
+                translationError = error.localizedDescription
+            }
+        }
+    }
+
+    @MainActor
+    private func translateOne(_ sentence: Sentence) async throws -> String {
+        let engine = try resolvedTranslationEngine()
+        let chapter = document?.chapters.first { $0.index == sentence.id.chapter }
+        let context = translationContext(chapter)
+        let engineID = type(of: engine).engineID
+        let promptHash = type(of: engine).supportsPrompt
+            ? TranslationPrompt.promptHash(engineID: engineID, context: context)
+            : ""
+        let cache = TranslationCache()
+        let key = TranslationCache.key(
+            text: sentence.text,
+            engineID: engineID,
+            targetLanguage: context.targetLanguage,
+            promptHash: promptHash
+        )
+        if let cached = await cache.get(key, bookID: book.id) { return cached }
+
+        let texts = try await engine.translate([sentence], context: context)
+        guard let text = texts.first, !text.isEmpty else {
+            throw ReaderTranslationError.emptyTranslation
+        }
+        await cache.put(
+            key,
+            text: text,
+            bookID: book.id,
+            chapter: sentence.id.chapter,
+            promptHash: promptHash
+        )
+        return text
+    }
+
+    private func translationContext(_ chapter: BookDocument.Chapter?) -> TranslationContext {
+        TranslationContext(
+            sourceLanguage: book.sourceLanguage,
+            targetLanguage: targetLanguage,
+            chapterTitle: chapter?.title,
+            bookTitle: book.title,
+            bookAuthor: book.author,
+            extraPrompt: book.settings?.extraPrompt
+        )
+    }
+
+    @MainActor
+    private func resolvedTranslationEngine() throws -> TranslationEngine {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TRANSLATION"] != nil {
+            return FakeReaderTranslationEngine()
+        }
+        #endif
+
+        guard let id = book.settings?.translationEngine,
+              TranslationEngineSupport.isEnabled(id) else {
+            throw ReaderTranslationError.engineOff
+        }
+
+        if id == "apple" {
+            guard let engine = appleTranslation.engine else {
+                throw ReaderTranslationError.requiresIOS18
+            }
+            return engine
+        }
+
+        if id.hasPrefix("qwen3") {
+            if translationEngineID == id, let translationEngine { return translationEngine }
+            let installed = try modelContext.fetch(
+                FetchDescriptor<InstalledModel>(predicate: #Predicate { $0.id == id })
+            ).first
+            guard let installed else { throw ReaderTranslationError.modelMissing(id) }
+            guard let url = Bundle.main.url(forResource: "models", withExtension: "json"),
+                  let manifest = try? ModelManifest.load(from: url),
+                  let model = manifest.model(id: id) else {
+                throw ReaderTranslationError.manifestMissing
+            }
+            let engine = LlamaTranslationEngine(model: model, installed: installed)
+            translationEngine = engine
+            translationEngineID = id
+            return engine
+        }
+
+        throw ReaderTranslationError.unsupportedEngine(id)
+    }
+
     // MARK: Chapter content
 
     private func chapterContent(_ chapter: BookDocument.Chapter) -> some View {
@@ -302,17 +551,46 @@ struct ReaderView: View {
                                 .frame(height: max(0, geometry.size.height * 0.35 - FLXSpacing.lg))
                                 .id(Self.chapterTopID)
 
+                            if let translationError {
+                                Text(translationError)
+                                    .flxFont(.subheadline)
+                                    .foregroundStyle(theme.colors.destructive)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(FLXSpacing.md)
+                                    .background(
+                                        theme.colors.card,
+                                        in: RoundedRectangle(cornerRadius: theme.radius.md, style: .continuous)
+                                    )
+                                    .padding(.horizontal, FLXSpacing.lg)
+                                    .padding(.bottom, FLXSpacing.md)
+                            }
+
                             LazyVStack(alignment: .leading, spacing: FLXReading.paragraphSpacing) {
                                 ForEach(chapter.paragraphs.indices, id: \.self) { index in
-                                    ParagraphView(
-                                        paragraph: chapter.paragraphs[index],
-                                        readingSize: readingSizeValue,
-                                        readingLineHeight: readingLineHeight,
-                                        readingFont: readingFont,
-                                        activeSentence: spokenSentence ?? tappedSentence,
-                                        onSeek: seek
-                                    )
-                                    .id(index)
+                                    if translationEnabled {
+                                        TranslatedParagraphView(
+                                            paragraph: chapter.paragraphs[index],
+                                            mode: displayMode,
+                                            translations: translations,
+                                            tappedSentence: tappedSentence,
+                                            readingSize: readingSizeValue,
+                                            readingLineHeight: readingLineHeight,
+                                            readingFont: readingFont,
+                                            activeSentence: spokenSentence ?? tappedSentence,
+                                            onSeek: seek
+                                        )
+                                        .id(index)
+                                    } else {
+                                        ParagraphView(
+                                            paragraph: chapter.paragraphs[index],
+                                            readingSize: readingSizeValue,
+                                            readingLineHeight: readingLineHeight,
+                                            readingFont: readingFont,
+                                            activeSentence: spokenSentence ?? tappedSentence,
+                                            onSeek: seek
+                                        )
+                                        .id(index)
+                                    }
                                 }
                             }
                             .padding(.horizontal, FLXSpacing.lg)
@@ -544,6 +822,7 @@ struct ReaderView: View {
     private func seek(_ id: SentenceID) {
         tappedSentence = id
         onSeek(id)
+        translateTapped(id)
     }
 
     /// The cursor reaching `nil` after this sentence means playback ran out;
@@ -689,6 +968,26 @@ struct ReaderView: View {
         exit(0)
     }
 
+    /// Screenshot hook for T044: set a real per-book translation mode through
+    /// the same settings the sheet writes. `BOOKREADER_FAKE_TRANSLATION` makes
+    /// the simulator render sentences without Apple's language pair.
+    private func runTranslationDisplayDemo() {
+        let environment = ProcessInfo.processInfo.environment
+        let settings = book.settings ?? makeSettings()
+        settings.translationEngine = "apple"
+        settings.targetLanguage = book.sourceLanguage.hasPrefix("uk") ? "en" : "uk"
+        settings.translationDisplayMode =
+            environment["BOOKREADER_TRANSLATION_MODE"] ?? TranslationDisplayMode.interleaved.rawValue
+        if let prompt = environment["BOOKREADER_TRANSLATION_PROMPT"] {
+            settings.extraPrompt = prompt
+        }
+        try? modelContext.save()
+        translationRevision += 1
+        if environment["BOOKREADER_TRANSLATION_SETTINGS"] != nil {
+            showingTranslationSettings = true
+        }
+    }
+
     /// Screenshot hook for T043: seed a translation under the old prompt, then
     /// save a new prompt so the reader shows the invalidation warning.
     private func runTranslationPromptWarningDemo() async {
@@ -771,6 +1070,11 @@ struct ReaderView: View {
 
             #if DEBUG
             let environment = ProcessInfo.processInfo.environment
+            if environment["BOOKREADER_TRANSLATION_TAP"] != nil,
+               let first = loaded.chapters.first?.paragraphs.first?.sentences.first {
+                tappedSentence = first.id
+                translateTapped(first.id)
+            }
             if environment["BOOKREADER_FOLLOW_AUDIO"] != nil {
                 runFollowAudio()
             } else if environment["BOOKREADER_TIMELINE_DEMO"] != nil {
@@ -853,6 +1157,49 @@ struct ReaderView: View {
     }
     #endif
 }
+
+private enum ReaderTranslationError: LocalizedError {
+    case engineOff
+    case requiresIOS18
+    case modelMissing(String)
+    case manifestMissing
+    case unsupportedEngine(String)
+    case emptyTranslation
+
+    var errorDescription: String? {
+        switch self {
+        case .engineOff:
+            "Translation is off for this book."
+        case .requiresIOS18:
+            "Apple translation needs iOS 18 or later."
+        case .modelMissing(let id):
+            "The \(id) translation model is not installed."
+        case .manifestMissing:
+            "The translation model manifest is missing from the app."
+        case .unsupportedEngine(let id):
+            "The \(id) translation engine is not available."
+        case .emptyTranslation:
+            "The translation engine returned nothing for this sentence."
+        }
+    }
+}
+
+#if DEBUG
+/// UI evidence hook for the simulator, where Apple's Ukrainian pair is not
+/// available. It never runs in a release build.
+private final class FakeReaderTranslationEngine: TranslationEngine {
+    nonisolated static let engineID = "fake-reader"
+    nonisolated static let maxContextSentences = 0
+
+    func translate(_ sentences: [Sentence], context: TranslationContext) async throws -> [String] {
+        sentences.map { sentence in
+            context.targetLanguage == "uk"
+                ? "Переклад: \(sentence.text)"
+                : "Translation: \(sentence.text)"
+        }
+    }
+}
+#endif
 
 #if DEBUG
 /// Spoken boundaries from the system voice, standing in for the T033+ engine.
