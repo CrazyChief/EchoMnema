@@ -75,14 +75,15 @@ final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
 
     // MARK: - RAM tier
 
-    /// `docs/00-analysis.md` §2.3b and T040: the 1.7B tier is offered only on
-    /// an 8 GB device whose narrator is Piper, never alongside Supertonic.
+    /// `docs/00-analysis.md` §2.3b, T040 and T046: the 1.7B tier needs 6 GB (T046
+    /// measured a 1 286 MB peak with 2 878 MB free at load on the 6 GB iPhone 14)
+    /// and a Piper narrator, never alongside Supertonic.
     nonisolated static func recommendedModelID(
         deviceRAMBytes: UInt64,
         activeTTSModelID: String?
     ) -> String {
         let ramClass = ModelRegistry.ramClass(for: deviceRAMBytes)
-        if ramClass >= 8, activeTTSModelID != "supertonic-3" {
+        if ramClass >= 6, activeTTSModelID != "supertonic-3" {
             return "qwen3-1.7b-iq4xs"
         }
         return "qwen3-0.6b"

@@ -177,11 +177,11 @@ No `models.json` value changed: the measurement confirms all three.
    than preference.
 2. **Promptable model: Qwen3-1.7B on 6 GB and up.** Only on-device model that
    completed both directions (0 empty, 1 book-title slip in 40), 2.08 s/sentence
-   uk → en and 4.62 s/sentence en → uk at a 1.29 GB peak. **Action outside this
-   task's file list:** `LlamaTranslationEngine.recommendedModelID` still requires
-   `ramClass >= 8`, so on the measured 6 GB phone it selects 0.6B — the engine
-   that returned 1 usable en → uk sentence out of 20. That threshold should
-   become `>= 6`.
+   uk → en and 4.62 s/sentence en → uk at a 1.29 GB peak.
+   `LlamaTranslationEngine.recommendedModelID` now requires `ramClass >= 6`
+   (was `>= 8`), so the measured 6 GB phone gets 1.7B instead of 0.6B; the Piper
+   and Supertonic rules are unchanged, and the policy test
+   `onePointSevenBillionTierNeedsSixGigabytesAndPiper` pins it.
 3. **Qwen3-0.6B: uk → en only.** 1.04 s/sentence and acceptable quality there;
    unusable for en → uk (12 book-title answers, 7 empty) until the prompt makes
    it stop echoing `Book:`. Keep it as the low-memory fallback, never the default.

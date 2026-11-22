@@ -4,20 +4,30 @@ import Testing
 
 @Suite("T040 llama runner")
 struct LlamaRunnerTests {
+    private let fourGigabytes: UInt64 = 4 * 1_073_741_824
     private let sixGigabytes: UInt64 = 6 * 1_073_741_824
     private let eightGigabytes: UInt64 = 8 * 1_073_741_824
 
-    @Test func onePointSevenBillionTierNeedsEightGigabytesAndPiper() {
+    /// T046 measured 1 286 MB peak on the 6 GB iPhone 14, so 6 GB with a Piper
+    /// narrator gets the 1.7B tier. Supertonic still keeps the two engines from
+    /// being hot at once, and 4 GB stays on the small model.
+    @Test func onePointSevenBillionTierNeedsSixGigabytesAndPiper() {
         #expect(
             LlamaTranslationEngine.recommendedModelID(
                 deviceRAMBytes: sixGigabytes,
                 activeTTSModelID: "piper-uk-medium"
+            ) == "qwen3-1.7b-iq4xs"
+        )
+        #expect(
+            LlamaTranslationEngine.recommendedModelID(
+                deviceRAMBytes: sixGigabytes,
+                activeTTSModelID: "supertonic-3"
             ) == "qwen3-0.6b"
         )
         #expect(
             LlamaTranslationEngine.recommendedModelID(
-                deviceRAMBytes: eightGigabytes,
-                activeTTSModelID: "supertonic-3"
+                deviceRAMBytes: fourGigabytes,
+                activeTTSModelID: "piper-uk-medium"
             ) == "qwen3-0.6b"
         )
         #expect(

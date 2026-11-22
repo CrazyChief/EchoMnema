@@ -59,7 +59,7 @@ sentences before the fix. One skipped-line rule plus
 
 Do this before tuning anything. Without the numbers, Q3 in the analysis stays a preference, and the default will get set by whoever last complained.
 
-Follow-up that this task could not close: `LlamaTranslationEngine.recommendedModelID`
-still requires `ramClass >= 8`, so the measured 6 GB phone falls back to
-Qwen3-0.6B, which answered 1 of 20 en→uk sentences. The threshold should be
-`>= 6` (doc §7, item 2).
+The decision also changed the code: `LlamaTranslationEngine.recommendedModelID`
+now requires `ramClass >= 6` (was `>= 8`), so the measured 6 GB phone gets
+Qwen3-1.7B instead of the 0.6B that answered 1 of 20 en→uk sentences. Pinned by
+`onePointSevenBillionTierNeedsSixGigabytesAndPiper`.
