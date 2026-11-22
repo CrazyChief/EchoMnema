@@ -33,7 +33,12 @@ struct NowPlayingSheet: View {
                     finished
                 } else {
                     transport
-                    if snapshot.isPreparing {
+                    if snapshot.isTranslating {
+                        Text("Translating…")
+                            .flxFont(.subheadline)
+                            .foregroundStyle(theme.colors.mutedForeground)
+                            .accessibilityLabel("Translating")
+                    } else if snapshot.isPreparing {
                         ProgressView()
                             .tint(theme.colors.primary)
                             .accessibilityLabel("Preparing narration")
@@ -283,11 +288,22 @@ struct NowPlayingSheet: View {
                 .accessibilityLabel("Voice, \(snapshot.voiceName.isEmpty ? "No voice" : snapshot.voiceName)")
                 .accessibilityHint("Changes start at the current sentence")
                 FLXItemSeparator()
-                row(
-                    systemImage: "character.bubble",
-                    title: "Translation",
-                    detail: "Off"
+                Button {
+                    controller.toggleTranslation()
+                } label: {
+                    row(
+                        systemImage: "character.bubble",
+                        title: "Translation",
+                        detail: snapshot.isTranslatedNarration
+                            ? "On"
+                            : (snapshot.canTranslate ? "Off" : "Unavailable")
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    "Translation, \(snapshot.isTranslatedNarration ? "on" : "off")"
                 )
+                .accessibilityHint("Narrates the translation in this book")
                 FLXItemSeparator()
                 Button {
                     route = .chapters

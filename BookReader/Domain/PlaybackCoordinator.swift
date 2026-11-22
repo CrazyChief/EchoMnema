@@ -24,6 +24,9 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var state: State = .idle
     @Published private(set) var cursor: SentenceID?
     @Published private(set) var chapterIndex = 0
+    /// True while translated narration has run out of prepared sentences and
+    /// playback is paused instead of switching to the source language.
+    @Published private(set) var isTranslating = false
 
     var onError: ((SentenceID, Error) -> Void)?
     var onFinished: (() -> Void)?
@@ -32,9 +35,13 @@ final class PlaybackCoordinator: ObservableObject {
     private let chapterOrder: [Int]
     private let firstIndex: [Int: Int]
     private let queue: SynthesisQueue
+    private let pipeline: NarrationPipeline
     private let graph: AudioGraph
     private(set) var voice: String
     private(set) var rate: Float
+    private(set) var narrationMode: NarrationPipeline.Mode
+    private var prefetcher: TranslationPrefetcher?
+    private var translationContexts: [Int: TranslationContext]
     private let depth = 2
 
     private var index = 0
@@ -45,6 +52,9 @@ final class PlaybackCoordinator: ObservableObject {
     private var sourceExhausted = false
     private var requestedPlaying = false
     private var finished = false
+    /// A translated session waiting for the next sentence may resume with one
+    /// buffer; only the first start needs two buffers.
+    private var stalled = false
     /// Offset where the first still-playing buffer starts; cleared at a boundary.
     private var bufferOffset: TimeInterval = 0
     /// Offset to cut from the next buffer once, after a seek.
@@ -56,7 +66,10 @@ final class PlaybackCoordinator: ObservableObject {
         queue: SynthesisQueue,
         graph: AudioGraph? = nil,
         voice: String,
-        rate: Float = 1
+        rate: Float = 1,
+        prefetcher: TranslationPrefetcher? = nil,
+        narrationMode: NarrationPipeline.Mode = .narration,
+        translationContexts: [Int: TranslationContext] = [:]
     ) {
         var flat: [Sentence] = []
         var chapters: [Int] = []
@@ -74,9 +87,13 @@ final class PlaybackCoordinator: ObservableObject {
         chapterOrder = chapters
         firstIndex = starts
         self.queue = queue
+        self.pipeline = NarrationPipeline(queue: queue, prefetcher: prefetcher)
         self.graph = graph ?? AudioGraph()
         self.voice = voice
         self.rate = rate
+        self.prefetcher = prefetcher
+        self.narrationMode = narrationMode
+        self.translationContexts = translationContexts
         index = start.flatMap { wanted in flat.firstIndex { $0.id == wanted } } ?? 0
         cursor = flat.indices.contains(index) ? flat[index].id : nil
         chapterIndex = cursor?.chapter ?? 0
@@ -106,6 +123,10 @@ final class PlaybackCoordinator: ObservableObject {
         if state == .paused, graph.scheduledSentenceCount > 0 {
             graph.play()
             state = graph.state == .playing ? .playing : .paused
+            Task { @MainActor in
+                await self.pipeline.resume()
+                self.ensureAhead()
+            }
             return
         }
 
@@ -114,14 +135,20 @@ final class PlaybackCoordinator: ObservableObject {
         } else {
             graph.play()
             state = graph.state == .playing ? .playing : .idle
+            ensureAhead()
         }
     }
 
     func pause() {
         requestedPlaying = false
-        guard state == .playing else { return }
-        graph.pause()
-        state = .paused
+        generation += 1
+        if state == .playing {
+            graph.pause()
+            state = .paused
+        }
+        isTranslating = false
+        stalled = false
+        Task { @MainActor in await self.pipeline.pause() }
     }
 
     func togglePlayPause() {
@@ -136,6 +163,12 @@ final class PlaybackCoordinator: ObservableObject {
         rate = clamped
         guard !sentences.isEmpty, !finished else { return }
         pendingReplacement = nil
+        if narrationMode == .translatedNarration {
+            // The queued successor is translated text; re-synthesising it
+            // directly would bypass the prefetcher, so restart this sentence.
+            load(at: index, offset: 0)
+            return
+        }
         generation += 1
         let token = generation
         guard graph.scheduledSentenceCount > 0 else {
@@ -182,6 +215,22 @@ final class PlaybackCoordinator: ObservableObject {
     func setVoice(_ newVoice: String) {
         guard newVoice != voice else { return }
         voice = newVoice
+        guard !sentences.isEmpty, !finished else { return }
+        load(at: index, offset: 0)
+    }
+
+    /// Translation toggled or its target changed. Reload the sentence being
+    /// spoken so the switch never happens mid-sentence.
+    func setNarrationMode(
+        _ mode: NarrationPipeline.Mode,
+        prefetcher: TranslationPrefetcher?,
+        contexts: [Int: TranslationContext]
+    ) {
+        let samePrefetcher = prefetcher === self.prefetcher
+        guard mode != narrationMode || !samePrefetcher || contexts != translationContexts else { return }
+        narrationMode = mode
+        self.prefetcher = prefetcher
+        translationContexts = contexts
         guard !sentences.isEmpty, !finished else { return }
         load(at: index, offset: 0)
     }
@@ -241,6 +290,8 @@ final class PlaybackCoordinator: ObservableObject {
         sourceExhausted = false
         fetchToken = nil
         pendingReplacement = nil
+        isTranslating = false
+        stalled = false
         cursor = sentences[target].id
         chapterIndex = cursor?.chapter ?? 0
         graph.reset()
@@ -248,12 +299,21 @@ final class PlaybackCoordinator: ObservableObject {
             state = .idle
         }
 
-        let window = Array(sentences[target...])
         let voice = voice
         let rate = rate
-        let queue = queue
+        let mode = narrationMode
+        let prefetcher = prefetcher
+        let contexts = translationContexts
         Task { @MainActor in
-            await queue.load(window, voice: voice, rate: rate)
+            await self.pipeline.load(
+                self.sentences,
+                at: target,
+                voice: voice,
+                rate: rate,
+                mode: mode,
+                prefetcher: prefetcher,
+                contexts: contexts
+            )
             guard token == self.generation else { return }
             self.ensureAhead()
         }
@@ -267,14 +327,17 @@ final class PlaybackCoordinator: ObservableObject {
         }
         let token = generation
         fetchToken = token
+        let translated = narrationMode == .translatedNarration
+        if translated, graph.scheduledSentenceCount == 0 { isTranslating = true }
 
         Task { @MainActor in
             let audio: SynthesisQueue.Audio?
             do {
-                audio = try await self.queue.next(expectedGeneration: token)
+                audio = try await self.pipeline.step()
             } catch let error as SynthesisQueue.QueueError {
                 self.finishFetch(token)
                 guard token == self.generation else { return }
+                self.isTranslating = false
                 switch error {
                 case .staleGeneration:
                     return
@@ -285,12 +348,14 @@ final class PlaybackCoordinator: ObservableObject {
             } catch {
                 self.finishFetch(token)
                 guard token == self.generation else { return }
+                self.isTranslating = false
                 self.fail(self.cursor ?? self.sentences[self.index].id, error)
                 return
             }
 
             self.finishFetch(token)
             guard token == self.generation else { return }
+            if translated { self.isTranslating = false }
 
             guard let audio else {
                 self.sourceExhausted = true
@@ -319,6 +384,13 @@ final class PlaybackCoordinator: ObservableObject {
     /// second buffer is already queued, or when that was the whole window.
     private func startIfReady() {
         guard requestedPlaying, graph.state != .playing else { return }
+        if stalled {
+            guard graph.scheduledSentenceCount > 0 else { return }
+            stalled = false
+            graph.play()
+            state = graph.state == .playing ? .playing : .idle
+            return
+        }
         guard graph.scheduledSentenceCount >= depth || sourceExhausted else { return }
         graph.play()
         state = graph.state == .playing ? .playing : .idle
@@ -342,6 +414,15 @@ final class PlaybackCoordinator: ObservableObject {
             }
         }
         guard let next else {
+            if narrationMode == .translatedNarration, !sourceExhausted {
+                // Translation is behind. Pause on this boundary instead of
+                // speaking the source language under a translated session.
+                isTranslating = true
+                stalled = true
+                if graph.state == .playing { graph.pause() }
+                if requestedPlaying { state = .paused }
+                return
+            }
             finish()
             return
         }
@@ -372,6 +453,8 @@ final class PlaybackCoordinator: ObservableObject {
         pendingTrim = 0
         fetchToken = nil
         pendingReplacement = nil
+        isTranslating = false
+        stalled = false
         graph.reset()
         onFinished?()
     }
@@ -381,6 +464,9 @@ final class PlaybackCoordinator: ObservableObject {
         state = .idle
         fetchToken = nil
         pendingReplacement = nil
+        isTranslating = false
+        stalled = false
+        Task { @MainActor in await self.pipeline.pause() }
         graph.reset()
         onError?(id, error)
     }

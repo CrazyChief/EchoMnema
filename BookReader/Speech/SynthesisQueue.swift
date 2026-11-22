@@ -69,6 +69,16 @@ actor SynthesisQueue {
         startPrefetch()
     }
 
+    /// Extends the window without bumping the generation: the translation
+    /// pipeline appends each sentence once its translated text exists.
+    func append(_ sentences: [Sentence]) {
+        let known = Set(window.map(\.id))
+        let fresh = sentences.filter { !known.contains($0.id) }
+        guard !fresh.isEmpty else { return }
+        window.append(contentsOf: fresh)
+        startPrefetch()
+    }
+
     func setFailureHandler(_ handler: ((SentenceID, Error) -> Void)?) {
         onFailure = handler
     }

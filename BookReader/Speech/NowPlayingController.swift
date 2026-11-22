@@ -35,6 +35,9 @@ final class NowPlayingController: ObservableObject {
         var voiceName = ""
         var chapters: [ChapterRow] = []
         var isPreparing = false
+        var isTranslating = false
+        var isTranslatedNarration = false
+        var canTranslate = false
         var isFinished = false
         var errorMessage: String?
 
@@ -54,6 +57,11 @@ final class NowPlayingController: ObservableObject {
 
     func dismissToast() { toastMessage = nil }
 
+    struct TranslationSetup {
+        let prefetcher: TranslationPrefetcher
+        let contexts: [Int: TranslationContext]
+    }
+
     private struct Session {
         let book: Book
         let document: BookDocument
@@ -63,6 +71,9 @@ final class NowPlayingController: ObservableObject {
         var voiceName: String
         let voices: [Voice]
         let engineName: String
+        var translationSetup: TranslationSetup?
+        var canTranslate: Bool
+        var isTranslatedNarration: Bool
     }
 
     private var session: Session?
@@ -73,6 +84,9 @@ final class NowPlayingController: ObservableObject {
     private var sessionActivated = false
     private var resumeAfterInterruption = false
     private var commandsConfigured = false
+    /// Hosted by the root view on iOS 18; narration translation must share the
+    /// same engine instance that owns the session.
+    private weak var appleTranslationEngine: TranslationEngine?
 
     private let configuresSystemIntegration: Bool
     private let audioSession: AVAudioSession?
@@ -90,6 +104,11 @@ final class NowPlayingController: ObservableObject {
             configureRemoteCommands()
             observeSystemAudio()
         }
+    }
+
+    /// The root view owns the one Apple translation session host.
+    func setAppleTranslationEngine(_ engine: TranslationEngine?) {
+        appleTranslationEngine = engine
     }
 
     // MARK: - Session lifecycle
@@ -161,12 +180,20 @@ final class NowPlayingController: ObservableObject {
             return
         }
 
+        let translation = makeTranslationSetup(book: book, document: document, context: context)
+        let mode: NarrationPipeline.Mode = translation != nil
+            && TranslationDisplayMode.stored(book.settings?.translationDisplayMode) == .translated
+            ? .translatedNarration
+            : .narration
         let coordinator = PlaybackCoordinator(
             document: document,
             start: sentence ?? resumedSentence(for: book),
             queue: SynthesisQueue(engine: engine, cache: AudioCache()),
             voice: voice.id,
-            rate: resolvedRate(for: book)
+            rate: resolvedRate(for: book),
+            prefetcher: translation?.prefetcher,
+            narrationMode: mode,
+            translationContexts: translation?.contexts ?? [:]
         )
         adopt(
             coordinator: coordinator,
@@ -175,7 +202,8 @@ final class NowPlayingController: ObservableObject {
             context: context,
             voiceName: voice.name,
             voices: voices,
-            engineName: type(of: engine).displayName
+            engineName: type(of: engine).displayName,
+            translation: translation
         )
         coordinator.play()
         refreshSnapshot()
@@ -191,7 +219,8 @@ final class NowPlayingController: ObservableObject {
         context: ModelContext,
         voiceName: String,
         voices: [Voice] = [],
-        engineName: String = ""
+        engineName: String = "",
+        translation: TranslationSetup? = nil
     ) {
         let store = ProgressStore(context: context, book: book)
         session = Session(
@@ -202,7 +231,10 @@ final class NowPlayingController: ObservableObject {
             coordinator: coordinator,
             voiceName: voiceName,
             voices: voices,
-            engineName: engineName
+            engineName: engineName,
+            translationSetup: translation,
+            canTranslate: translation != nil,
+            isTranslatedNarration: coordinator.narrationMode == .translatedNarration
         )
 
         cancellables.removeAll()
@@ -214,6 +246,11 @@ final class NowPlayingController: ObservableObject {
         coordinator.$cursor
             .sink { [weak self] cursor in
                 Task { @MainActor in self?.cursorChanged(cursor) }
+            }
+            .store(in: &cancellables)
+        coordinator.$isTranslating
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.refreshSnapshot() }
             }
             .store(in: &cancellables)
         coordinator.onFinished = { [weak self] in
@@ -364,6 +401,121 @@ final class NowPlayingController: ObservableObject {
         refreshSnapshot()
         updateNowPlaying()
     }
+
+    // MARK: - Translation in the narration
+
+    /// The reader's translate switch and the player row both land here: when
+    /// the book narrates the translation, turning it off restarts the sentence
+    /// in the source language instead of switching mid-sentence.
+    func translationSettingChanged(for bookID: UUID) {
+        guard var session, session.book.id == bookID else { return }
+        let settings = session.book.settings
+        let enabled = TranslationEngineSupport.isEnabled(settings?.translationEngine)
+        let translatedDisplay = TranslationDisplayMode.stored(settings?.translationDisplayMode) == .translated
+        let setup = enabled
+            ? makeTranslationSetup(book: session.book, document: session.document, context: session.context)
+            : nil
+        session.translationSetup = setup
+        session.canTranslate = setup != nil
+        let translate = enabled && translatedDisplay && setup != nil
+        session.isTranslatedNarration = translate
+        session.coordinator.setNarrationMode(
+            translate ? .translatedNarration : .narration,
+            prefetcher: setup?.prefetcher,
+            contexts: setup?.contexts ?? [:]
+        )
+        self.session = session
+        refreshSnapshot()
+        updateNowPlaying()
+    }
+
+    /// The Now Playing row is the same switch, without leaving the session.
+    func toggleTranslation() {
+        guard let session else { return }
+        let settings = bookSettings(for: session.book, context: session.context)
+        if session.isTranslatedNarration {
+            settings.translationEngine = nil
+        } else {
+            if !TranslationEngineSupport.isEnabled(settings.translationEngine) {
+                settings.translationEngine = "apple"
+            }
+            settings.translationDisplayMode = TranslationDisplayMode.translated.rawValue
+        }
+        try? session.context.save()
+        translationSettingChanged(for: session.book.id)
+    }
+
+    private func makeTranslationSetup(
+        book: Book,
+        document: BookDocument,
+        context: ModelContext
+    ) -> TranslationSetup? {
+        guard TranslationEngineSupport.isEnabled(book.settings?.translationEngine) else { return nil }
+        let modelID = book.settings?.ttsModelID
+            ?? UserDefaults.standard.string(forKey: "models.active.tts")
+            ?? "supertonic-3"
+        let options = TranslationTargets.available(
+            sourceLanguage: book.sourceLanguage,
+            ttsModelID: modelID
+        )
+        guard !options.isEmpty else {
+            toastMessage = "The active voice cannot speak a translation of this book."
+            return nil
+        }
+        let stored = book.settings?.targetLanguage
+        let target = stored.flatMap { options.contains($0) ? $0 : nil } ?? options[0]
+        guard let engine = resolveTranslationEngine(book: book, context: context) else { return nil }
+
+        let base = TranslationContext(
+            sourceLanguage: book.sourceLanguage,
+            targetLanguage: target,
+            bookTitle: book.title,
+            bookAuthor: book.author,
+            extraPrompt: book.settings?.extraPrompt
+        )
+        var contexts: [Int: TranslationContext] = [:]
+        for chapter in document.chapters {
+            var item = base
+            item.chapterTitle = chapter.title
+            contexts[chapter.index] = item
+        }
+        return TranslationSetup(
+            prefetcher: TranslationPrefetcher(engine: engine, cache: TranslationCache()),
+            contexts: contexts
+        )
+    }
+
+    private func resolveTranslationEngine(book: Book, context: ModelContext) -> TranslationEngine? {
+        guard let id = book.settings?.translationEngine,
+              TranslationEngineSupport.isEnabled(id) else { return nil }
+
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TRANSLATION"] != nil {
+            return FakeNarrationTranslationEngine()
+        }
+        #endif
+
+        if id == "apple" {
+            guard #available(iOS 18.0, *), let engine = appleTranslationEngine else {
+                toastMessage = "Apple translation is not available on this device."
+                return nil
+            }
+            return engine
+        }
+
+        guard id.hasPrefix("qwen3"),
+              let installed = try? context.fetch(
+                  FetchDescriptor<InstalledModel>(predicate: #Predicate { $0.id == id })
+              ).first,
+              let url = Bundle.main.url(forResource: "models", withExtension: "json"),
+              let manifest = try? ModelManifest.load(from: url),
+              let model = manifest.model(id: id)
+        else {
+            toastMessage = "The translation model is not installed."
+            return nil
+        }
+        return LlamaTranslationEngine(model: model, installed: installed)
+    }
     func nextChapter() {
         session?.coordinator.nextChapter()
         refreshSnapshot()
@@ -472,6 +624,9 @@ final class NowPlayingController: ObservableObject {
             )
         }
         next.isPreparing = false
+        next.isTranslating = coordinator.isTranslating
+        next.isTranslatedNarration = session.isTranslatedNarration
+        next.canTranslate = session.canTranslate
         next.isFinished = snapshot.isFinished
         next.errorMessage = snapshot.errorMessage
         snapshot = next
@@ -668,3 +823,19 @@ final class NowPlayingController: ObservableObject {
     func remoteNext() { nextSentence() }
     func remotePrevious() { previousSentence() }
 }
+
+#if DEBUG
+/// Simulator translation stand-in for the narration evidence path.
+private final class FakeNarrationTranslationEngine: TranslationEngine {
+    nonisolated static let engineID = "fake-narration"
+    nonisolated static let maxContextSentences = 0
+
+    func translate(_ sentences: [Sentence], context: TranslationContext) async throws -> [String] {
+        sentences.map { sentence in
+            context.targetLanguage == "uk"
+                ? "Переклад: \(sentence.text)"
+                : "Translation: \(sentence.text)"
+        }
+    }
+}
+#endif

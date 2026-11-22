@@ -11,12 +11,20 @@ struct RootTabView: View {
     @EnvironmentObject private var nowPlaying: NowPlayingController
 
     @State private var showingNowPlaying = false
+    @StateObject private var appleTranslation = AppleTranslationBridge()
     #if DEBUG
     @State private var showingTranslationDemo = false
     @State private var showingLlamaDemo = false
     #endif
 
     var body: some View {
+        appleTranslation.host(tabBody)
+            .onAppear {
+                nowPlaying.setAppleTranslationEngine(appleTranslation.engine)
+            }
+    }
+
+    private var tabBody: some View {
         FLXTabView {
             NavigationStack { LibraryView() }
                 .tabItem { Label("Library", systemImage: "books.vertical") }
@@ -146,7 +154,7 @@ private struct MiniPlayerSlot: View {
                         .flxFont(.subheadline, weight: .semibold)
                         .foregroundStyle(theme.colors.foreground)
                         .lineLimit(1)
-                    Text(snapshot.chapterTitle)
+                    Text(snapshot.isTranslating ? "Translating…" : snapshot.chapterTitle)
                         .flxFont(.caption)
                         .foregroundStyle(theme.colors.mutedForeground)
                         .lineLimit(1)

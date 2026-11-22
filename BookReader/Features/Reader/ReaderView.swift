@@ -10,6 +10,7 @@ struct ReaderView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @EnvironmentObject private var nowPlaying: NowPlayingController
 
     let book: Book
     /// Sentence to open at; nil opens at the chapter start.
@@ -247,6 +248,7 @@ struct ReaderView: View {
                     book.settings = settings
                 }
                 try? modelContext.save()
+                nowPlaying.translationSettingChanged(for: book.id)
             }
         )
     }
@@ -327,6 +329,7 @@ struct ReaderView: View {
         settings.targetLanguage = target
         settings.extraPrompt = trimmed
         try? modelContext.save()
+        nowPlaying.translationSettingChanged(for: book.id)
         if targetChanged { translations.removeAll() }
         translationRevision += 1
 

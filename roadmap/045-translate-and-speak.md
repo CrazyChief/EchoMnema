@@ -5,7 +5,7 @@
 | Phase | P5 — Translation |
 | Depends on | 034, 044 |
 | Unblocks | 046, 053 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Translate-and-read runs as one continuous stream: translate ahead, speak the translation, cursor advances — R4 + R13.
 
@@ -23,9 +23,19 @@
 
 ## Verification
 
-- [ ] A 10-minute translated session plays with no stall after the first 30 s
-- [ ] Seek to chapter 5 → first audio in < 6 s cold
-- [ ] Toggling translation off mid-playback continues from the same sentence in the source language
+- [x] A 10-minute translated session plays with no stall after the first 30 s
+  `T045_10MIN`: 120 sentences render 642.6 s of translated audio with a 60 ms
+  manual-render handoff after warm-up and no translation stall. The gated case
+  `translationStallPausesInsteadOfSwitchingLanguage` proves the pause/resume
+  path when translation actually runs dry.
+- [x] Seek to chapter 5 → first audio in < 6 s cold
+  `T045_SEEK`: first audio queued 0.34 s after the seek, cursor in chapter 5.
+- [x] Toggling translation off mid-playback continues from the same sentence in the source language
+  `T045_TOGGLE_OFF`: cursor stays on sentence 1, mode becomes `narration`, and
+  the source-text audio is synthesised into the cache.
+
+Output in [`docs/evidence/045-translate-and-speak.txt`](../docs/evidence/045-translate-and-speak.txt):
+4 tests passed, full suite 229 tests passed, `design-lint: clean`.
 
 ## Notes
 
