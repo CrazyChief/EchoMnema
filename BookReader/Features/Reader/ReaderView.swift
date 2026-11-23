@@ -148,6 +148,10 @@ struct ReaderView: View {
         // A boundary persists at once, so even a swipe-up kill keeps the
         // sentence. Pause and background re-commit the same cursor.
         .onChange(of: spokenSentence) { previous, sentence in
+            if let sentence, displayMode != .original, sentence != tappedSentence {
+                // Playback owns the cursor again; the display window follows it.
+                tappedSentence = nil
+            }
             if let sentence {
                 progressStore?.record(sentence)
             } else if let previous, isLastSentence(previous) {
@@ -248,6 +252,7 @@ struct ReaderView: View {
                     book.settings = settings
                 }
                 try? modelContext.save()
+                translations.removeAll()
                 nowPlaying.translationSettingChanged(for: book.id)
             }
         )
@@ -290,8 +295,22 @@ struct ReaderView: View {
         return book.settings?.targetLanguage ?? "en"
     }
 
-    /// Changing the chapter, mode, engine, target or prompt restarts the
-    /// translated window; a plain scroll does not.
+    /// The sentence the translated window starts from. A tap is the most
+    /// recent cursor; playback clears it as soon as it reads the next sentence.
+    /// On a fresh open the saved reading position is the only cursor there is.
+    private var translationCursor: SentenceID? {
+        guard let document, let chapter = activeChapter(in: document) else { return nil }
+        if let tappedSentence, tappedSentence.chapter == chapter.index {
+            return tappedSentence
+        }
+        if let spokenSentence, spokenSentence.chapter == chapter.index {
+            return spokenSentence
+        }
+        return startAt.flatMap { $0.chapter == chapter.index ? $0 : nil }
+    }
+
+    /// Changing the cursor re-arms the window; changing the chapter, mode,
+    /// engine, target or prompt restarts it. A plain scroll does neither.
     private var translationTaskID: String {
         [
             String(chapterIndex ?? -1),
@@ -299,7 +318,8 @@ struct ReaderView: View {
             book.settings?.translationEngine ?? "off",
             targetLanguage,
             book.settings?.extraPrompt ?? "",
-            String(translationRevision)
+            String(translationRevision),
+            "\(translationCursor?.chapter ?? -1):\(translationCursor?.index ?? -1)"
         ].joined(separator: "|")
     }
 
@@ -333,13 +353,18 @@ struct ReaderView: View {
         if targetChanged { translations.removeAll() }
         translationRevision += 1
 
-        if promptChanged { invalidateTranslations(settings) }
+        if promptChanged {
+            // Old-prompt text must not linger outside the rebuilt window.
+            translations.removeAll()
+            invalidateTranslations(settings)
+        }
     }
 
     private func saveTranslationPrompt(_ prompt: String) {
         let settings = book.settings ?? makeSettings()
         settings.extraPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         try? modelContext.save()
+        translations.removeAll()
         translationRevision += 1
         invalidateTranslations(settings)
     }
@@ -387,8 +412,10 @@ struct ReaderView: View {
 
     // MARK: Translation
 
-    /// The reader fills the current chapter from the same prefetcher playback
-    /// uses, awaiting sentences in order so Apple can keep batching.
+    /// The reader translates the sentence on the reading line plus the next
+    /// two. A PDF imports as one chapter, so a chapter-wide loop would start
+    /// translating the whole book. The window re-arms whenever the cursor
+    /// advances; sentences outside it show their placeholder until reached.
     @MainActor
     private func translateChapterIfNeeded() async {
         translationError = nil
@@ -398,6 +425,7 @@ struct ReaderView: View {
               let chapter = activeChapter(in: document) else { return }
         guard !targetOptions.isEmpty else {
             translationError = "The active voice cannot speak any language this book can translate into."
+            print("T058 window skipped target_options=0 source=\(book.sourceLanguage)")
             return
         }
 
@@ -412,21 +440,35 @@ struct ReaderView: View {
             return
         }
 
-        translations = translations.filter { $0.key.chapter != chapter.index }
-        let start = [spokenSentence, tappedSentence]
-            .compactMap { $0 }
-            .first { $0.chapter == chapter.index } ?? first.id
-        let prefetcher = TranslationPrefetcher(engine: engine, cache: TranslationCache())
+        let start = translationCursor ?? first.id
+        let startIndex = sentences.firstIndex { $0.id == start } ?? 0
+        let end = min(startIndex + TranslationPrefetcher.displayWindowAhead + 1, sentences.count)
+        let window = sentences[startIndex..<end]
+
+        let prefetcher = TranslationPrefetcher(
+            engine: engine,
+            cache: TranslationCache(),
+            lookahead: TranslationPrefetcher.displayWindowAhead
+        )
         await prefetcher.start(sentences, at: start, context: translationContext(chapter))
+        print(
+            "T058 window arm chapter=\(chapter.index) start=\(start.chapter):\(start.index) "
+                + "count=\(window.count) chapter_sentences=\(sentences.count)"
+        )
 
         do {
-            for sentence in sentences {
+            for (offset, sentence) in window.enumerated() {
                 try Task.checkCancellation()
-                translations[sentence.id] = try await prefetcher.awaitNext(sentence.id)
+                let text = offset == 0
+                    ? try await prefetcher.awaitNext(sentence.id)
+                    : try await prefetcher.awaitWindow(sentence.id)
+                try Task.checkCancellation()
+                translations[sentence.id] = text
             }
         } catch is CancellationError {
             await prefetcher.cancel()
         } catch {
+            print("T058 window failed error=\(error.localizedDescription)")
             translationError = error.localizedDescription
             await prefetcher.cancel()
         }

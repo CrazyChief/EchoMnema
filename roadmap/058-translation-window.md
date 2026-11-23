@@ -5,7 +5,7 @@
 | Phase | P8 — Narration quality |
 | Depends on | 045 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** In translated mode the app translates the current sentence plus the next two and translates the rest on demand as the cursor advances — so opening a 380-page PDF no longer starts translating the whole document.
 
@@ -34,11 +34,19 @@
 
 ## Verification
 
-- [ ] With `debug/books/48 законів влади.pdf` in translated mode, opening the reader issues exactly 3 translation engine calls (from the log), not one per sentence
-- [ ] Advancing the cursor by 10 sentences performs 10 window translations and no full-chapter sweep — the call count is in the evidence
-- [ ] Leaving the reader mid-window leaves no running task (`TranslationPrefetcher.cancel()` observed)
-- [ ] Re-opening the chapter serves the same 3 sentences from cache: zero engine calls
-- [ ] Changing the prompt still warns about re-translation and repopulates only the window
+- [x] With `debug/books/48 законів влади.pdf` in translated mode, opening the reader issues exactly 3 translation engine calls (from the log), not one per sentence
+  581-page PDF → 1 chapter / 12 978 sentences. Window arm `start=0:0 count=3`; the one-prompt-per-sentence engine logs `open_calls=3`, the array engine batches the same three sentences into one call (`sentences=3`). Only three sentences enter translation. Output in [`../docs/evidence/058-translation-window.txt`](../docs/evidence/058-translation-window.txt).
+- [x] Advancing the cursor by 10 sentences performs 10 window translations and no full-chapter sweep — the call count is in the evidence
+  `T058 advance windows=10 engine_calls=13 translated=13 sweep=false` and
+  `T058 pdf ... open_calls=3 advance_10_calls=10 total_calls=13 sweep=false`.
+  Only `s0 … s12` were translated; the simulator timeline shows one call for each sentence entering the window.
+- [x] Leaving the reader mid-window leaves no running task (`TranslationPrefetcher.cancel()` observed)
+  `T058 window cancelled generation=1 pending=1` then
+  `cancel in_flight=1 waiter_resumed=true stored_after_cancel=nil` in `TranslationWindowTests`.
+- [x] Re-opening the chapter serves the same 3 sentences from cache: zero engine calls
+  Simulator relaunch: `T058 window arm chapter=0 start=0:31 count=3` with **0** `engine_call` lines; the window starts at the saved position. Test: `T058 reopen first_calls=3 second_calls=0`.
+- [x] Changing the prompt still warns about re-translation and repopulates only the window
+  `T058 prompt old_cache=nil rebuilt_window=3 engine_calls=3`; `promptChanged == true`. The existing toast path in `invalidateTranslations` is unchanged and in-memory translations are dropped so no old-prompt text survives.
 
 ## Notes
 

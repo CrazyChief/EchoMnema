@@ -5,6 +5,10 @@ import Foundation
 /// least. A seek or chapter change bumps the generation; results still in
 /// flight for the old cursor are discarded instead of shown.
 actor TranslationPrefetcher {
+    /// The reader's display window: the sentence on the reading line plus two.
+    /// Playback keeps the wider `lookahead` so narration never waits.
+    nonisolated static let displayWindowAhead = 2
+
     enum PrefetchError: Error, Equatable {
         case sentenceNotInChapter(SentenceID)
         case engineReturnedWrongCount(expected: Int, actual: Int)
@@ -92,6 +96,21 @@ actor TranslationPrefetcher {
             throw PrefetchError.sentenceNotInChapter(cursor)
         }
         focus(on: index)
+        return try await wait(for: cursor)
+    }
+
+    /// The rest of the reader's display window. Moving the cursor here would
+    /// slide a `current + 2` window onto the next sentence on every await, so
+    /// translating the window must not re-arm it.
+    func awaitWindow(_ cursor: SentenceID) async throws -> String {
+        guard indexByID[cursor] != nil else {
+            throw PrefetchError.sentenceNotInChapter(cursor)
+        }
+        startWorker()
+        return try await wait(for: cursor)
+    }
+
+    private func wait(for cursor: SentenceID) async throws -> String {
         if let text = translations[cursor] { return text }
 
         let token = UUID()
@@ -107,6 +126,7 @@ actor TranslationPrefetcher {
 
     /// Pause/stop: nothing from the old generation may reach the reader.
     func cancel() {
+        print("T058 window cancelled generation=\(generation) pending=\(inFlight.count)")
         generation += 1
         stopWorker()
         resumeWaiters(throwing: CancellationError())
@@ -214,6 +234,10 @@ actor TranslationPrefetcher {
             for sentence in misses { inFlight.insert(sentence.id) }
 
             do {
+                print(
+                    "T058 window engine_call sentences=\(misses.count) "
+                        + "first=\(misses[0].id.chapter):\(misses[0].id.index)"
+                )
                 let texts = try await engine.translate(
                     misses,
                     context: context(for: misses[0].id)
