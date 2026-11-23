@@ -44,3 +44,17 @@
 ## Notes
 
 Validate on import, not on first play. A voice that appears in the picker and then fails three chapters later is worse than one that never appeared.
+
+## Decisions (2026-11-23)
+
+- **Priority: implement now.** This is the bridge for every macOS-trained voice,
+  independent of the T047 quality miss.
+- Use the final T047 voice as the test fixture:
+  `uk_UA-asmr-final-medium.onnx`, 77,058,149 B, with NFC `tokens.txt` and config.
+- Accept `medium` exports at ≤100 MB. Do not reject a voice for weak quality;
+  label it Experimental (T050 / docs/07 FR-05). Reject only load, token or empty
+  audio failures.
+- The import must survive the existing app metadata patch: `sample_rate`,
+  `n_speakers`, `language`, `comment`, BOS/PAD/EOS.
+- Larger/higher-quality voices are paired-streaming only, not phone downloads.
+- See `docs/07-feature-request.md` FR-02 and FR-05.

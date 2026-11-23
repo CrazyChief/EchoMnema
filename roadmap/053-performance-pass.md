@@ -32,3 +32,13 @@
 ## Notes
 
 Do not trust the simulator for any of this. It has no GPU path for MLX/llama, different memory accounting, and no thermal behaviour at all.
+
+## Decisions (2026-11-23)
+
+- If T050 ships the Experimental custom voice, add it to the matrix: the T047
+  `medium` voice is 77,058,149 B, 158.7 MB loaded, 0.784 s load, mean RTF 0.059 /
+  worst 0.068 on the iPhone 14. Verify it on the oldest supported 6 GB device.
+- Measure paired streaming separately; the Mac model is not part of the phone’s
+  RAM budget.
+- Do not count the 25-minute corpus quality result as a performance failure; it
+  is a training-quality limit, recorded in `docs/06-voice-finetune.md`.

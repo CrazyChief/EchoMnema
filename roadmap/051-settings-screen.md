@@ -40,3 +40,11 @@
 ## Notes
 
 Say where a setting applies. A global default that silently does not affect a book with an override is the most common settings complaint in readers.
+
+## Decisions (2026-11-23)
+
+- If T050 ships the custom voice as Experimental, put its on/off control under
+  Narration, default off, with a plain-language quality caveat. Do not bury it in
+  Developer or hide it behind a disabled row.
+- The macOS pairing / streaming mode, when it exists, is a separate Narration
+  section with “on this iPhone” vs “from my Mac” and an offline fallback note.

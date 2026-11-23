@@ -31,3 +31,16 @@
 ## Notes
 
 If task 047's gate failed, implement only the fallback path and mark the custom-voice half deferred. The acceptance then reads: the app never breaks because a voice is missing.
+
+## Decisions (2026-11-23)
+
+- T047 missed on quality, so the **fallback half ships now**: missing, corrupt,
+  OOM or timed-out voice falls back to the preset with one toast per session and
+  continues from the same `SentenceID`.
+- Full custom narration is **Experimental, default off**, until the macOS
+  trainer clears the quality gate (target ≥9/10; T047 reference is 7/10).
+- Keep the same sherpa-onnx VITS path and sentence chunking; no second runtime.
+- Larger models are out of scope for this task; they use paired streaming
+  (`docs/07-feature-request.md` FR-06).
+- Measure RTF/memory with the 77 MB T047 voice: reference 0.059 RTF,
+  158.7 MB loaded on iPhone 14.

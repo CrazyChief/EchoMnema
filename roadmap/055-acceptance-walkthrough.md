@@ -38,3 +38,15 @@
 ## Notes
 
 This is the document that decides whether the project is done. A green build is not acceptance; a book you actually listen to for an hour is.
+
+## Decisions (2026-11-23)
+
+- R2/R6 custom voice is accepted in this release as **import + validate + select
+  + fallback**, not as a quality promise. Full custom narration is Experimental
+  and deferred until the macOS trainer clears the gate.
+- The acceptance line must state the T047 result honestly: 7/10 intelligible on
+  a 25-minute corpus, 77 MB model, RTF 0.059. Do not mark “clone a voice” as
+  fully satisfied without that caveat.
+- Add the hostile cases already listed (custom voice deleted mid-book, model
+  deleted mid-book) and verify they fall back without losing the cursor.
+- See `docs/07-feature-request.md` FR-05 and FR-08.

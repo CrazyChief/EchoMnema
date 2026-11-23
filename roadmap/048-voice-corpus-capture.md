@@ -7,7 +7,7 @@
 | Unblocks | 049 |
 | Status | `todo` |
 
-**Objective.** The user can record a 20–30 minute corpus in the app, resume it across sessions, and export a training-ready archive.
+**Objective.** The user can record a 20–30 minute corpus in the app (45–60 minutes recommended for quality), resume it across sessions, and export a training-ready archive.
 
 ## Design contract
 
@@ -45,3 +45,18 @@
 ## Notes
 
 This is a chore that spans days, so resumability is the feature. A single 30-minute recording session will not happen — design for ten 3-minute ones.
+
+## Decisions (2026-11-23)
+
+- T047 gate missed on training quality: 25 minutes plateaued at 7/10
+  intelligible. Raise the real corpus target to **45–60 minutes**; keep the
+  task’s 5-minute verification as the implementation test.
+- Capture is **conditional**: if the macOS app records the corpus, T048 shrinks
+  to corpus import/export or is deferred. Decide before building the UI.
+- Add QC before export: same mic/room/distance, 24 kHz mono, peak ≈ −3 dBFS, no
+  clipping/noise, single speaker, exact transcript alignment, natural narration
+  voice. Reject a noisy corpus with a plain-language reason rather than training
+  on it.
+- A 5-minute probe export → short fine-tune → listen is the recommended product
+  path before a full 45–60 minute corpus.
+- See `docs/07-feature-request.md` FR-03.
