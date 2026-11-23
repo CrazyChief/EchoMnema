@@ -146,7 +146,7 @@ actor SynthesisQueue {
         let rate = rate
         let cache = cache
         let bookID = sentence.id.bookID
-        let text = sentence.text
+        let text = NarrationTextNormalizer.joinHyphenated(sentence.text)
         let key = AudioCache.key(
             text: text,
             voiceID: voice,

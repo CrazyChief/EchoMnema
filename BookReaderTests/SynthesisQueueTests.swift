@@ -69,6 +69,36 @@ private final class CountingEngine: TTSEngine {
     }
 }
 
+/// Records the exact text handed to the engine, so normalisation before the
+/// cache key is observable.
+private final class RecordingEngine: TTSEngine {
+    static let engineID = "recording"
+    let requiresModelID = "recording"
+
+    private let lock = NSLock()
+    private var texts: [String] = []
+
+    var recorded: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return texts
+    }
+
+    func load(progress: (Double) -> Void) async throws {}
+    func unload() {}
+
+    func voices() -> [Voice] {
+        [Voice(id: testVoice, name: "Recording", language: "uk", gender: .female)]
+    }
+
+    func synthesize(_ text: String, voice: String, rate: Float) async throws -> [Float] {
+        lock.lock()
+        texts.append(text)
+        lock.unlock()
+        return Array(repeating: 0.1, count: max(1, text.count * 1_200))
+    }
+}
+
 /// Holds every synthesis until the test releases it, so prefetch depth and
 /// stale generations are observable without timing guesses.
 private actor GatedEngine: TTSEngine {
@@ -274,6 +304,34 @@ struct SynthesisQueueTests {
         let second = try await queue.next()
         #expect(second?.samples.count == first?.samples.count)
         #expect(engine.callCount == 1)
+    }
+
+    @Test func joinsWrappedWordBeforeTheCacheKey() async throws {
+        let engine = RecordingEngine()
+        let cache = temporaryCache()
+        let sentence = Sentence(
+            id: SentenceID(bookID: UUID(), chapter: 0, index: 0),
+            text: "Це сво- їм словом."
+        )
+
+        let queue = SynthesisQueue(engine: engine, cache: cache)
+        await queue.load([sentence], voice: testVoice, rate: 1)
+        _ = try await queue.next()
+        #expect(engine.recorded == ["Це своїм словом."])
+
+        let key = AudioCache.key(
+            text: "Це своїм словом.",
+            voiceID: testVoice,
+            engineID: RecordingEngine.engineID,
+            rate: 1
+        )
+        let url = await cache.fileURL(bookID: sentence.id.bookID, key: key)
+        #expect(FileManager.default.fileExists(atPath: url.path))
+
+        let replay = SynthesisQueue(engine: engine, cache: cache)
+        await replay.load([sentence], voice: testVoice, rate: 1)
+        _ = try await replay.next()
+        #expect(engine.recorded.count == 1)
     }
 
     @Test func cacheStaysUnderCapAndEvictsOldest() async throws {

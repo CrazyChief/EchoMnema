@@ -62,7 +62,7 @@ enum TxtImporter {
         for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
             if line.allSatisfy(\.isWhitespace) {
                 if !current.isEmpty {
-                    result.append(current.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))
+                    result.append(joiningLines(current.map(String.init), separator: "\n"))
                     current.removeAll()
                 }
             } else {
@@ -70,9 +70,45 @@ enum TxtImporter {
             }
         }
         if !current.isEmpty {
-            result.append(current.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))
+            result.append(joiningLines(current.map(String.init), separator: "\n"))
         }
         return result
+    }
+
+    /// Folds physical lines into one paragraph. A line-final hyphen followed
+    /// by a lowercase letter is a wrap artefact: the hyphen disappears and the
+    /// halves meet with no separator. Every other boundary keeps `separator`.
+    static func joiningLines(_ lines: some Sequence<String>, separator: String) -> String {
+        var result = ""
+        for line in lines {
+            let part = line.trimmingCharacters(in: .whitespaces)
+            guard !part.isEmpty else { continue }
+            if let last = result.last,
+               isLineBreakHyphen(last),
+               let first = part.first,
+               first.isLowercase {
+                result.removeLast()
+                result += part
+            } else {
+                if !result.isEmpty { result += separator }
+                result += part
+            }
+        }
+        // PDF justification can leave a space after a hyphen even without a
+        // line break ("Нью- Йорку"). Keep the hyphen, drop the gap. Most
+        // paragraphs have no hyphen-space at all, so skip the regex there.
+        guard ["- ", "‑ ", "\u{00AD} "].contains(where: { result.contains($0) }) else {
+            return result
+        }
+        return result.replacingOccurrences(
+            of: "(\\p{L}[-‑\u{00AD}])\\s+(?=\\p{L})",
+            with: "$1",
+            options: .regularExpression
+        )
+    }
+
+    static func isLineBreakHyphen(_ character: Character) -> Bool {
+        character == "-" || character == "\u{2011}" || character == "\u{00AD}"
     }
 
     /// Headings are short, unpunctuated, and start with a chapter word or a number. Every

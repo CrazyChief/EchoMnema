@@ -58,6 +58,22 @@ struct TxtImporterTests {
         #expect(document.chapters[0].paragraphs[0].sentences.map(\.text) == ["One line.", "Another line."])
     }
 
+    @Test func joinsWordWrappedByHyphen() {
+        let document = TxtImporter.parse(
+            data: Data("Це сво-\nїм словом. Будь-який інший.".utf8),
+            bookID: bookID,
+            title: "wrapped"
+        )
+
+        let sentences = document.chapters[0].paragraphs[0].sentences.map(\.text)
+        #expect(sentences == ["Це своїм словом.", "Будь-який інший."])
+    }
+
+    @Test func keepsHyphenInCapitalisedCompoundAcrossALine() {
+        #expect(TxtImporter.joiningLines(["Доу-", "Джонса"], separator: " ") == "Доу-Джонса")
+        #expect(TxtImporter.joiningLines(["Нью- Йорку"], separator: " ") == "Нью-Йорку")
+    }
+
     @Test func bareNumberStartsAChapter() {
         let document = TxtImporter.parse(
             data: Data("1\n\nFirst body.\n\n2\n\nSecond body.".utf8),

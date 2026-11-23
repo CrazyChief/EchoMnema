@@ -34,15 +34,32 @@ enum PdfImporter {
         let pageLines = pageTexts.map { $0.components(separatedBy: .newlines) }
         let repeated = repeatedLines(in: pageLines)
 
+        let pageBodies = pageLines.map { lines in
+            TxtImporter.joiningLines(
+                lines.filter { !repeated.contains(normalised($0)) },
+                separator: " "
+            )
+        }
+
+        var texts: [String] = []
+        for text in pageBodies where !text.isEmpty {
+            // A wrapped word can straddle a page break: merge the two pages'
+            // text into one paragraph instead of leaving a hyphen and a gap.
+            if let previous = texts.last,
+               let last = previous.last,
+               TxtImporter.isLineBreakHyphen(last),
+               let first = text.first,
+               first.isLowercase {
+                texts[texts.count - 1].removeLast()
+                texts[texts.count - 1] += text
+            } else {
+                texts.append(text)
+            }
+        }
+
         var paragraphs: [Paragraph] = []
         var sentenceIndex = 0
-        for lines in pageLines {
-            let text = lines
-                .filter { !repeated.contains(normalised($0)) }
-                .joined(separator: " ")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { continue }
-
+        for text in texts {
             let sentences = TxtImporter.sentences(
                 in: text,
                 bookID: bookID,

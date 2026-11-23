@@ -86,6 +86,34 @@ struct PdfImporterTests {
         }
     }
 
+    @Test func joinsWordSplitAcrossAPageBoundary() throws {
+        let document = try PdfImporter.parse(
+            data: makeHyphenatedPagePDF(),
+            bookID: bookID,
+            fallbackTitle: "hyphen"
+        )
+
+        let sentences = allSentences(document)
+        #expect(sentences.contains { $0.contains("своїм") })
+        #expect(!sentences.contains { $0.contains("сво-") })
+    }
+
+    private func makeHyphenatedPagePDF() -> Data {
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 612, height: 792))
+        return renderer.pdfData { context in
+            context.beginPage()
+            ("Перше речення закінчується на сво-" as NSString).draw(
+                at: CGPoint(x: 40, y: 40),
+                withAttributes: [.font: UIFont.systemFont(ofSize: 12)]
+            )
+            context.beginPage()
+            ("їм і продовжується далі." as NSString).draw(
+                at: CGPoint(x: 40, y: 40),
+                withAttributes: [.font: UIFont.systemFont(ofSize: 12)]
+            )
+        }
+    }
+
     private func makePDF(pageCount: Int) -> Data {
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 612, height: 792))
         return renderer.pdfData { context in
