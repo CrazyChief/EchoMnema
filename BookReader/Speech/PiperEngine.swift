@@ -170,7 +170,12 @@ final class PiperEngine: TTSEngine {
             ?? VoiceConfig(audio: .init(sample_rate: Int(TTSAudioFormat.sampleRate)), espeak: .init(voice: languageHint), num_speakers: 1, speaker_id_map: [:], phoneme_type: nil)
         let language = Self.languageCode(from: config.espeak.voice, fallback: languageHint)
         if config.phoneme_type == "text" {
-            try ensurePiperTextMetadata(on: onnx)
+            try ensurePiperTextMetadata(
+                on: onnx,
+                sampleRate: config.audio.sample_rate,
+                speakers: config.num_speakers,
+                language: language
+            )
         }
 
         let tokens = directory.appendingPathComponent("tokens.txt")
@@ -250,12 +255,16 @@ final class PiperEngine: TTSEngine {
     /// wraps the sentence in BOS/EOS. A ModelProto is protobuf: these
     /// `metadata_props` entries (field 14) append without touching existing
     /// bytes.
-    private func ensurePiperTextMetadata(on onnx: URL) throws {
+    private func ensurePiperTextMetadata(on onnx: URL, sampleRate: Int, speakers: Int, language: String) throws {
         let data = try Data(contentsOf: onnx, options: .mappedIfSafe)
         guard data.range(of: Data("frontend".utf8)) == nil else { return }
 
         let metadata = [
             ("frontend", "characters"),
+            ("sample_rate", "\(sampleRate)"),
+            ("n_speakers", "\(speakers)"),
+            ("language", language),
+            ("comment", "piper"),
             ("add_blank", "1"),
             ("blank_id", "0"),
             ("bos_id", "1"),

@@ -255,7 +255,7 @@ Every feature below is independently shippable and decomposed into atomic tasks 
 **What.** Turn the owner's own voice into a narrating voice: the app records a training corpus, exports it, and imports the resulting fine-tuned VITS ONNX. R2/R6 are satisfied by a **two-machine workflow**, because zero-shot on-device cloning is not deliverable on an iPhone — measured in `00-analysis.md` §2.2b: ZONOS3-Mini needs 2.7–6.6 GB of runtime assets (codec alone is 2.1 GB, the cloning encoder 3.8 GB) alongside the translator, which does not fit. Rejected by the owner, on measurement.
 
 **Rules.**
-- **Corpus capture:** guided fixed passages; **20–30 min** total across several sessions; mono 24 kHz WAV, peak −3 dBFS, silence-trimmed; saved under `Voices/<id>/corpus/` with a `metadata.csv` in Piper's `wav|text` format. Progress is visible and resumable — this is a chore that spans days.
+- **Corpus capture:** guided fixed passages; **20–30 min minimum, 45–60 min recommended** across several sessions; mono 24 kHz WAV, peak −3 dBFS, silence-trimmed; saved under `Voices/<id>/corpus/` with a `metadata.csv` in Piper's `wav|text` format. Progress is visible and resumable — this is a chore that spans days.
 - **Export:** one tap → ZIP (wavs + `metadata.csv`) shared through Files/AirDrop. The app has **no network upload path at all**.
 - **Import:** `.onnx` + `tokens.txt` (+ optional `config.json`) via the document picker → validated (must load and synthesise one probe sentence) → appears as a `CustomVoice` under "My voices".
 - **Engine:** `CustomVoiceEngine` uses the *same* sherpa-onnx VITS path as Piper, pointed at the imported model. No new runtime, no new memory class — a `medium` fine-tune is 60–80 MB. Inference only.
@@ -266,9 +266,17 @@ Every feature below is independently shippable and decomposed into atomic tasks 
 **Acceptance.**
 - Recording 5 minutes of corpus, force-quitting, relaunching → capture resumes and counts recorded minutes accurately.
 - Export produces a ZIP whose `metadata.csv` line count equals the recorded passage count, with UTF-8 Ukrainian text intact.
-- A fine-tuned ONNX trained on the Mac narrates a Ukrainian sentence in a recognisably similar timbre; switching back to a preset voice works without restarting playback.
+- A fine-tuned ONNX trained on the Mac imports, validates and appears in the picker; switching back to a preset voice works without restarting playback. Full custom narration ships only after the training-quality gate is cleared (see T047 result below).
 - A corrupt or foreign ONNX fails validation with a specific message and never appears in the picker.
 - With no custom voice installed, the Voice studio explains the three steps — never a disabled mystery button.
+
+**T047 gate result (2026-11-23).** The desktop→device path passes: a 77 MB
+`medium` fine-tune loads in 0.78 s, uses 158.7 MB and runs at device RTF 0.059 with
+recognisably matching timbre. The **training-quality** half misses: a 25-minute
+corpus produces 7/10 intelligible novel sentences even at 2,000 epochs, and the
+failures persist from 1,000 epochs. F14 therefore ships corpus capture + import
++ preset narration now; custom narration is deferred to the macOS trainer with a
+45–60 minute corpus. Details: `06-voice-finetune.md`.
 
 **Edge cases.** Only 3 minutes recorded (warn that ≥15 min is recommended, allow export); noisy-room corpus (the app cannot judge quality — say so plainly instead of pretending); `tokens.txt` mismatch with a different base voice; custom voice deleted while a book references it; corpus recorded across two languages (blocked — one voice, one language).
 

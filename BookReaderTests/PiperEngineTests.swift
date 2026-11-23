@@ -7,6 +7,8 @@ private enum PiperFixture {
     /// model (or `PIPER_MODEL_ROOT` pointing at one on the device).
     static let ukrainian: URL? = locate("piper-uk-medium")
     static let english: URL? = locate("piper-en-medium")
+    /// A fine-tuned voice installed under its own id for the T047 gate.
+    static let custom: URL? = locate("piper-uk-custom")
 
     static var isAvailable: Bool { ukrainian != nil && english != nil }
 
@@ -266,5 +268,54 @@ struct PiperEngineTests {
         }
         #expect(released < loaded, "unload kept \(released - loaded) bytes resident")
         #expect(releasedFootprint < loadedFootprint, "unload kept \(releasedFootprint - loadedFootprint) bytes of footprint")
+    }
+
+    /// T047 gate: an exported fine-tune must load through the stock VITS path,
+    /// narrate Ukrainian, and stay faster than realtime on the phone.
+    @Test(.enabled(if: PiperFixture.custom != nil))
+    func fineTunedVoiceLoadsAndNarratesFasterThanRealtime() async throws {
+        let directory = try #require(PiperFixture.custom)
+        print("T047_MODEL_DIR=\(directory.path)")
+        let onnx = try #require(
+            (try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey]))
+                .first { $0.pathExtension == "onnx" }
+        )
+        let fileSize = (try? onnx.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+
+        let engine = PiperEngine(modelDirectory: directory)
+        let baselineFootprint = footprintBytes()
+        let loadStart = CFAbsoluteTimeGetCurrent()
+        try await engine.load { _ in }
+        let loadSeconds = CFAbsoluteTimeGetCurrent() - loadStart
+        defer { engine.unload() }
+        let loadedFootprint = footprintBytes()
+        let voice = try #require(engine.voices().first)
+
+        let outputFolder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("t047", isDirectory: true)
+        try FileManager.default.createDirectory(at: outputFolder, withIntermediateDirectories: true)
+
+        var audioSeconds = 0.0
+        var wallSeconds = 0.0
+        var worstRTF = 0.0
+        for (index, sentence) in ukrainianSentences.enumerated() {
+            let start = CFAbsoluteTimeGetCurrent()
+            let audio = try await engine.synthesize(sentence, voice: voice.id, rate: 1)
+            let wall = CFAbsoluteTimeGetCurrent() - start
+            let duration = Double(audio.count) / TTSAudioFormat.sampleRate
+            #expect(!audio.isEmpty, "sentence \(index) produced no audio")
+            #expect(rms(audio) > 0.001, "sentence \(index) is silent")
+            let rtf = wall / duration
+            worstRTF = max(worstRTF, rtf)
+            wallSeconds += wall
+            audioSeconds += duration
+            print("T047_RTF \(index) wall=\(String(format: "%.3f", wall))s audio=\(String(format: "%.3f", duration))s rtf=\(String(format: "%.3f", rtf))")
+            try writeWave(audio, to: outputFolder.appendingPathComponent("uk-\(index).wav"))
+        }
+
+        let meanRTF = wallSeconds / audioSeconds
+        print("T047_GATE voice=\(voice.id) onnx_bytes=\(fileSize) load_s=\(String(format: "%.3f", loadSeconds)) baseline_footprint=\(baselineFootprint) loaded_footprint=\(loadedFootprint) mean_rtf=\(String(format: "%.3f", meanRTF)) max_rtf=\(String(format: "%.3f", worstRTF))")
+        #expect(worstRTF < 1.0, "slowest sentence ran at RTF \(worstRTF)")
+        #expect(fileSize <= 100_000_000, "ONNX is \(fileSize) bytes, over the 100 MB gate")
     }
 }
