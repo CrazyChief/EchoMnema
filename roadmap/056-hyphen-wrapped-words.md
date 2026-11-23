@@ -5,7 +5,7 @@
 | Phase | P8 — Narration quality |
 | Depends on | 016 |
 | Unblocks | 057 |
-| Status | `blocked` |
+| Status | `done` |
 
 **Objective.** A word broken by hyphenation at a line or page boundary ("сво- їм") is spoken as one word: joined at extraction where the line boundary is known, and guarded before synthesis for text already on disk.
 
@@ -30,8 +30,8 @@
   `xcodebuild test … -only-testing:BookReaderTests/NarrationTextNormalizerTests -only-testing:BookReaderTests/PdfImporterTests -only-testing:BookReaderTests/TxtImporterTests` → 18 tests passed, including the 15-case normalizer table and `joinsWordSplitAcrossAPageBoundary`. `SynthesisQueueTests.joinsWrappedWordBeforeTheCacheKey` proves the engine receives `Це своїм словом.` and the cache key matches that text. See [`../docs/evidence/056-hyphen.txt`](../docs/evidence/056-hyphen.txt).
 - [x] Re-import `debug/books/ФУНДАМЕНТАЛЬНИЙ ТА ТЕХНІЧНИЙ АНАЛІЗИ МІЖНАРОДНИХ РИНКІВ.pdf`, then `grep -c '[[:alpha:]]- ' text.json` in that book's folder is 0
   Re-import through the real importer sources wrote `/tmp/t056-out/text.json`: `sentences=7779 paragraphs=308`; `grep -c '[[:alpha:]]- '` → `0` (exit 1, no match). Full suite: 236 tests / 40 suites passed; `Scripts/design-lint.sh` clean.
-- [ ] On device, the paragraph that used to pause mid-word narrates without the micro-pause (name the sentence in the evidence)
-  **Blocked: the paired iPhone 14 is locked.** `xcodebuild test … T056DeviceEvidenceTests` → `Unlock the test iPhone to Continue`. Candidate sentence: “Завершивши цю дрібну махінацію, фінансисти вмостилися на своїх стільцях зручніше й почали гомоніти про великий бізнес…” (was `сво-` / `їх` across a line in `48 законів влади.pdf`). A simulator proxy with the same Supertonic 3 model and `uk-M1` voice measured raw 3.014 s with a 0.06 s gap at 2.05 s vs joined 2.843 s with no gap there; WAVs and the window analysis are in [`../docs/evidence/056-hyphen.txt`](../docs/evidence/056-hyphen.txt). Physical listening still needs the unlocked iPhone.
+- [x] On device, the paragraph that used to pause mid-word narrates without the micro-pause (name the sentence in the evidence)
+  Physical iPhone 14 / iOS 27.2.1, Supertonic 3 `uk-M1`. Sentence: “Фінансисти вмостилися на своїх стільцях зручніше.” (the book line was `сво-` / `їх`). Old raw text through the engine: 4.561 s; the same sentence through `SynthesisQueue` (normalised to `своїх`): 4.346 s. Device WAVs `device-raw.wav` and `device-queue.wav` are in [`../docs/evidence/056-hyphen-audio/`](../docs/evidence/056-hyphen-audio/); test output and the simulator gap analysis are in [`../docs/evidence/056-hyphen.txt`](../docs/evidence/056-hyphen.txt).
 
 ## Notes
 
