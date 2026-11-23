@@ -37,6 +37,7 @@ final class PlaybackCoordinator: ObservableObject {
     private let queue: SynthesisQueue
     private let pipeline: NarrationPipeline
     private let graph: AudioGraph
+    private let language: String
     private(set) var voice: String
     private(set) var rate: Float
     private(set) var narrationMode: NarrationPipeline.Mode
@@ -67,6 +68,7 @@ final class PlaybackCoordinator: ObservableObject {
         graph: AudioGraph? = nil,
         voice: String,
         rate: Float = 1,
+        language: String = "und",
         prefetcher: TranslationPrefetcher? = nil,
         narrationMode: NarrationPipeline.Mode = .narration,
         translationContexts: [Int: TranslationContext] = [:]
@@ -91,6 +93,7 @@ final class PlaybackCoordinator: ObservableObject {
         self.graph = graph ?? AudioGraph()
         self.voice = voice
         self.rate = rate
+        self.language = language
         self.prefetcher = prefetcher
         self.narrationMode = narrationMode
         self.translationContexts = translationContexts
@@ -310,6 +313,7 @@ final class PlaybackCoordinator: ObservableObject {
                 at: target,
                 voice: voice,
                 rate: rate,
+                language: language,
                 mode: mode,
                 prefetcher: prefetcher,
                 contexts: contexts

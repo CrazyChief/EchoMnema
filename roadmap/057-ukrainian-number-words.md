@@ -5,7 +5,7 @@
 | Phase | P8 — Narration quality |
 | Depends on | 056 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Digits in a Ukrainian sentence reach Supertonic 3 and Piper as words, so "61" is spoken as "шістдесят один" instead of being skipped, mangled or read with English phonetics.
 
@@ -27,11 +27,16 @@
 
 ## Verification
 
-- [ ] The four cases from the field report: 61 → шістдесят один · 2 → два · 163 → сто шістдесят три · 4389 → чотири тисячі триста вісімдесят девʼять
-- [ ] Boundary table of at least 25 cases green: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1001, 2000, 5000, 21 000, 1 000 000, 2 000 000, `007`, `3,14`, `1945 році`, `2 книги` → дві книги
-- [ ] On device with Supertonic 3 and the `uk` voice, a sentence containing `61` and one containing `4389` are narrated as words (record both)
-- [ ] An English book, and a Ukrainian sentence containing `COVID-19`, pass through unchanged
-- [ ] Playing the same sentence twice is served from the audio cache — no second engine call
+- [x] The four cases from the field report: 61 → шістдесят один · 2 → два · 163 → сто шістдесят три · 4389 → чотири тисячі триста вісімдесят девʼять
+  All four are in the `NumberSpellerTests` table; `xcodebuild test … -only-testing:BookReaderTests/NumberSpellerTests` → 3 tests passed.
+- [x] Boundary table of at least 25 cases green: 0, 1, 2, 5, 11, 21, 100, 101, 1000, 1001, 2000, 5000, 21 000, 1 000 000, 2 000 000, `007`, `3,14`, `1945 році`, `2 книги` → дві книги
+  41-case table green, including every listed boundary and `2 книги → дві книги`. Output in [`../docs/evidence/057-number.txt`](../docs/evidence/057-number.txt).
+- [x] On device with Supertonic 3 and the `uk` voice, a sentence containing `61` and one containing `4389` are narrated as words (record both)
+  Physical iPhone 14, iOS 27.2.1, Supertonic 3 `uk-M1`: `У 61 році сталося диво.` → 3.107 s and `На складі лежало 4389 книг.` → 5.351 s. Both WAVs are in [`../docs/evidence/057-number-audio/`](../docs/evidence/057-number-audio/); engine input and test output are in [`../docs/evidence/057-number.txt`](../docs/evidence/057-number.txt).
+- [x] An English book, and a Ukrainian sentence containing `COVID-19`, pass through unchanged
+  `leavesOtherLanguagesUntouched` and the `COVID-19` table row pass (`en` and `und` return the input; `COVID-19 → COVID-19`).
+- [x] Playing the same sentence twice is served from the audio cache — no second engine call
+  `queueSpellsBeforeTheCacheKeyAndReplaysFromCache`: engine receives the spelled sentence once, the cache file is keyed by that text, and replay leaves `recorded.count == 1`.
 
 ## Notes
 

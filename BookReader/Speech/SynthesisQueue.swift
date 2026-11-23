@@ -42,6 +42,7 @@ actor SynthesisQueue {
     private var position = 0
     private var voice = ""
     private var rate: Float = 1
+    private var language = "und"
     private var tasks: [SentenceID: Task<TaskResult, Never>] = [:]
 
     init(
@@ -59,19 +60,21 @@ actor SynthesisQueue {
     /// Start, seek or voice/rate change. One generation bump invalidates every
     /// result still in flight; `Task.cancel()` alone cannot stop a blocked
     /// ONNX call.
-    func load(_ sentences: [Sentence], voice: String, rate: Float) {
+    func load(_ sentences: [Sentence], voice: String, rate: Float, language: String = "und") {
         generation += 1
         cancelInFlight()
         window = sentences
         position = 0
         self.voice = voice
         self.rate = rate
+        self.language = language
         startPrefetch()
     }
 
     /// Extends the window without bumping the generation: the translation
     /// pipeline appends each sentence once its translated text exists.
-    func append(_ sentences: [Sentence]) {
+    func append(_ sentences: [Sentence], language: String? = nil) {
+        if let language { self.language = language }
         let known = Set(window.map(\.id))
         let fresh = sentences.filter { !known.contains($0.id) }
         guard !fresh.isEmpty else { return }
@@ -146,7 +149,11 @@ actor SynthesisQueue {
         let rate = rate
         let cache = cache
         let bookID = sentence.id.bookID
-        let text = NarrationTextNormalizer.joinHyphenated(sentence.text)
+        let language = language
+        let text = NumberSpeller.spell(
+            NarrationTextNormalizer.joinHyphenated(sentence.text),
+            language: language
+        )
         let key = AudioCache.key(
             text: text,
             voiceID: voice,

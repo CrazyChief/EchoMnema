@@ -25,6 +25,7 @@ actor NarrationPipeline {
     private var mode: Mode = .narration
     private var voice = ""
     private var rate: Float = 1
+    private var language = "und"
     private var contexts: [Int: TranslationContext] = [:]
     private var translatedChapter: Int?
 
@@ -47,6 +48,7 @@ actor NarrationPipeline {
         at index: Int,
         voice: String,
         rate: Float,
+        language: String = "und",
         mode: Mode,
         prefetcher: TranslationPrefetcher?,
         contexts: [Int: TranslationContext]
@@ -67,16 +69,17 @@ actor NarrationPipeline {
         self.mode = mode
         self.voice = voice
         self.rate = rate
+        self.language = language
         self.prefetcher = prefetcher
         self.contexts = contexts
         translatedChapter = nil
 
         switch mode {
         case .narration:
-            await queue.load(Array(sentences[index...]), voice: voice, rate: rate)
+            await queue.load(Array(sentences[index...]), voice: voice, rate: rate, language: language)
         case .translatedNarration:
             // The queue learns each translated sentence as it becomes ready.
-            await queue.load([], voice: voice, rate: rate)
+            await queue.load([], voice: voice, rate: rate, language: language)
             startPreparing(generation: gen)
         }
     }
@@ -142,7 +145,7 @@ actor NarrationPipeline {
             do {
                 let text = try await translatedText(for: sentence)
                 guard gen == generation else { return }
-                await queue.append([Sentence(id: sentence.id, text: text)])
+                await queue.append([Sentence(id: sentence.id, text: text)], language: language)
                 guard gen == generation else { return }
                 prepared += 1
                 resumePreparedWaiters()

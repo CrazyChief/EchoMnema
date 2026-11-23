@@ -191,6 +191,7 @@ final class NowPlayingController: ObservableObject {
             queue: SynthesisQueue(engine: engine, cache: AudioCache()),
             voice: voice.id,
             rate: resolvedRate(for: book),
+            language: book.sourceLanguage,
             prefetcher: translation?.prefetcher,
             narrationMode: mode,
             translationContexts: translation?.contexts ?? [:]
