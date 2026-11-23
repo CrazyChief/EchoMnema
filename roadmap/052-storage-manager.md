@@ -33,9 +33,5 @@ Purge must skip files currently queued in the audio graph — deleting a schedul
 
 ## Decisions (2026-11-23)
 
-- Count each imported custom voice (ONNX + tokens + config, ~77 MB for the T047
-  reference) under Models storage, not cache. Do not let `purgeAllCaches()` delete
-  a voice; only an explicit voice deletion removes it.
-- If a voice is deleted while a book uses it, the audio cache for that book may
-  stay; playback falls back to preset and re-synthesises. Report the reclaimable
-  size before deleting.
+- Custom voice is deferred (T048–T050). Models storage counts preset models only;
+  there is no voice folder or voice-deletion path to account for yet.

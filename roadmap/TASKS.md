@@ -104,9 +104,9 @@ Each task is one focused work session: a single objective, the files it touches,
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
 | [047](047-voice-finetune-gate.md) | GATE (desktop): fine-tune a Piper voice and load it on the device | 033 | 048 |
-| [048](048-voice-corpus-capture.md) | Corpus capture and export for training | 047 | 049 |
-| [049](049-custom-voice-import.md) | Import a trained ONNX voice and expose it to TTS | 048 | 050 |
-| [050](050-custom-voice-e2e.md) | End-to-end custom narration and graceful fallback | 049 | 053 |
+| [048](048-voice-corpus-capture.md) | Corpus capture and export for training — blocked/deferred | 047 | — |
+| [049](049-custom-voice-import.md) | Import a trained ONNX voice and expose it to TTS — blocked/deferred | 048 | — |
+| [050](050-custom-voice-e2e.md) | End-to-end custom narration and graceful fallback — blocked/deferred | 049 | — |
 
 ## P7 — Ops & polish
 
@@ -114,9 +114,11 @@ Each task is one focused work session: a single objective, the files it touches,
 |---|---|---|---|
 | [051](051-settings-screen.md) | Build the settings screen | 032, 037, 044 | 052, 055 |
 | [052](052-storage-manager.md) | Storage accounting and cache purges | 043, 051 | — |
-| [053](053-performance-pass.md) | Performance and memory pass on device | 045, 050 | — |
+| [053](053-performance-pass.md) | Performance and memory pass on device | 045 | — |
 | [054](054-sideload-ops.md) | IPA export and sideloading workflow | 016 | 055 |
 | [055](055-acceptance-walkthrough.md) | Acceptance walkthrough: every requirement verified | 051, 054 | — |
+
+**P6 status 2026-11-23:** 047 done as a historical desktop gate; **048–050 blocked/deferred**. 053 no longer waits for 050.
 
 ---
 
@@ -158,7 +160,7 @@ Everything else either feeds this chain or can run in parallel:
 
 - **Parallel track A (library):** 019 → 020 → 021 → 022 → 023 → 024
 - **Parallel track B (readers):** 013 FB2 and 014 PDF after 010; 015 segmenter before 012 depends on it in practice
-- **Parallel track C (custom voice):** 047 is a *desktop* gate — it can start as soon as 033 works, runs on the Mac, and cannot block the iOS path. 048 can start in parallel with it since corpus capture does not need a trained model
+- **Parallel track C (custom voice): DEFERRED 2026-11-23.** 047 ran its desktop Piper gate and missed on quality; the owner rejected Piper for Ukrainian narration. 048–050 are blocked, not merged, and wait on a new Supertonic 3 cloning/fine-tune feasibility gate. Do not start them or ask for more Piper corpus.
 - **Parallel track D (docs/ops):** 054 and 055 can be written long before the app is finished
 
 ---

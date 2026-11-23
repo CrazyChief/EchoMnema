@@ -44,6 +44,14 @@
   `Test run with 8 tests in 1 suite passed ... TEST EXECUTE SUCCEEDED`,
   mean RTF 0.059 / worst 0.068.
 
+## Product decision (2026-11-23)
+
+**Historical gate, not the product path.** The owner rejected Piper's Ukrainian
+narration quality after the owner-voice probe (ECAPA 0.756, WER ~0.32) and the
+25-minute ASMR gate (7/10). T048–T050 are deferred; no custom voice ships. Keep
+this evidence for a future comparison, but do not resume Piper training or ask
+for a Piper corpus.
+
 ## Notes
 
 Do not attempt zero-shot cloning on device — ZONOS3-Mini needs 2.7 GB minimum (codec 2.1 GB) and 6.6 GB with the cloning encoder, measured from the HF API and rejected by the owner (`docs/00-analysis.md` §2.2b). A fine-tune is the only path that fits, and it is a desktop job.

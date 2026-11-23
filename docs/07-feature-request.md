@@ -41,7 +41,10 @@ Rules:
 
 **Priority:** high. **Blocks:** reliable T049 interop and third-party voices.
 
-## FR-03 — Corpus capture and quality gate: 45–60 minutes
+## FR-03 — Corpus capture and quality gate: 45–60 minutes — DEFERRED 2026-11-23
+
+**Deferred.** Piper quality was rejected by the owner. Do not request more
+corpus until a Supertonic 3 gate defines a corpus and training format.
 
 **Request.** Raise the corpus target from 20–30 to **45–60 minutes**, in 3–4
 sessions, and add capture QC:
@@ -59,7 +62,9 @@ If phone capture stays, T048 keeps its resumable UI but the target becomes
 
 **Priority:** high. **Related:** T048, F14.
 
-## FR-04 — Training job queue and exact pause/resume
+## FR-04 — Training job queue and exact pause/resume — DEFERRED 2026-11-23
+
+**Deferred** with the Piper trainer.
 
 **Request.** The macOS trainer needs:
 
@@ -73,7 +78,9 @@ restart, not exact. A product fine-tune must resume exactly.
 
 **Priority:** high for macOS.
 
-## FR-05 — iOS custom voice: import now, narration experimental
+## FR-05 — iOS custom voice: import now, narration experimental — DEFERRED 2026-11-23
+
+**Deferred.** T049/T050 are blocked; do not ship a Piper ONNX import.
 
 **Request.** Ship T049 import/validation and the T050 fallback now. Full custom
 narration sits behind an **Experimental** label, default off, until the macOS

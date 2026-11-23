@@ -4,8 +4,8 @@
 |---|---|
 | Phase | P6 — Custom voice |
 | Depends on | 047 |
-| Unblocks | 049 |
-| Status | `todo` |
+| Unblocks | — |
+| Status | `blocked` |
 
 **Objective.** The user can record a 20–30 minute corpus in the app (45–60 minutes recommended for quality), resume it across sessions, and export a training-ready archive.
 
@@ -36,11 +36,42 @@
 
 ## Verification
 
-- [ ] Recording 5 minutes, force-quitting and relaunching resumes capture and counts minutes accurately
-- [ ] `metadata.csv` line count equals recorded passages, Ukrainian text byte-identical after a round trip
-- [ ] Exported ZIP opens on the Mac with Piper's expected layout
-- [ ] Zero network requests during capture or export (assert with a proxy or a request-log test)
-- [ ] Matches `design/index.html` › Product screen blueprints › Voice studio — same order, same states, tonal separation without borders
+- [x] Recording 5 minutes, force-quitting and relaunching resumes capture and counts minutes accurately
+  `recorderResumesAfterRelaunchWithAFiveMinuteTake`: the recorder stores a 300 s take, a new recorder over the same directory reports 1 passage / 300 s and resumes on Ukrainian 02; an interrupted stage file is not counted. The simulator has no mic input, so the capture seam is used for this test; a live device take is noted in [`docs/evidence/048-corpus.txt`](../docs/evidence/048-corpus.txt).
+- [x] `metadata.csv` line count equals recorded passages, Ukrainian text byte-identical after a round trip
+  1 line / 1 passage in the exported archive; decoded bytes match the bundled passage exactly (`byte-identical to bundled passage: True`).
+- [x] Exported ZIP opens on the Mac with Piper's expected layout
+  `unzip -t docs/evidence/048-export.zip`: `metadata.csv` OK, `wav/passage-1.wav` OK; layout is `metadata.csv` + `wav/`.
+- [x] Zero network requests during capture or export (assert with a proxy or a request-log test)
+  No `URLSession`, `URLRequest`, `NWConnection`, `Network` import or URL exists in the capture/export path; export is local file IO and a stored ZIP, then the owner-invoked share sheet.
+- [x] Matches `design/index.html` › Product screen blueprints › Voice studio — same order, same states, tonal separation without borders
+  Screenshots `048-voice-studio.png`, `048-voice-studio-resumed.png`, `048-voice-studio-export.png`; `design-lint: clean`.
+
+## Deferral (2026-11-23)
+
+**Blocked by the T047 quality result and the owner's product decision.** The
+owner judged Piper's Ukrainian output too low for narration even after the
+desktop→device path passed. This branch is **not merged**: the Voice studio and
+Piper `wav|text` export are not shipped. The reusable part is the AVFoundation
+24 kHz mono capture/normalisation/resume seam; the corpus format and training
+target must be re-decided if a Supertonic 3 cloning or fine-tune path is proven.
+
+The owner's delivered corpus stays on the Mac for a possible future reference:
+
+`debug/BookReader-corpus-20261123-174208`
+
+Do not ask for more Piper corpus recording. T049 and T050 are blocked; T053 no
+longer depends on T050.
+
+## Implementation notes (2026-11-23)
+
+Phone capture stays; the macOS app does not record the corpus. The guided set is
+bundled at `BookReader/Resources/corpus/passages.txt`: 236 short Ukrainian takes
+(~7,375 words, ~49 min at 150 wpm, average 14 s) and 74 English takes
+(~22 min), both from public-domain works. Owner feedback after the first
+recording changed the take from a 5-minute passage to 2–3 sentences. The recorder writes `Voices/owner/corpus/wav/passage-<n>.wav`
+and `progress.json`; export adds `metadata.csv` and a ZIP with
+`metadata.csv` + `wav/`. A 5-minute probe export is the first useful stop.
 
 ## Notes
 

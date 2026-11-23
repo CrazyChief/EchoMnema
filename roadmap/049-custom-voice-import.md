@@ -4,8 +4,8 @@
 |---|---|
 | Phase | P6 — Custom voice |
 | Depends on | 048 |
-| Unblocks | 050 |
-| Status | `todo` |
+| Unblocks | — |
+| Status | `blocked` |
 
 **Objective.** A voice trained on the Mac becomes a selectable narrating voice on the phone, or is rejected with a specific reason.
 
@@ -40,6 +40,16 @@
 - [ ] Deleting the active custom voice falls back to the preset voice mid-book without a crash
 - [ ] The imported voice survives relaunch and is selectable per book
 - [ ] Matches `design/index.html` › Product screen blueprints › Voice studio — same order, same states, tonal separation without borders
+
+## Deferral (2026-11-23)
+
+**Do not implement yet.** The import shape in this task is Piper VITS
+(`.onnx` + `tokens.txt`), and that quality path was rejected by the owner.
+Supertonic 3 is the primary TTS engine, but its archived public material exposes
+preset voice styles, not a cloning or fine-tune format; no import package exists
+to validate. A desktop feasibility gate must first establish whether Supertonic 3
+can clone or fine-tune at all, and what the trained bundle contains. Until then
+this task has no valid fixture.
 
 ## Notes
 

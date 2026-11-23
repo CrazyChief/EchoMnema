@@ -41,12 +41,10 @@ This is the document that decides whether the project is done. A green build is 
 
 ## Decisions (2026-11-23)
 
-- R2/R6 custom voice is accepted in this release as **import + validate + select
-  + fallback**, not as a quality promise. Full custom narration is Experimental
-  and deferred until the macOS trainer clears the gate.
-- The acceptance line must state the T047 result honestly: 7/10 intelligible on
-  a 25-minute corpus, 77 MB model, RTF 0.059. Do not mark “clone a voice” as
-  fully satisfied without that caveat.
-- Add the hostile cases already listed (custom voice deleted mid-book, model
-  deleted mid-book) and verify they fall back without losing the cursor.
+- R2/R6 custom voice is **deferred, not satisfied** in this release. The owner
+  rejected Piper quality; Supertonic 3 has preset styles only until a new gate
+  proves a cloning or fine-tune path. Acceptance records “deferred” with the T047
+  result, not a pass and not an Experimental import.
+- Do not include custom-voice hostile cases (deleted mid-book) until a voice can
+  actually be installed. Keep model-deleted-mid-book for preset models.
 - See `docs/07-feature-request.md` FR-05 and FR-08.

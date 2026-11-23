@@ -5,7 +5,7 @@
 | Phase | P6 — Custom voice |
 | Depends on | 049 |
 | Unblocks | 053 |
-| Status | `todo` |
+| Status | `blocked` |
 
 **Objective.** A custom voice narrates a whole passage, and every failure path degrades to a preset voice without losing the cursor.
 
@@ -27,6 +27,13 @@
 - [ ] Deleting the model file mid-playback falls back audibly and continues from the same sentence
 - [ ] Cache hits mean re-listening costs no inference
 - [ ] Switching voice mid-book re-synthesises from the cursor, not from the chapter start
+
+## Deferral (2026-11-23)
+
+**Deferred with T049.** There is no custom voice to narrate, so the
+custom-narration half is out of scope. The failure/fallback path is still worth
+having for any future voice, but it is not a release requirement now; fold it
+into T053/T055 only if a voice ships. `T053` no longer depends on this task.
 
 ## Notes
 

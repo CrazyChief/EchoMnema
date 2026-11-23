@@ -1,5 +1,12 @@
 # 06 — Custom voice fine-tune gate (T047)
 
+**Final decision (2026-11-23): the Piper custom-voice path is deferred.** The
+owner judged Piper's Ukrainian output too low for narration. The owner's
+15-minute corpus was split and probed: epoch 300 reached ECAPA 0.756 (voice
+match better than T047's 0.675) but Whisper WER ~0.32 — still not usable. No
+custom voice ships, no more Piper corpus is requested, and T048–T050 are
+blocked. A future Supertonic 3 gate must prove cloning or fine-tuning first.
+
 **Verdict: gate missed on training quality.** The exported voice loads on the
 phone, runs at RTF 0.059 and matches the target timbre, but a 25-minute corpus
 does not produce reliably intelligible Ukrainian on novel sentences. Export,

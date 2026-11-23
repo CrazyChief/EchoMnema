@@ -157,7 +157,12 @@ Every hard part of this app is a C/C++ runtime: ONNX TTS, llama.cpp. In Flutter/
 
 **D7 — iPhone first: capability is gated by measured memory, not by model marketing.** *(new)* No engine enters the manifest without a measured resident footprint and a `ramClass`; no feature is exposed on a device class where it cannot run. This rule is what rejected ZONOS3-Mini and demoted Gemma 4 E2B, and it will govern every future model swap.
 
-**D8 — Voice cloning is a two-machine workflow.** Training happens on the Mac (Piper VITS fine-tune); the phone only runs inference on a 60–80 MB ONNX. This keeps the riskiest capability entirely outside the iOS binary.
+**D8 — Voice cloning is a two-machine workflow — DEFERRED 2026-11-23.** The
+Piper VITS fine-tune path was built and measured, but the owner rejected its
+Ukrainian quality for narration (T047: 7/10 novel sentences at 25 min; T048
+owner probe ~0.32 WER at 15 min). No custom voice ships. The next candidate is
+Supertonic 3, but its archived public material exposes preset styles only; a new
+desktop gate must prove cloning or fine-tuning before T048–T050 resume.
 
 ---
 
@@ -165,7 +170,7 @@ Every hard part of this app is a C/C++ runtime: ONNX TTS, llama.cpp. In Flutter/
 
 | ID | Risk | Severity | Mitigation |
 |---|---|---|---|
-| **RK1** | **Custom-voice quality.** Zero-shot on-device cloning is impossible (measured, §2.2b). The deliverable path is a Piper fine-tune, which needs 20–30 min of clean speech and gives recognisable, not identical, timbre | **Medium** | Gate G6 in T047 (fine-tune + export + load on device) is a *desktop* gate — failure costs nothing on iOS. Preset voices always ship. Corpus capture and ONNX import (T048/T049) are useful even if training quality disappoints |
+| **RK1** | **Custom-voice quality — realised.** Zero-shot on-device cloning is impossible (§2.2b). The Piper fine-tune path was built and missed the owner's quality bar; Supertonic 3 has no public cloning/fine-tune recipe yet | **High** | **Custom voice deferred 2026-11-23.** Preset voices ship; T048–T050 blocked, T053 does not depend on them. Re-open only after a Supertonic 3 feasibility gate |
 | RK2 | Memory: LLM + TTS + audio buffers on a 6 GB iPhone | **High** | `ramClass` gating (§2.3b), 0.6 B tier, `didReceiveMemoryWarning` unload, never both engines hot for long; measured in T053 |
 | RK3 | Supertonic 3 is archived | Medium | Pin the revision; Piper fallback implemented first (T033); manifest swaps engines without app change |
 | RK4 | 7-day profile expiry interrupts a long book | Medium | SideStore refresh; position persisted every sentence; ops doc states a lapsed profile blocks launch |
@@ -184,7 +189,7 @@ Every hard part of this app is a C/C++ runtime: ONNX TTS, llama.cpp. In Flutter/
 3. Reading is English → Ukrainian (or English → English) primarily; source/target stay configurable per book.
 4. One device family: iPhone (iPad layout is a bonus).
 5. Voice work is for **the owner's own voice**; all training input is his own recording.
-6. The owner has a Mac available for the one-time fine-tune — otherwise R2 degrades to preset voices (and that is stated in the UI, not discovered later).
+6. The owner has a Mac. The one-time Piper fine-tune was tried and rejected on Ukrainian quality; custom voice is deferred, so R2/R6 are not in this release.
 
 ---
 
@@ -193,7 +198,7 @@ Every hard part of this app is a C/C++ runtime: ONNX TTS, llama.cpp. In Flutter/
 | # | Question | Outcome |
 |---|---|---|
 | **Q1** | TTS engine of record | **Supertonic 3 primary, Piper fallback** — unchanged; both fit, both ship in P4 |
-| **Q2** | Voice cloning | **ZONOS3-Mini rejected by the owner** (does not fit an iPhone — confirmed by measurement, §2.2b). Replaced by the **train-on-Mac / infer-on-phone** Piper path (§2.2c, D8). Gate G6 in T047 |
+| **Q2** | Voice cloning | **Deferred 2026-11-23.** ZONOS3-Mini rejected (does not fit, §2.2b). Piper train-on-Mac path built; owner rejected Ukrainian quality. Supertonic 3 cloning/fine-tune unproven — new desktop gate required before T048–T050 |
 | **Q3** | Translation default | **Apple by default, Qwen3-1.7B for promptable translation**, quality tier RAM-gated. TranslateGemma 4B vs **Gemma 4 E2B** is decided by measurement in T046 — E2B is 3.27 GB, so it is a tier, not a default |
 
 ---

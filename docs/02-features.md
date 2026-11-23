@@ -250,7 +250,12 @@ Every feature below is independently shippable and decomposed into atomic tasks 
 
 ---
 
-## F14 — Custom voice (record → train → import)
+## F14 — Custom voice (record → train → import) — DEFERRED 2026-11-23
+
+**Status: not shipped.** The owner rejected Piper's Ukrainian narration quality
+(T047 7/10; T048 owner probe ~0.32 WER). T048–T050 are blocked pending a new
+Supertonic 3 cloning/fine-tune feasibility gate. Preset voices only. The text
+below records the old Piper design; do not implement it.
 
 **What.** Turn the owner's own voice into a narrating voice: the app records a training corpus, exports it, and imports the resulting fine-tuned VITS ONNX. R2/R6 are satisfied by a **two-machine workflow**, because zero-shot on-device cloning is not deliverable on an iPhone — measured in `00-analysis.md` §2.2b: ZONOS3-Mini needs 2.7–6.6 GB of runtime assets (codec alone is 2.1 GB, the cloning encoder 3.8 GB) alongside the translator, which does not fit. Rejected by the owner, on measurement.
 
@@ -315,11 +320,11 @@ Full detail in `03-design-spec.md`. Acceptance summary: no hardcoded colours/spa
 | R | F | Tasks |
 |---|---|---|
 | R1 import | F1, F2 | T009–T016 |
-| R2 custom voice | F14 | T047–T050 |
+| R2 custom voice | F14 | **deferred** (T047 evidence only; T048–T050 blocked) |
 | R3 TTS reads | F9, F10 | T031–T038 |
 | R4 translate + read | F11, F12 | T039–T046 |
 | R5 download models | F8 | T032, T051 |
-| R6 upload/import trained voice | F14 | T048, T049 |
+| R6 upload/import trained voice | F14 | **deferred** (T048–T050 blocked) |
 | R7 gallery | F3, F4 | T017, T023, T024 |
 | R8 categorize/tag | F5, F6 | T019, T020 |
 | R9 filter | F7 | T021, T022 |

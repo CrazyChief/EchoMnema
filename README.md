@@ -45,7 +45,7 @@ Rejected on evidence: **ZONOS3-Mini** (does not fit — measured), XTTS-v2, Chat
 Full reasoning in `docs/00-analysis.md` §6. These are settled; changing one is a manifest edit, not a rewrite.
 
 1. **TTS engine of record** — Supertonic 3 primary, Piper always wired as fallback (Supertonic's repo is archived: quality now, no future fixes, and the fallback exists).
-2. **Voice** — no zero-shot cloning on device. **Record → train on the Mac → import the ONNX.** The risk moves off iOS entirely; T047 is the desktop gate, and a failed gate costs the app nothing.
+2. **Voice** — **custom voice deferred 2026-11-23.** Piper record → train → ONNX import was built and rejected on Ukrainian quality; Supertonic 3 cloning/fine-tune is unproven. Preset voices ship.
 3. **Translation default** — Apple for instant plain translation, Qwen3-1.7B for promptable context-aware work, and one RAM-gated quality tier chosen by T046's measurements.
 
 ---
@@ -62,7 +62,7 @@ Full reasoning in `docs/00-analysis.md` §6. These are settled; changing one is 
 | P3 Reader | 025–030 | Tappable sentences, highlight, autoscroll, exact resume |
 | P4 TTS & playback | 031–038 | Gapless narration in en + uk, background audio |
 | P5 Translation | 039–046 | Translate ahead, speak the translation, cursor follows |
-| P6 Custom voice | 047–050 | Desktop fine-tune gate, corpus capture, ONNX import, fallback |
+| P6 Custom voice | 047–050 | **Deferred 2026-11-23** — desktop gate done, quality rejected; T048–T050 blocked |
 | P7 Ops & polish | 051–055 | Settings, storage, performance, sideloading, acceptance |
 
 ---

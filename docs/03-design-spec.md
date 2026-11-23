@@ -246,7 +246,10 @@ Composition contracts, not mockups. Each screen has one job, explicit recovery s
 
 **5.6 Model manager** — compatible models first (filtered by device **RAM class** and installed state) → name, kind, size, RAM class, installed state → activate/delete → "Show all". Licence text before download. Rows expose progress, cancel, resume, retry. Checksum mismatch deletes the file and gives an explicit verification error. Deleting the active model requires choosing a replacement. Target languages are limited to the **intersection** of translation and the active TTS model (RK7).
 
-**5.7 Voice studio** — *(supersedes the reference's "Voice capture" screen; see §9)* — three honest steps, because zero-shot on-device cloning is not deliverable on an iPhone (measured in `00-analysis.md` §2.2b):
+**5.7 Voice studio — DEFERRED 2026-11-23.** Do not ship this screen. The Piper
+corpus/export path was built and rejected on Ukrainian quality; Supertonic 3
+cloning/fine-tune is unproven. The blueprint below is retained for a future gate
+only. *(Supersedes the reference's "Voice capture" screen; see §9.)*
 
 1. **Record a corpus** — fixed passage prompts in the app, 20–30 minutes across several sessions, saved as clean mono WAV under `Voices/<id>/corpus/`. Progress is visible and resumable, because this is a chore that spans days.
 2. **Export for training** — one tap produces a ZIP (audio + `metadata.csv` in Piper's `wav|text` format) shared through Files/AirDrop to the Mac.
@@ -345,7 +348,7 @@ Recorded rather than silently reconciled, because a spec that quietly disagrees 
 | 1 | `accentForeground` on `accent` | "approximately 7.4:1" | **6.08:1** computed (`#10B981` on `#12291F`). AA for normal text, not 7:1 — `accent` must not carry small critical text |
 | 2 | Black on `emeraldDim` | "5.6:1" | **4.82:1** computed. AA by a 0.3 margin — pressed-primary labels stay ≥ 15 pt semibold |
 | 3 | Contrast provenance | "carried forward… not a claim of a new audit" | Ratios in §2.1 were computed with the WCAG 2.x relative-luminance formula during this rework |
-| 4 | §5.7 Voice capture | 15–30 s clip → on-device clone | **Superseded.** No zero-shot cloning model with Ukrainian fits an iPhone (`00-analysis.md` §2.2b). Re-specified as Voice studio: corpus → Mac training → ONNX import |
+| 4 | §5.7 Voice capture | 15–30 s clip → on-device clone | **Superseded, then deferred 2026-11-23.** No zero-shot model fits (`00-analysis.md` §2.2b); Piper corpus → ONNX import rejected on Ukrainian quality. Voice studio is not shipped pending a Supertonic 3 gate |
 | 5 | §09 "open constraint" callout | cloning "not yet proven" | Settled as *not possible on device*; the residual risk moved from inference to training quality (RK1) |
 | 6 | Relative doc links | `00-analysis.md` etc. resolve next to `design/` | Docs live in `docs/`; correct targets are `../docs/*.md`. Left unfixed in the reference to keep it a faithful artifact |
 

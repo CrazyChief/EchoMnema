@@ -6,7 +6,7 @@ Parent: [AGENTS.md](../../AGENTS.md)
 
 - Model sizes are measured, never estimated: `bytes` come from the Hugging Face API. `ramClass` must be justified by the RAM envelope in [`00-analysis.md`](../00-analysis.md) §2.3b. Sources: §7.
 - `models.json` schema (T032): `id, kind, displayName, version, url, bytes, sha256, ramClass, license, licenseURL, files[]`.
-- Settled decisions ([`README.md`](../../README.md) › Decisions taken, `00-analysis.md` §6): Supertonic 3 primary TTS with Piper fallback; no zero-shot cloning on device (train on the Mac, import ONNX); Apple Translation by default, Qwen3-1.7B for promptable translation, one RAM-gated quality tier chosen by T046.
+- Settled decisions ([`README.md`](../../README.md) › Decisions taken, `00-analysis.md` §6): Supertonic 3 primary TTS with Piper fallback; **custom voice deferred 2026-11-23** (Piper quality rejected by the owner; Supertonic 3 cloning/fine-tune unproven); Apple Translation by default, Qwen3-1.7B for promptable translation, one RAM-gated quality tier chosen by T046.
 - Changing a settled decision is a manifest edit across `README.md`, `docs/` and the affected tasks — not a local substitution.
 
 ## Requirements
@@ -21,7 +21,7 @@ Parent: [AGENTS.md](../../AGENTS.md)
 
 ## Out of scope
 
-DRM removal · OCR for scanned PDFs · on-device zero-shot voice cloning · sync, accounts, cloud, sharing, analytics, telemetry · App Store/paid-account features (push, TestFlight) · TTS outside the model's 31 languages.
+DRM removal · OCR for scanned PDFs · **custom voice cloning/fine-tuning (deferred 2026-11-23)** · on-device zero-shot voice cloning · sync, accounts, cloud, sharing, analytics, telemetry · App Store/paid-account features (push, TestFlight) · TTS outside the model's 31 languages.
 
 ## Doc ownership
 
