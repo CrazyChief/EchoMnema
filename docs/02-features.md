@@ -315,6 +315,70 @@ Full detail in `03-design-spec.md`. Acceptance summary: no hardcoded colours/spa
 
 ---
 
+## F17 — Page structure, running heads and PDF chaptering
+
+**What.** Pages become structure, not scenery: a PDF's pages survive extraction, running heads and page numbers stop reaching the reader, and chapters come from the document's own outline where it has one. Field report 2026-11-23 — the owner hears page numbers recited and sees one unbroken text flow.
+
+**Rules.**
+- `Paragraph` carries an optional `page`. Old `text.json` files decode with `page = nil` and keep working; adding pages to an existing import is a re-extraction, never a migration guess.
+- Page is a display projection ("Page 42 of 380" / "Стор. 42 із 380"). Position identity stays the sentence: `ReadingPosition` and `ProgressStore` never gain a page cursor.
+- A line in the top or bottom band of a page is dropped when it is only a number (arabic or roman), matches a page-number shape, repeats in that band across at least three pages, or equals that page's own number. Body lines are never dropped by band rules.
+- Chapters come from `PDFDocument.outlineRoot` first, from a heading heuristic second, and from nowhere third — a PDF with no detectable structure imports as one chapter and the import report says so. Boundaries are never inferred from paragraph length.
+- A book without pages shows no page label at all rather than "0 of 0".
+
+**Acceptance.** `48 законів влади.pdf` and the technical-analysis PDF contain no page-number-only paragraph and narrate three pages across a chapter break without a header or footer; the technical-analysis PDF shows at least five chapters matching its printed contents; a two-page PDF keeps all its text.
+
+**Edge cases.** Alternating verso/recto heads ("Розділ 3" / "Частина II"); a footer that repeats the chapter title; a wrapped word straddling a page boundary; sentence IDs must stay stable across re-extraction or saved positions break.
+
+Known gaps (scanned PDFs, decorative headings) are tracked in [`10-future-improvements.md`](10-future-improvements.md) as FI-04 and FI-07.
+
+**Tasks.** T062 · T063 · T064
+
+---
+
+## F18 — Narration text normalisation
+
+**What.** The text handed to a TTS engine is speech-ready, not extraction-ready: words broken by line-wrap hyphenation are joined, and Ukrainian numbers are spelled out. Field report 2026-11-23 — "сво- їм" produces a micro-pause, and digits are unreadable to Supertonic 3.
+
+**Rules.**
+- De-hyphenation happens where line boundaries are known (PDF and TXT extraction), with a pre-synthesis guard for text already on disk.
+- Four things are never de-hyphenated: em/en dashes and post-whitespace dashes (dialogue), hyphens between digits, hyphens before uppercase letters, and hyphens inside a joined word.
+- Numbers are spelled for `uk` only; every other language passes through unchanged. Cardinals, decimals and scale-noun agreement are in scope; ordinals, currency, clock times and ranges are documented gaps.
+- Normalisation runs **before** the audio cache key is computed, so a cached file always matches what was spoken. Changing the rule is allowed to invalidate the cache.
+- Nothing in this stage changes sentence segmentation or sentence count: one sentence in, one sentence out.
+
+**Acceptance.** `сво- їм` is narrated as one word; `61` → "шістдесят один", `4389` → "чотири тисячі триста вісімдесят девʼять" on device with Supertonic 3; `COVID-19` and English books are unchanged; the second play of a sentence is served from cache.
+
+**Edge cases.** Soft hyphens (U+00AD) and non-breaking hyphens (U+2011); `Київ-Могилянська` and `ISO-8859`; feminine numerals ("2 книги" → "дві книги"); leading zeros.
+
+Known gaps (ordinals, currency, times, ranges, full gender agreement) are tracked in [`10-future-improvements.md`](10-future-improvements.md) as FI-01.
+
+**Tasks.** T056 · T057
+
+---
+
+---
+
+## F19 — Paginated reading mode (page flip)
+
+**What.** A reader mode where one screen of text is one page, turned by tap or swipe, counted as `n / M`, and turned automatically while narration plays. Owner decision 2026-11-23: page flip, not page awareness. Roadmap task T065.
+
+**Rules.**
+- Pagination is a projection of the same attributed text the continuous reader renders: same fonts, same spacing, deterministic for a given (chapter, text, page size, type settings). Two runs never disagree.
+- A sentence→page map is built during layout and is the only answer to "which page is this sentence on" — highlight, cursor, narration and progress all read it.
+- Narration turns the page itself when the spoken sentence crosses a boundary, before the highlight lands.
+- Repagination (type change, rotation, Dynamic Type) anchors the first visible sentence, never the page number.
+- `n / M` is a screen page; a printed page from F17 is shown separately and labelled. The two are never merged or substituted (print-faithful pagination is FI-03).
+- Reduce Motion gets an instant page change with no slide; the default reader mode stays continuous.
+
+**Acceptance.** Page count and page breaks are identical across relaunch for the same type settings; concatenating every page's text equals the chapter's text; narration crosses three boundaries with the highlight always on screen; 30 consecutive turns hold 60 fps on the iPhone 14.
+
+**Edge cases.** A token longer than the line (URL, ISBN) must wrap, not clip; the last page of a chapter turns into the next chapter; interleaved translations change measured height and must be part of layout.
+
+**Tasks.** T065
+
+---
+
 ## Traceability (R → F → T)
 
 | R | F | Tasks |
@@ -334,4 +398,12 @@ Full detail in `03-design-spec.md`. Acceptance summary: no hardcoded colours/spa
 | R15/R16 design | F15 | T002–T006 |
 | R17 TTS en+uk | F9 | T031, T033 |
 | R18 translation model | F11 | T039, T040, T046 |
+| R19 pages | F17 | T062 |
+| R20 running heads + PDF chapters | F17 | T063, T064 |
+| R21 narration text normalisation | F18 | T056, T057 |
+| R22 translation window bound | F11, F12 | T058 |
+| R23 search visible without discovery | F7 | T059 |
+| R24 import as a header affordance | F1 | T060 |
+| R25 player bar clear of the tab bar | F10 | T061 |
+| R26 page-flip reading mode | F19 | T065 |
 | (enabler) import/read UI | F2, Reader | T025–T030 |

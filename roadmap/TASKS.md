@@ -1,4 +1,4 @@
-# Roadmap — 55 tasks
+# Roadmap — 65 tasks
 
 Each task is one focused work session: a single objective, the files it touches, numbered steps, and verification you can actually run. Tasks are deliberately small enough that a model with no context beyond its own task file can complete one without guessing.
 
@@ -18,8 +18,11 @@ Each task is one focused work session: a single objective, the files it touches,
 | P3 — Reader | 025–030 | 6 |
 | P4 — TTS & playback | 031–038 | 8 |
 | P5 — Translation | 039–046 | 8 |
-| P6 — Custom voice | 047–050 | 4 |
+| P6 — Custom voice | 047–050 | 4 (deferred) |
 | P7 — Ops & polish | 051–055 | 5 |
+| P8 — Narration quality | 056–058 | 3 |
+| P9 — Library and player chrome | 059–061 | 3 |
+| P10 — Pages and PDF structure | 062–065 | 4 |
 
 ---
 
@@ -45,20 +48,20 @@ Each task is one focused work session: a single objective, the files it touches,
 | [011](011-txt-importer.md) | Implement the TXT importer | 009, 010 | 016 |
 | [012](012-epub-importer.md) | Implement the EPUB importer (EPUB 2 + 3) | 009, 010 | 016 |
 | [013](013-fb2-importer.md) | Implement the FB2 importer | 009, 010 | 016 |
-| [014](014-pdf-importer.md) | Implement the PDF importer with scanned-PDF detection | 009 | 016 |
+| [014](014-pdf-importer.md) | Implement the PDF importer with scanned-PDF detection | 009 | 016, 062 |
 | [015](015-sentence-segmenter.md) | Implement the en/uk sentence segmenter | 009 | 016 |
-| [016](016-import-service.md) | Wire the import pipeline end to end | 011, 012, 013, 014, 015 | 017, 025, 054 |
+| [016](016-import-service.md) | Wire the import pipeline end to end | 011, 012, 013, 014, 015 | 017, 025, 054, 056, 062 |
 
 ## P2 — Library UI
 
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
-| [017](017-library-grid.md) | Build the library grid with generated covers | 016 | 018, 023, 024 |
+| [017](017-library-grid.md) | Build the library grid with generated covers | 016 | 018, 023, 024, 060 |
 | [018](018-metadata-editor.md) | Add the book detail screen and metadata editor | 017 | 019, 020 |
 | [019](019-categories-crud.md) | Categories: create, rename, reorder, assign | 018 | 021 |
 | [020](020-tags-crud.md) | Tags with inline creation and autocomplete | 018 | 021 |
 | [021](021-filter-bar.md) | Compose category × tag × completion filters | 019, 020 | 022 |
-| [022](022-library-search.md) | Search across title, author, tags, category | 021 | — |
+| [022](022-library-search.md) | Search across title, author, tags, category | 021 | 059 |
 | [023](023-sort-and-recent.md) | Sorting and "continue listening" surface | 017 | — |
 | [024](024-library-states.md) | Empty, loading, error and toast states | 017 | — |
 
@@ -68,10 +71,10 @@ Each task is one focused work session: a single objective, the files it touches,
 |---|---|---|---|
 | [025](025-reader-view.md) | Render a chapter as tappable, highlightable sentences | 016 | 026, 027, 029 |
 | [026](026-chapter-navigation.md) | Chapter list, next/previous chapter, jump | 025 | 028 |
-| [027](027-highlight-and-autoscroll.md) | Active-sentence highlight, autoscroll, follow mode | 025 | 028, 030 |
+| [027](027-highlight-and-autoscroll.md) | Active-sentence highlight, autoscroll, follow mode | 025 | 028, 030, 065 |
 | [028](028-progress-resume.md) | Persist and resume exact position | 026, 027, 030 | — |
-| [029](029-typography-controls.md) | Reading typography controls | 025 | — |
-| [030](030-read-along-pairing.md) | Pair audio position with the sentence model | 027 | 031 |
+| [029](029-typography-controls.md) | Reading typography controls | 025 | 065 |
+| [030](030-read-along-pairing.md) | Pair audio position with the sentence model | 027 | 028, 031 |
 
 ## P4 — TTS & playback
 
@@ -82,7 +85,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | [033](033-piper-engine.md) | Implement the Piper/sherpa-onnx TTS engine (uk + en) | 032 | 034, 038, 047 |
 | [034](034-synthesis-queue.md) | Sentence queue: chunking, prefetch, cancellation, cache | 033 | 035, 045 |
 | [035](035-audio-graph.md) | Gapless audio graph and the transport | 034 | 036, 037 |
-| [036](036-now-playing.md) | Background audio, the Now Playing sheet and remote commands | 035 | — |
+| [036](036-now-playing.md) | Background audio, the Now Playing sheet and remote commands | 035 | 061 |
 | [037](037-rate-and-voice.md) | Speaking rate and voice selection | 035 | 038, 051 |
 | [038](038-supertonic-engine.md) | Implement the Supertonic 3 engine (primary TTS) | 033, 037 | — |
 
@@ -96,7 +99,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | [042](042-translation-prefetcher.md) | Lookahead prefetcher with priorities and cancellation | 041 | 043, 044 |
 | [043](043-translation-cache.md) | Persistent translation cache | 042 | 052 |
 | [044](044-display-modes.md) | Translation display modes and the translate toggle | 042 | 045, 051 |
-| [045](045-translate-and-speak.md) | Integrate translation into the narration pipeline | 034, 044 | 046, 053 |
+| [045](045-translate-and-speak.md) | Integrate translation into the narration pipeline | 034, 044 | 046, 053, 058 |
 | [046](046-quality-bakeoff.md) | Bake off the translation engines with numbers | 045 | — |
 
 ## P6 — Custom voice
@@ -104,8 +107,8 @@ Each task is one focused work session: a single objective, the files it touches,
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
 | [047](047-voice-finetune-gate.md) | GATE (desktop): fine-tune a Piper voice and load it on the device | 033 | 048 |
-| [048](048-voice-corpus-capture.md) | Corpus capture and export for training — blocked/deferred | 047 | — |
-| [049](049-custom-voice-import.md) | Import a trained ONNX voice and expose it to TTS — blocked/deferred | 048 | — |
+| [048](048-voice-corpus-capture.md) | Corpus capture and export for training — blocked/deferred | 047 | 049 |
+| [049](049-custom-voice-import.md) | Import a trained ONNX voice and expose it to TTS — blocked/deferred | 048 | 050 |
 | [050](050-custom-voice-e2e.md) | End-to-end custom narration and graceful fallback — blocked/deferred | 049 | — |
 
 ## P7 — Ops & polish
@@ -113,12 +116,88 @@ Each task is one focused work session: a single objective, the files it touches,
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
 | [051](051-settings-screen.md) | Build the settings screen | 032, 037, 044 | 052, 055 |
-| [052](052-storage-manager.md) | Storage accounting and cache purges | 043, 051 | — |
-| [053](053-performance-pass.md) | Performance and memory pass on device | 045 | — |
+| [052](052-storage-manager.md) | Storage accounting and cache purges | 043, 051 | 053, 055 |
+| [053](053-performance-pass.md) | Performance and memory pass on device | 045, 052, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065 | 055 |
 | [054](054-sideload-ops.md) | IPA export and sideloading workflow | 016 | 055 |
-| [055](055-acceptance-walkthrough.md) | Acceptance walkthrough: every requirement verified | 051, 054 | — |
+| [055](055-acceptance-walkthrough.md) | Acceptance walkthrough: every requirement verified | 051, 052, 053, 054, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065 | — |
 
-**P6 status 2026-11-23:** 047 done as a historical desktop gate; **048–050 blocked/deferred**. 053 no longer waits for 050.
+**P6 status 2026-11-23:** 047 done as a historical desktop gate; **048–050 blocked/deferred**. 053 no longer waits for 050 — it now waits on the P8–P10 field fixes instead, so performance is measured on the fixed build.
+
+## P8 — Narration quality
+
+| # | Task | Depends on | Unblocks |
+|---|---|---|---|
+| [056](056-hyphen-wrapped-words.md) | Join words split across a line break | 016 | 053, 055, 057 |
+| [057](057-ukrainian-number-words.md) | Speak Ukrainian numbers as words | 056 | 053, 055 |
+| [058](058-translation-window.md) | Translate only the reading window, never the chapter | 045 | 053, 055 |
+
+## P9 — Library and player chrome
+
+| # | Task | Depends on | Unblocks |
+|---|---|---|---|
+| [059](059-search-field-visible.md) | Make the library search field visible without discovery | 022 | 053, 055 |
+| [060](060-import-fab.md) | Move import into the header as a floating action button | 017 | 053, 055, 061 |
+| [061](061-mini-player-docked.md) | Dock the mini player above the tab bar and let it be dismissed | 036, 060 | 053, 055 |
+
+## P10 — Pages and PDF structure
+
+| # | Task | Depends on | Unblocks |
+|---|---|---|---|
+| [062](062-page-model.md) | Make pages first-class: persist them and surface them | 014, 016 | 053, 055, 063, 064, 065 |
+| [063](063-strip-running-heads.md) | Remove running heads, footers and page numbers by page zone | 062 | 053, 055 |
+| [064](064-pdf-chapters.md) | Detect real chapters in a PDF | 062 | 053, 055 |
+| [065](065-paginated-reader.md) | Add a paginated reading mode with page turning | 062, 027, 029 | 053, 055 |
+
+---
+
+## Field fixes (2026-11-23)
+
+Nine tasks from listening to real Ukrainian books on the owner's iPhone 14 (iOS 27.2.1). Each one names the cause in the code, not just the symptom — the diagnosis was done before the task was written:
+
+| Reported | Cause | Task |
+|---|---|---|
+| No pages; one continuous spread of text | `PdfImporter` drops `0..<pdf.pageCount` after extraction; `Paragraph` has no page. Owner chose **page flip**, so the model (062) is followed by a paginated mode (065) | 062, 065 |
+| Running heads and page numbers are narrated | `repeatedLines` only drops lines appearing on >60 % of pages; page numbers are unique per page | 063 |
+| No chapters in PDFs | `PdfImporter` emits one chapter titled after the filename | 064 |
+| Search invisible until you tap where it is | `LibrarySearchField` is `Color.clear.frame(height: 0)` + `.searchable`; iOS 26+ collapses that anchor | 059 |
+| Import button eats the bottom of the screen | full-width `ImportButton` in a bottom `VStack` | 060 |
+| Player bar covers the tab bar | `.safeAreaInset(edge: .bottom)` on the `TabView`; iOS 26+ floats the tab bar over content | 061 |
+| Micro-pause inside `сво- їм` | PDF line join keeps the wrap hyphen | 056 |
+| Digits read badly (Supertonic 3, `uk`) | no number-to-words stage before synthesis | 057 |
+| Translation translates the whole document | `ReaderView` awaits `prefetcher.awaitNext` for every sentence of the chapter, and a PDF is one chapter | 058 |
+
+Order matters here: 062 gates 063, 064 and 065 (you cannot strip a band, split chapters or paginate without pages), and 060 gates 061 (the bar takes the slot the import button frees). 053 and 055 wait for all ten.
+
+**Decisions (2026-11-23, owner):** reading is **page-flip**, not page-awareness (062 model + 065 mode) · numbers cover cardinals, decimals, scale pluralisation and the `одна/дві` suffix heuristic only · **EPUB/FB2 stay untouched** until a file misbehaves · every deferral is logged, dated, in [`../docs/10-future-improvements.md`](../docs/10-future-improvements.md).
+
+---
+
+## Execution order (from 2026-11-24)
+
+Numeric order is not execution order: 056–065 are field fixes that must land **before** the performance and acceptance gates. Follow this sequence, one task per session, one commit per task.
+
+**Stage 1 — narration correctness** (no schema change, ships in one build each)
+1. **056** hyphen-wrapped words — first, because it changes extraction, and 063/064 will re-extract later against it
+2. **057** Ukrainian number words (needs 056's normaliser)
+3. **058** translation window — independent, smallest fix in the set
+
+**Stage 2 — chrome** (independent of the data model)
+4. **059** search visible
+5. **060** import FAB
+6. **061** mini player docked (needs the slot 060 frees)
+
+**Stage 3 — structure**
+7. **062** page model — the only schema change; after it, re-extract the PDFs once so pages exist
+8. **063** running heads
+9. **064** PDF chapters — then **one** re-import pass over `debug/books` validates 056 + 063 + 064 together
+10. **065** paginated reader (needs 062; the mode is opt-in, continuous stays the default)
+
+**Stage 4 — ops**
+11. **051** settings · 12. **052** storage · 13. **053** performance pass (measures the fixed build) · 14. **055** acceptance walkthrough
+
+**Parallel at any point:** **054** (sideload docs) is documentation only. **047** is already done; **048–050** stay blocked — do not start them.
+
+Why the gates: 062 blocks 063, 064 and 065 (no pages, no bands or pagination) · 060 blocks 061 · 053 and 055 depend on every fix, so performance and acceptance are measured on the build the owner actually hears.
 
 ---
 
@@ -152,6 +231,13 @@ The shortest chain that determines when a book can be listened to end to end:
 041 prompt builder
 042 prefetcher
 045 translate + speak
+056 hyphen-wrapped words
+057 Ukrainian number words
+058 translation window
+062 pages
+063 running heads
+064 PDF chapters
+065 paginated reader
 053 performance pass
 055 acceptance
 ```
@@ -167,11 +253,12 @@ Everything else either feeds this chain or can run in parallel:
 
 ## Definition of done (project level)
 
-1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R18, **including the five-dimension design review**.
+1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R26, **including the five-dimension design review**.
 2. A CP1251 Ukrainian novel is imported, translated to English (or read directly), and listened to for 30 minutes with the screen locked, resuming exactly where it stopped after a force-quit.
 3. The app reinstalls and re-signs on the owner's iPhone by following `docs/08-install-and-refresh.md` alone.
 4. Every model in `models.json` carries a `ramClass` that task 053 confirmed by measurement — no capability is offered on a device class where it does not fit.
 5. `Scripts/design-lint.sh` (task 004) is a build phase and passes on a clean build.
+6. Every deliberate deferral has a dated entry in [`../docs/10-future-improvements.md`](../docs/10-future-improvements.md) — no deferral lives only in a commit message or a task note.
 
 ---
 
