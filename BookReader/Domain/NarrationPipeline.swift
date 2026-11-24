@@ -170,7 +170,17 @@ actor NarrationPipeline {
             await prefetcher.start(chapter, at: sentence.id, context: context)
             translatedChapter = sentence.id.chapter
         }
-        return try await prefetcher.awaitNext(sentence.id)
+        do {
+            return try await prefetcher.awaitNext(sentence.id)
+        } catch is CancellationError {
+            // Cancellation is a pause or a seek, never a reason to speak.
+            throw CancellationError()
+        } catch {
+            // A model that answers with nothing (T046 measured one empty answer
+            // in twenty for Qwen3-1.7B en → uk) must not end the session: speak
+            // the source sentence and keep the audio flowing.
+            return sentence.text
+        }
     }
 
     private func awaitPrepared(_ index: Int) async throws {

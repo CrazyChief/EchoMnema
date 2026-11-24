@@ -22,11 +22,31 @@ final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
     let model: ModelEntry
     let installed: InstalledModel
     private let runner: LlamaRunner
+    private var memoryWarningToken: NSObjectProtocol?
 
     init(model: ModelEntry, installed: InstalledModel, runner: LlamaRunner = LlamaRunner()) {
         self.model = model
         self.installed = installed
         self.runner = runner
+        // The language model is the largest thing this process holds; a memory
+        // warning must free it before the OS kills the app. `translate` reloads
+        // lazily, so narration continues after the warning instead of failing.
+        // Off the posting thread: `unload` drains the runner's serial queue.
+        memoryWarningToken = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            DispatchQueue.global(qos: .userInitiated).async {
+                self?.unload()
+            }
+        }
+    }
+
+    deinit {
+        if let token = memoryWarningToken {
+            NotificationCenter.default.removeObserver(token)
+        }
     }
 
     var isLoaded: Bool { runner.isLoaded }

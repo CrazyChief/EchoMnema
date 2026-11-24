@@ -217,12 +217,25 @@ Parameters (tunable in Settings, defaults):
 | Max cache audio | 500 MB | LRU purge |
 | Audio format | 24 kHz mono PCM in memory, WAV on disk | TTS native rate |
 
-Performance targets (verified in T053, not aspirations):
+Performance targets — **measured on an iPhone 14 in T053; numbers, method and
+the twenty-minute runs are in [`07-performance.md`](07-performance.md)**:
 
-- First audio after tapping Play: **< 1.5 s** warm, < 4 s cold (model load)
-- No audible gap between sentences (< 20 ms)
-- Translation lag never causes a pause after the first 30 s of playback
-- Steady-state memory: ≤ 1.9 GB with Qwen3-1.7B + Supertonic on an 8 GB device; ≤ 1.1 GB with Qwen3-0.6B + Piper on a 6 GB device (`00-analysis.md` §2.3b)
+- First audio after tapping Play: **0.000 s warm** (both engines — buffers are
+  already scheduled) and **Piper 1.85–2.02 s / Supertonic 3.57–4.22 s cold**.
+  Cold is model load plus the two buffered sentences the graph requires before
+  it starts. A translated session with the on-device LLM is **30–39 s cold**
+  (1 GB model load, a one-time 12 s first inference, the first translated
+  window) and 0.000 s warm; the fix is prefetch-on-open, not a faster cold path.
+- No audible gap between sentences: the shipping 6 GB stack produced **1.16 s
+  of silence in twenty minutes over 288 boundaries** (mean 4 ms, worst 53 ms
+  which is the callback’s sampling error, zero stalls > 200 ms).
+- Translation lag never causes a pause after the first 30 s of playback:
+  translation costs **11–52 %** of the speaking time, so the 12-sentence
+  lookahead fills instead of draining. Supertonic + 1.7B on a 6 GB phone is the
+  exception (29 stalls in twenty minutes) and stays hidden on that device.
+- Steady-state memory: **1 820 MB** with Qwen3-1.7B + Supertonic and
+  **1 078 MB** with Qwen3-0.6B + Piper — both inside the envelope in
+  `00-analysis.md` §2.3b, measured with the audio buffer alive.
 
 ## 6. Engine protocols (the seams that de-risk the project)
 
