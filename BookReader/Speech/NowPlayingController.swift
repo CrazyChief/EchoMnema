@@ -54,6 +54,12 @@ final class NowPlayingController: ObservableObject {
     @Published private(set) var snapshot = Snapshot()
     /// Non-fatal narration notice, surfaced as a toast by the root and the sheet.
     @Published private(set) var toastMessage: String?
+    /// Hides the mini player without touching the session. View state, so a
+    /// tab switch keeps it and a relaunch starts with the bar visible.
+    @Published private(set) var isMiniPlayerDismissed = false
+
+    func dismissMiniPlayer() { isMiniPlayerDismissed = true }
+    func showMiniPlayer() { isMiniPlayerDismissed = false }
 
     func dismissToast() { toastMessage = nil }
 
@@ -125,6 +131,7 @@ final class NowPlayingController: ObservableObject {
         beginToken += 1
         let token = beginToken
         teardown(commitProgress: !force)
+        isMiniPlayerDismissed = false
         pendingStart = (book, context, sentence)
         snapshot = Snapshot()
         snapshot.bookID = book.id

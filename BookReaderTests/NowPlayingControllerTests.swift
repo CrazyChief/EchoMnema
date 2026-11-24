@@ -132,6 +132,34 @@ struct NowPlayingControllerTests {
         #expect(controller.snapshot.state == .playing)
     }
 
+    @Test func dismissingMiniPlayerKeepsNarrationRunning() async throws {
+        let harness = try await makeHarness(chapterSentenceCounts: [3])
+        let controller = harness.controller
+
+        controller.remotePlay()
+        await waitUntil { controller.snapshot.state == .playing }
+
+        controller.dismissMiniPlayer()
+        #expect(controller.isMiniPlayerDismissed)
+        #expect(controller.snapshot.state == .playing)
+        #expect(controller.snapshot.hasSession)
+
+        // The same session keeps answering transport while the bar is hidden.
+        controller.remoteNext()
+        #expect(harness.coordinator.cursor?.index == 1)
+        await waitUntil { controller.snapshot.state == .playing }
+        controller.remotePause()
+        #expect(controller.snapshot.state == .paused)
+
+        controller.showMiniPlayer()
+        #expect(!controller.isMiniPlayerDismissed)
+
+        // A new session is not born dismissed.
+        controller.dismissMiniPlayer()
+        controller.start(book: harness.book, context: harness.context, force: true)
+        #expect(!controller.isMiniPlayerDismissed)
+    }
+
     @Test func interruptionResumesOnlyWithShouldResume() async throws {
         let harness = try await makeHarness(chapterSentenceCounts: [3])
         let controller = harness.controller

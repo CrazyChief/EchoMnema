@@ -21,6 +21,7 @@ struct ListeningView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.colors.background.ignoresSafeArea())
         .navigationTitle("Listening")
+        .onAppear(perform: nowPlaying.showMiniPlayer)
         .flxSheet(isPresented: $showingNowPlaying) {
             NowPlayingSheet(controller: nowPlaying)
         }

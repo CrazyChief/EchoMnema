@@ -354,6 +354,30 @@
     .transport { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; justify-content: center; }
     .transport .ui-button { min-width: 96px; }
     .transport .play { min-width: 64px; min-height: 56px; border-radius: var(--radius-full); box-shadow: var(--glow-strong); }
+    .mini-dock { display: grid; gap: var(--space-sm); }
+    .mini-player {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glow);
+    }
+    .mini-cover {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 51px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(145deg, var(--accent), var(--background));
+    }
+    .mini-meta { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
+    .mini-meta strong { overflow: hidden; color: var(--foreground); font-size: var(--text-small); text-overflow: ellipsis; white-space: nowrap; }
+    .mini-meta span { overflow: hidden; color: var(--muted-foreground); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-action { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--foreground); }
+    .mini-action.dismiss { color: var(--muted-foreground); }
+    .mini-action svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    .mini-tabs { display: flex; justify-content: space-around; padding-top: var(--space-sm); color: var(--muted-foreground); font-size: 12px; }
     .empty-sample { padding: var(--space-xxl); background: var(--background); border-radius: var(--radius-lg); text-align: center; }
     .empty-sample p { margin-bottom: var(--space-lg); color: var(--muted-foreground); }
 
@@ -844,6 +868,34 @@ Text(sentence.text)
         </article>
 
         <article class="spec">
+          <h3>Mini player</h3>
+          <p>When a session exists, one compact bar docks above the root tab bar on Library, Listening and Settings. Each tab applies its own bottom inset: iOS 26's floating tab bar lives in each tab's safe area, so insetting the container would draw the bar exactly over the labels.</p>
+          <div class="specimen mini-dock" aria-label="Mini player docked above the tab bar">
+            <div class="mini-player">
+              <span class="mini-cover" aria-hidden="true"></span>
+              <span class="mini-meta">
+                <strong>The Long Sentence</strong>
+                <span>Translating…</span>
+              </span>
+              <span class="mini-action" aria-label="Pause">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+              </span>
+              <span class="mini-action dismiss" aria-label="Dismiss mini player">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </span>
+            </div>
+            <div class="mini-tabs" aria-hidden="true"><span>Library</span><span>Listening</span><span>Settings</span></div>
+          </div>
+          <ul>
+            <li>Cover 34 × 51, title one line, chapter or “Translating…” one line; tapping anywhere else on the bar opens Now Playing.</li>
+            <li>Play/Pause keeps a 44 pt target but stays smaller than the 56 pt Now Playing transport. Glow only while playing.</li>
+            <li>The trailing <code>xmark</code> is 44 pt and dismisses the bar without stopping narration: audio, lock-screen metadata and remote commands continue.</li>
+            <li>The bar returns with a new session, when the Listening tab opens, or when Now Playing opens. It never reappears silently mid-scroll.</li>
+            <li>The Reader keeps its own chapter transport; the docked bar is not repeated there.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
           <h3>Sentence highlight</h3>
           <p>Active text keeps the foreground color over 12% emerald. A small marker may glow strongly; text contrast does not change.</p>
           <ul>
@@ -865,13 +917,13 @@ Text(sentence.text)
         <article class="screen-card">
           <span class="screen-label">ROOT TAB</span>
           <h3>Library</h3>
-          <p><strong>Order:</strong> search and the large Library title, with the import FAB trailing the title → active filter chips → adaptive book grid → mini player when a session exists → root tabs.</p>
+          <p><strong>Order:</strong> search and the large Library title, with the import FAB trailing the title → active filter chips → adaptive book grid → mini player docked above the tab bar when a session exists → root tabs.</p>
           <ul>
             <li>Default sort is recently opened; search covers title, author, tags, and category with case- and diacritic-insensitive matching.</li>
             <li>Import is a 56 pt floating action button; the empty-state import CTA is <code>.secondary</code> so exactly one emerald fill is visible.</li>
             <li>Import supports multiple files with per-file progress and failures.</li>
             <li>Empty, importing, filtered-empty, and per-file error states use the components above.</li>
-            <li>Mini player glows only while playing and opens Now Playing.</li>
+            <li>The mini player sits above the tab bar without covering its labels, glows only while playing, and opens Now Playing. Its trailing <code>xmark</code> hides it without stopping narration; the session stays intact in Listening.</li>
           </ul>
         </article>
 
@@ -890,9 +942,10 @@ Text(sentence.text)
         <article class="screen-card">
           <span class="screen-label">READ + LISTEN</span>
           <h3>Reader</h3>
-          <p><strong>Order:</strong> minimal top bar → serif chapter text with active sentence → docked player. Chrome fades on reading scroll without removing access to playback.</p>
+          <p><strong>Order:</strong> minimal top bar → serif chapter text with active sentence → the Reader's own chapter transport. Chrome fades on reading scroll without removing access to playback.</p>
           <ul>
             <li>Display modes: Translated only, Interleaved, Original with tap-to-translate.</li>
+            <li>The docked mini player is not repeated here, so the Reader's transport never doubles with it.</li>
             <li>Translation below the safe lookahead pauses before speech runs out and displays “Translating…”; it never switches language mid-sentence.</li>
             <li>Seeking cancels in-flight work and restarts prefetch from the new cursor.</li>
             <li>Chapter end offers the next chapter or a completion state, not an empty page.</li>
