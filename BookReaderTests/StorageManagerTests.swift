@@ -192,6 +192,66 @@ struct StorageManagerTests {
         #expect(cachedAfterPlayback > 0, "later sentences were synthesised again")
     }
 
+    /// Accelerated equivalent of a 6-hour listening session: the fake engine's
+    /// WAV is 88 200 B/s, so six hours writes ~1.9 GB of unique sentences, well
+    /// past the 500 MB production cap. Opt in with TEST_RUNNER_T052_STRESS=1.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["T052_STRESS"] == "1"))
+    func sixHourListeningVolumeStaysUnderOneGigabyte() throws {
+        let root = makeRoot()
+        let audio = root.appendingPathComponent("Audio", isDirectory: true)
+        let translations = root.appendingPathComponent("Translations", isDirectory: true)
+        let bookID = UUID()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let bytesPerSecond: Int64 = 88_200 // 44 100 Hz · mono · 16-bit PCM
+        let sessionBytes = 6 * 3_600 * bytesPerSecond
+        let chunkBytes = 8 << 20
+        let chunk = Data(count: chunkBytes)
+        let chapter = audio.appendingPathComponent(bookID.uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: chapter, withIntermediateDirectories: true)
+
+        var written: Int64 = 0
+        var index = 0
+        while written < sessionBytes {
+            let url = chapter.appendingPathComponent(String(format: "%04d.wav", index))
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            let handle = try FileHandle(forWritingTo: url)
+            try handle.write(contentsOf: chunk.prefix(Int(min(Int64(chunkBytes), sessionBytes - written))))
+            try handle.close()
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date(timeIntervalSince1970: 1_000 + Double(index) * 60)],
+                ofItemAtPath: url.path
+            )
+            written += Int64(min(chunkBytes, Int(sessionBytes - written)))
+            index += 1
+        }
+        // A small translation cache rides along, as it would after six hours.
+        try write(10_000_000, to: translations.appendingPathComponent("\(bookID.uuidString)/t.txt"))
+
+        let manager = StorageManager(
+            audioRoot: audio,
+            translationRoot: translations,
+            modelRoot: root.appendingPathComponent("Models")
+        )
+        let before = manager.report().usage
+        #expect(before.audioBytes > StorageManager.audioLimitBytes)
+
+        let removed = manager.enforceAudioCap()
+        let after = manager.report().usage
+
+        #expect(removed > 0)
+        #expect(after.audioBytes <= StorageManager.audioLimitBytes)
+        #expect(after.totalBytes < 1_000_000_000)
+        #expect(!FileManager.default.fileExists(
+            atPath: chapter.appendingPathComponent("0000.wav").path
+        ))
+        #expect(FileManager.default.fileExists(
+            atPath: chapter.appendingPathComponent(String(format: "%04d.wav", index - 1)).path
+        ))
+        print("T052_STRESS before=\(before.audioBytes) after=\(after.audioBytes) "
+            + "total=\(after.totalBytes) removed=\(removed) files=\(index)")
+    }
+
     @Test func purgeAllCachesLeavesBooksAndProgress() throws {
         let root = makeRoot()
         let audio = root.appendingPathComponent("Audio", isDirectory: true)
