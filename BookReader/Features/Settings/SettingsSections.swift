@@ -127,9 +127,8 @@ enum PurgeCategory: String, Identifiable {
     }
 }
 
-/// File-system truth for the storage rows. T052 replaces this walk with the
-/// bounded `StorageManager`; until then the screen reports allocated bytes and
-/// purges the same folders the caches own.
+/// File-system truth for the storage rows. `StorageManager` owns the walk,
+/// the audio cap and the purges; this type only publishes the numbers to SwiftUI.
 @MainActor
 @Observable
 final class SettingsStorage {
@@ -141,9 +140,7 @@ final class SettingsStorage {
 
     var usage = Usage()
 
-    private let audioRoot: URL
-    private let translationRoot: URL
-    private let modelRoot: URL
+    private let manager: StorageManager
     private let defaults: UserDefaults
 
     init(
@@ -152,37 +149,38 @@ final class SettingsStorage {
         modelRoot: URL = ModelRegistry.defaultStorageRoot,
         defaults: UserDefaults = .standard
     ) {
-        self.audioRoot = audioRoot
-        self.translationRoot = translationRoot
-        self.modelRoot = modelRoot
+        manager = StorageManager(
+            audioRoot: audioRoot,
+            translationRoot: translationRoot,
+            modelRoot: modelRoot
+        )
         self.defaults = defaults
     }
 
     func refresh() async {
-        let audio = audioRoot
-        let translations = translationRoot
-        let models = modelRoot
+        let manager = manager
         let sizes = await Task.detached(priority: .utility) {
-            Usage(
-                audioBytes: Self.allocatedBytes(in: audio),
-                translationBytes: Self.allocatedBytes(in: translations),
-                modelBytes: Self.allocatedBytes(in: models)
-            )
+            manager.enforceAudioCap()
+            return manager.report().usage
         }.value
-        usage = sizes
+        usage = Usage(
+            audioBytes: sizes.audioBytes,
+            translationBytes: sizes.translationBytes,
+            modelBytes: sizes.modelBytes
+        )
     }
 
     func purge(_ category: PurgeCategory, context: ModelContext) async {
         switch category {
         case .audio:
-            await AudioCache(root: audioRoot).purgeAll()
+            manager.purgeAudio()
         case .translations:
-            await TranslationCache(root: translationRoot).purgeAll()
+            manager.purgeTranslations()
         case .models:
             let rows = (try? context.fetch(FetchDescriptor<InstalledModel>())) ?? []
             for row in rows { context.delete(row) }
             try? context.save()
-            try? FileManager.default.removeItem(at: modelRoot)
+            manager.purgeModels()
             for kind in ModelKind.allCases {
                 defaults.removeObject(forKey: "models.active.\(kind.rawValue)")
             }
@@ -191,18 +189,7 @@ final class SettingsStorage {
     }
 
     nonisolated static func allocatedBytes(in root: URL) -> Int64 {
-        let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey, .fileAllocatedSizeKey]
-        guard let files = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: keys
-        ) else { return 0 }
-
-        var total: Int64 = 0
-        for case let url as URL in files {
-            guard let values = try? url.resourceValues(forKeys: Set(keys)) else { continue }
-            total += Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
-        }
-        return total
+        StorageManager.allocatedBytes(in: root)
     }
 
     static func formatted(_ bytes: Int64) -> String {
