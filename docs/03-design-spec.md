@@ -104,7 +104,7 @@ public enum FLXShadowLevel { case none, soft, glow, glowStrong }
 |---|---|---|
 | `.none` | cards, lists, sheets, inputs | flat canvas |
 | `.soft` | selected chips, pressed covers, **active sentence** | barely-there emerald lift |
-| `.glow` | **primary CTA**, playing mini player | "this is the light" |
+| `.glow` | **primary CTA**, Library import FAB, playing mini player | "this is the light" |
 | `.glowStrong` | Now Playing transport, active-sentence marker | "this is happening now" |
 
 Glow applies to an **opaque, already-clipped** shape — otherwise SwiftUI traces the label glyphs and the effect becomes a blurry outline, i.e. a border by accident. **Milk buttons never glow.** Focus uses `ring` as an accessibility affordance, not a decorative border.
@@ -152,6 +152,7 @@ FLXButton("Listen", variant: .primary) { coordinator.play() }
 | Listen / Play / Save | `FLXButton` | `.primary` + glow, black label, one per viewport |
 | Start over / Cancel | `FLXButton` | `.secondary`, milk fill, **never outline** |
 | Toolbar & icon actions | `FLXButton` | `.ghost`, icon-only with accessible name |
+| Library import | `ImportButton` | 56 pt emerald circle, black glyph, `.glow`; this screen's one primary fill, never a toolbar item |
 | Delete book / stop recording | `FLXButton` | destructive role + confirmation where data is lost |
 | Book tiles, grouped settings | `FLXCard` | tonal step only |
 | Tags, category, language, model state | `FLXBadge` | emerald = active, milk = neutral, text always present |
@@ -210,6 +211,8 @@ A beautiful default state is not a finished component. Each spec below includes 
 
 **Buttons.** Primary: emerald + black label + glow. Secondary: milk + black label, no glow. Ghost: quiet navigation and icons. Destructive: explicit irreversible action. Link: inline emerald text action. Pressed = 0.7 opacity + 0.98 scale · 120 ms. Disabled states carry explanatory text when the reason is not obvious. Loading keeps the label width, replaces the leading accessory with progress, and blocks double activation.
 
+**Floating action button.** The Library carries import as a 56 pt emerald circle with a black `square.and.arrow.down` glyph and `.glow`, trailing the large "Library" title in its own header row. It is not a toolbar item and never becomes a bar button; the 56 pt circle is itself the 44 pt target. It is this screen's single filled emerald action, so while it is visible the empty-state import CTA is `.secondary` — never two filled emeralds. The glyph uses the existing `primaryForeground` on `primary` pair (8.28:1); do not invent a new ratio.
+
 **Badges and filter chips.** Category chips are **single-select**, tags **multi-select**. Active filters are removable and expose both selected state and the removal action ("✓ Fiction · Remove"). `Clear` appears only when a filter is active. Long names wrap in an auto-sized chip or truncate with the full value available to assistive technology.
 
 **Book tile.** Two-column adaptive grid on iPhone, three on iPad. Cover 2:3, title max 2 lines, author 1 line, progress ring only when progress exists, text "Done" badge when finished. Long-press: Open · Edit metadata · Move to category · Delete. VoiceOver: "Title, Author, 24 percent listened." Thumbnails are pre-rendered off the main thread — never decode a full cover per grid cell.
@@ -234,7 +237,7 @@ A beautiful default state is not a finished component. Each spec below includes 
 
 Composition contracts, not mockups. Each screen has one job, explicit recovery states, and a defined relationship to the persistent playback session.
 
-**5.1 Library** (root tab) — large title + search → active filter chips → adaptive grid → mini player when a session exists → tabs. Default sort: recently opened. Search covers title, author, tags and category, case- and diacritic-insensitive. Multi-file import with per-file progress and failures. Mini player glows only while playing and opens Now Playing.
+**5.1 Library** (root tab) — large title and search, with import as a 56 pt floating action button trailing the title → active filter chips → adaptive grid → mini player when a session exists → tabs. Default sort: recently opened. Search covers title, author, tags and category, case- and diacritic-insensitive. Multi-file import with per-file progress and failures. The FAB is the screen's one emerald fill; the empty-state import CTA is `.secondary` while it is visible. Mini player glows only while playing and opens Now Playing.
 
 **5.2 Book detail** — cover under a charcoal scrim → title, author → category/tag/language/voice badges → one primary action → stats → chapters → book settings. No progress → *Listen*; existing progress → *Continue from 24%* primary + *Start over* secondary. Stats include chapters, words and an estimate **labelled as an estimate**. Detail renders from persisted data; opening it never triggers parsing. Deletion explains that source, extracted text, audio cache and translation cache all go.
 

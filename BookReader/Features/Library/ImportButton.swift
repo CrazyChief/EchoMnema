@@ -4,8 +4,12 @@ import UniformTypeIdentifiers
 
 /// Import entry point. The library owns the batch so it can keep the grid and
 /// its skeletons alive while this button is replaced by the empty state.
+///
+/// The FAB is the Library screen's one emerald fill; it floats over content and
+/// never becomes a toolbar bar button.
 struct ImportButton: View {
-    var variant: FLXButtonVariant = .primary
+    @Environment(\.flxTheme) private var theme
+
     let action: () -> Void
 
     static let contentTypes: [UTType] = {
@@ -15,7 +19,30 @@ struct ImportButton: View {
     }()
 
     var body: some View {
-        FLXButton("Import books", systemImage: "square.and.arrow.down", variant: variant, action: action)
+        Button(action: action) {
+            Image(systemName: "square.and.arrow.down")
+                .flxFont(.title2, weight: .semibold)
+                .foregroundStyle(theme.colors.primaryForeground)
+                .frame(width: 56, height: 56)
+                .background(theme.colors.primary)
+                .clipShape(Circle())
+                .flxShadow(.glow)
+                .contentShape(Circle())
+        }
+        .buttonStyle(ImportFABButtonStyle())
+        .accessibilityLabel("Import books")
+    }
+}
+
+/// The design-system press response, without FLXButton's label padding and radius.
+private struct ImportFABButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? FLXOpacity.pressed : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

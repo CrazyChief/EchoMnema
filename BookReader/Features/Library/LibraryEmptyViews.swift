@@ -15,10 +15,11 @@ struct LibraryEmptyView: View {
                 FLXEmptyDescription("Import EPUB, TXT, PDF, or FB2 files to begin listening.")
             }
             FLXEmptyContent {
+                // The floating import button is this screen's one emerald fill.
                 FLXButton(
                     "Import books",
                     systemImage: "square.and.arrow.down",
-                    variant: .primary,
+                    variant: .secondary,
                     action: onImport
                 )
             }

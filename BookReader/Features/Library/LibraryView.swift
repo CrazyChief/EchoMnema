@@ -89,7 +89,9 @@ struct LibraryView: View {
 
     private func libraryScreen(_ visible: [Book]) -> some View {
         LibrarySearchField(query: $filters.query) {
-            VStack(spacing: FLXSpacing.xl) {
+            VStack(spacing: FLXSpacing.lg) {
+                libraryHeader
+
                 Group {
                     if books.isEmpty && activeImports.isEmpty {
                         LibraryEmptyView { showingPicker = true }
@@ -98,15 +100,13 @@ struct LibraryView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if !books.isEmpty || !activeImports.isEmpty {
-                    ImportButton(variant: .secondary) { showingPicker = true }
-                        .padding(.bottom, FLXSpacing.xl)
-                }
             }
         }
         .background(theme.colors.background.ignoresSafeArea())
-        .navigationTitle("Library")
+        // The content owns the large title so the FAB can sit in its row; the
+        // navigation bar keeps only search and the category action.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .flxToast(
             item: $successToast,
             systemImage: "checkmark.circle.fill",
@@ -181,6 +181,21 @@ struct LibraryView: View {
             returnAnchorID = nil
             gridTopBookID = anchor
         }
+    }
+
+    private var libraryHeader: some View {
+        HStack(alignment: .center, spacing: FLXSpacing.md) {
+            Text("Library")
+                .flxFont(.largeTitle, weight: .bold)
+                .foregroundStyle(theme.colors.foreground)
+                .accessibilityAddTraits(.isHeader)
+
+            Spacer(minLength: 0)
+
+            // The screen's one emerald fill, floating in the title row.
+            ImportButton { showingPicker = true }
+        }
+        .padding(.horizontal, FLXSpacing.lg)
     }
 
     private func importedBooks(_ visible: [Book]) -> some View {

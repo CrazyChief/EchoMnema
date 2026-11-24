@@ -311,6 +311,18 @@
     .ui-ghost { background: var(--muted); color: var(--foreground); }
     .ui-destructive { background: var(--destructive); color: var(--primary-foreground); }
     .ui-link { min-height: 44px; padding-inline: 0; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+    .ui-fab {
+      display: inline-flex;
+      width: 56px;
+      height: 56px;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-full);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: var(--glow);
+    }
+    .ui-fab svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .chip-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
     .chip { display: inline-flex; min-height: 36px; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-full); font-size: 15px; }
     .chip-active { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--glow-soft); }
@@ -388,7 +400,7 @@
       pre { background: #FFFFFF; color: #000000; white-space: pre-wrap; overflow-wrap: anywhere; }
       a { color: #000000; }
       .skip-link { display: none; }
-      .swatch, .book-cover, .ui-primary, .ui-secondary, .chip, .toast-dot { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .swatch, .book-cover, .ui-primary, .ui-secondary, .ui-fab, .chip, .toast-dot { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -699,6 +711,25 @@ Text(sentence.text)
         </article>
 
         <article class="spec">
+          <h3>Floating action button</h3>
+          <p>The Library's import action is a <strong>56 pt emerald circle</strong> with a black <code>square.and.arrow.down</code> glyph and the <code>.glow</code> level. It sits at the trailing edge of the large title row, in line with “Library”, and is never a toolbar bar button.</p>
+          <div class="specimen" aria-label="Floating action button">
+            <span class="ui-fab" role="img" aria-label="Import books">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="3"/>
+                <path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/>
+                <path d="M7.5 16.5h9"/>
+              </svg>
+            </span>
+          </div>
+          <ul>
+            <li>The visual circle is 56 pt; the hit target is at least 44 pt.</li>
+            <li>It is the screen's one filled emerald action. While it is visible the empty-state import CTA drops to <code>.secondary</code> (black on milk, 17.92:1) — never two filled emeralds.</li>
+            <li>The black glyph uses the measured <code>primaryForeground</code> on <code>primary</code> pair: 8.28:1.</li>
+          </ul>
+        </article>
+
+        <article class="spec">
           <h3>Badges and filter chips</h3>
           <p>Chips compose category, tags, completion, and query. Active filters are removable and expose both selected state and action.</p>
           <div class="specimen chip-row" aria-label="Chip variants">
@@ -834,9 +865,10 @@ Text(sentence.text)
         <article class="screen-card">
           <span class="screen-label">ROOT TAB</span>
           <h3>Library</h3>
-          <p><strong>Order:</strong> large title and search → active filter chips → adaptive book grid → mini player when a session exists → root tabs.</p>
+          <p><strong>Order:</strong> search and the large Library title, with the import FAB trailing the title → active filter chips → adaptive book grid → mini player when a session exists → root tabs.</p>
           <ul>
             <li>Default sort is recently opened; search covers title, author, tags, and category with case- and diacritic-insensitive matching.</li>
+            <li>Import is a 56 pt floating action button; the empty-state import CTA is <code>.secondary</code> so exactly one emerald fill is visible.</li>
             <li>Import supports multiple files with per-file progress and failures.</li>
             <li>Empty, importing, filtered-empty, and per-file error states use the components above.</li>
             <li>Mini player glows only while playing and opens Now Playing.</li>
