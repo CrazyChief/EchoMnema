@@ -41,13 +41,13 @@
 - [x] Dismissing the bar leaves narration running: audio continues, lock-screen controls still work, and the session is intact in the Listening tab
   Hardware: the xmark was tapped while the transport read `Pause`; afterwards `barHidden=true`, Listening still read `Pause` with the session and `Open Now Playing`. App log at dismissal: `playing=true state=playing session=true lockScreen=t061` ([`061-hardware-dismiss.txt`](../docs/evidence/061-hardware-dismiss.txt)). `dismissingMiniPlayerKeepsNarrationRunning` also asserts remote Next/Pause still drive the session.
 - [x] Force-quit and relaunch restores the bar for the active session
-  Hardware XCUITest terminated and relaunched: `[T061HW] relaunch barRestored=true frame=(0, 686, 390, 75)` ([`061-hardware-uitest.txt`](../docs/evidence/061-hardware-uitest.txt)). Dismissal is in-memory view state and is reset by a new session.
+  Hardware XCUITest started narration through the normal Library → detail → Reader path, then terminated and relaunched with no demo environment variables: `[T061HW] relaunch restored title=t061 transport=Pause bar=(0, 686, 390, 75)`. The same book and playing intent returned ([`061-hardware-restore.txt`](../docs/evidence/061-hardware-restore.txt)). The controller persists book ID + autoplay intent and rehydrates them on cold launch; the cursor stays in `ReadingProgress`.
 - [x] The Reader's own transport row is unchanged and does not double up with the docked bar
   Hardware XCUITest: `[T061HW] reader opened, miniPlayer=absent`; [`061-reader.png`](../docs/evidence/061-reader.png) shows only the Reader's chapter transport.
 - [x] `Scripts/design-lint.sh` passes and both design documents describe the docked bar
   `design-lint: clean`. `design/index.html` has the *Components and states › Mini player* specimen; `docs/03-design-spec.md` §4 and §5.1/§5.3 describe the docked bar and dismiss affordance.
 
-Full suite on the branch tip: `Test run with 246 tests in 42 suites passed after 103.417 seconds.`
+Full suite on the branch tip: `Test run with 247 tests in 42 suites passed after 100.258 seconds.`
 
 ## Notes
 

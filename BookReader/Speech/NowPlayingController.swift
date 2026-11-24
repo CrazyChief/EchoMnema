@@ -61,6 +61,14 @@ final class NowPlayingController: ObservableObject {
     func dismissMiniPlayer() { isMiniPlayerDismissed = true }
     func showMiniPlayer() { isMiniPlayerDismissed = false }
 
+    /// Identity of the last active narration. Cursor and sentence offset live in
+    /// `ReadingProgress`; this only remembers which book to rehydrate and whether
+    /// it was playing or paused when the process went away.
+    private enum ActiveSessionKeys {
+        static let bookID = "narration.active.bookID"
+        static let autoplay = "narration.active.autoplay"
+    }
+
     func dismissToast() { toastMessage = nil }
 
     struct TranslationSetup {
@@ -83,7 +91,7 @@ final class NowPlayingController: ObservableObject {
     }
 
     private var session: Session?
-    private var pendingStart: (book: Book, context: ModelContext, sentence: SentenceID?)?
+    private var pendingStart: (book: Book, context: ModelContext, sentence: SentenceID?, autoplay: Bool)?
     private var cancellables: Set<AnyCancellable> = []
     private var beginToken = 0
     private var artwork: MPMediaItemArtwork?
@@ -119,7 +127,7 @@ final class NowPlayingController: ObservableObject {
 
     // MARK: - Session lifecycle
 
-    func start(book: Book, context: ModelContext, at sentence: SentenceID? = nil, force: Bool = false) {
+    func start(book: Book, context: ModelContext, at sentence: SentenceID? = nil, force: Bool = false, autoplay: Bool = true) {
         if !force, snapshot.isPreparing, snapshot.bookID == book.id { return }
         if !force, let session, session.book.id == book.id {
             if session.coordinator.state == .playing { return }
@@ -132,7 +140,8 @@ final class NowPlayingController: ObservableObject {
         let token = beginToken
         teardown(commitProgress: !force)
         isMiniPlayerDismissed = false
-        pendingStart = (book, context, sentence)
+        pendingStart = (book, context, sentence, autoplay)
+        persistActiveSession(bookID: book.id, autoplay: autoplay)
         snapshot = Snapshot()
         snapshot.bookID = book.id
         snapshot.title = book.title
@@ -141,11 +150,56 @@ final class NowPlayingController: ObservableObject {
         snapshot.coverUpdatedAt = book.updatedAt
         snapshot.isPreparing = true
 
-        Task { await begin(book: book, context: context, at: sentence, token: token) }
+        Task { await begin(book: book, context: context, at: sentence, autoplay: autoplay, token: token) }
     }
 
-    private func begin(book: Book, context: ModelContext, at sentence: SentenceID?, token: Int) async {
-        guard let textPath = book.textPath else {
+    /// Rehydrates the last active narration after a cold launch. The bar is part
+    /// of `start`, so the same book returns without any demo environment.
+    func restoreLastSession(context: ModelContext) {
+        guard session == nil, pendingStart == nil, !snapshot.hasSession else { return }
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["BOOKREADER_MINI_PLAYER_DEMO"] == nil,
+              environment["BOOKREADER_NOW_PLAYING_DEMO"] == nil else { return }
+        #endif
+        let defaults = UserDefaults.standard
+        guard let raw = defaults.string(forKey: ActiveSessionKeys.bookID),
+              let bookID = UUID(uuidString: raw) else { return }
+        let books = (try? context.fetch(FetchDescriptor<Book>())) ?? []
+        guard let book = books.first(where: { $0.id == bookID }) else {
+            clearActiveSession()
+            return
+        }
+        start(
+            book: book,
+            context: context,
+            autoplay: defaults.bool(forKey: ActiveSessionKeys.autoplay)
+        )
+    }
+
+    private func persistActiveSession(bookID: UUID, autoplay: Bool) {
+        let defaults = UserDefaults.standard
+        defaults.set(bookID.uuidString, forKey: ActiveSessionKeys.bookID)
+        defaults.set(autoplay, forKey: ActiveSessionKeys.autoplay)
+        // A cold kill may not deliver a background flush; the session must be on
+        // disk before the process disappears.
+        defaults.synchronize()
+    }
+
+    private func persistActiveSession(autoplay: Bool) {
+        guard let session else { return }
+        persistActiveSession(bookID: session.book.id, autoplay: autoplay)
+    }
+
+    private func clearActiveSession() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: ActiveSessionKeys.bookID)
+        defaults.removeObject(forKey: ActiveSessionKeys.autoplay)
+        defaults.synchronize()
+    }
+
+    private func begin(book: Book, context: ModelContext, at sentence: SentenceID?, autoplay: Bool, token: Int) async {
+        guard let textPath = resolvedTextPath(for: book, context: context) else {
             fail("This book has no extracted text yet.")
             return
         }
@@ -213,9 +267,10 @@ final class NowPlayingController: ObservableObject {
             engineName: type(of: engine).displayName,
             translation: translation
         )
-        coordinator.play()
+        if autoplay { coordinator.play() }
         refreshSnapshot()
         updateNowPlaying()
+        persistActiveSession(bookID: book.id, autoplay: autoplay)
     }
 
     /// Internal seam: tests attach an offline coordinator without touching the
@@ -307,6 +362,20 @@ final class NowPlayingController: ObservableObject {
         ReadingPosition(book: book)?.sentenceID
     }
 
+    /// The app container UUID can change across reinstall/update. The book's
+    /// extracted text stays under `Books/<book.id>/text.json`, so prefer the
+    /// live location when the stored absolute path no longer exists.
+    private func resolvedTextPath(for book: Book, context: ModelContext) -> String? {
+        guard let stored = book.textPath else { return nil }
+        if FileManager.default.fileExists(atPath: stored) { return stored }
+        let candidate = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Books/\(book.id)/text.json")
+        guard FileManager.default.fileExists(atPath: candidate.path) else { return stored }
+        book.textPath = candidate.path
+        try? context.save()
+        return candidate.path
+    }
+
     private func makeEngine() -> TTSEngine {
         #if DEBUG
         if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TTS"] != nil {
@@ -337,6 +406,7 @@ final class NowPlayingController: ObservableObject {
     func stop() {
         beginToken += 1
         teardown()
+        clearActiveSession()
         snapshot = Snapshot()
         if sessionActivated {
             try? audioSession?.setActive(false, options: .notifyOthersOnDeactivation)
@@ -367,6 +437,7 @@ final class NowPlayingController: ObservableObject {
         coordinator.play()
         refreshSnapshot()
         updateNowPlaying()
+        persistActiveSession(autoplay: true)
     }
 
     func pause() {
@@ -375,6 +446,7 @@ final class NowPlayingController: ObservableObject {
         session.coordinator.pause()
         refreshSnapshot()
         updateNowPlaying()
+        persistActiveSession(autoplay: false)
     }
 
     func toggle() {
@@ -577,6 +649,7 @@ final class NowPlayingController: ObservableObject {
 
     private func markFinished() {
         session?.progress.finish()
+        clearActiveSession()
         refreshSnapshot()
         snapshot.isFinished = true
         updateNowPlaying()
@@ -587,6 +660,7 @@ final class NowPlayingController: ObservableObject {
     }
 
     private func fail(_ message: String) {
+        clearActiveSession()
         session?.coordinator.pause()
         snapshot.isPreparing = false
         snapshot.errorMessage = message

@@ -160,6 +160,37 @@ struct NowPlayingControllerTests {
         #expect(!controller.isMiniPlayerDismissed)
     }
 
+    @Test func restoringTheActiveSessionRehydratesTheBarAfterRelaunch() async throws {
+        let harness = try await makeHarness(chapterSentenceCounts: [3, 2])
+        let textURL = harness.root.appendingPathComponent("text.json")
+        try JSONEncoder().encode(harness.document).write(to: textURL)
+        harness.book.textPath = textURL.path
+        try harness.context.save()
+
+        setenv("BOOKREADER_FAKE_TTS", "1", 1)
+        defer { unsetenv("BOOKREADER_FAKE_TTS") }
+
+        let first = NowPlayingController(configuresSystemIntegration: false)
+        first.start(book: harness.book, context: harness.context, autoplay: false)
+        await waitUntil { first.snapshot.hasSession && !first.snapshot.isPreparing }
+        #expect(first.snapshot.bookID == harness.book.id)
+        #expect(!first.snapshot.isPlaying)
+
+        // A fresh controller is the cold-launch path: no demo environment.
+        let relaunched = NowPlayingController(configuresSystemIntegration: false)
+        relaunched.restoreLastSession(context: harness.context)
+        await waitUntil { relaunched.snapshot.hasSession && !relaunched.snapshot.isPreparing }
+        #expect(relaunched.snapshot.bookID == harness.book.id)
+        #expect(relaunched.snapshot.title == harness.book.title)
+        #expect(!relaunched.snapshot.isPlaying)
+
+        // Stop is not a relaunch: it discards the remembered session.
+        relaunched.stop()
+        let afterStop = NowPlayingController(configuresSystemIntegration: false)
+        afterStop.restoreLastSession(context: harness.context)
+        #expect(!afterStop.snapshot.hasSession)
+    }
+
     @Test func interruptionResumesOnlyWithShouldResume() async throws {
         let harness = try await makeHarness(chapterSentenceCounts: [3])
         let controller = harness.controller

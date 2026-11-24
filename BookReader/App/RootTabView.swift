@@ -61,6 +61,7 @@ struct RootTabView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { nowPlaying.commitProgress() }
         }
+        .task { nowPlaying.restoreLastSession(context: modelContext) }
         #if DEBUG
         .task { await openDemoIfRequested() }
         .overlay {
