@@ -620,6 +620,7 @@
             <tr><td>Glow on play</td><td>Opacity 0 → 0.32 · 200 ms</td><td>Static glow</td></tr>
             <tr><td>Next sentence</td><td>Background fades · 160 ms; no slide</td><td>Instant</td></tr>
             <tr><td>Autoscroll</td><td>320 ms ease-out; active sentence at 35% from top</td><td>Jump without animation</td></tr>
+            <tr><td>Page turn</td><td>220 ms ease-out horizontal slide + fade; no page curl</td><td>Instant page change</td></tr>
             <tr><td>Sheets</td><td>Native SwiftUI presentation</td><td>System behavior</td></tr>
             <tr><td>Speaking cover</td><td>Scale 1.0 ↔ 1.015 · 2.4 s ease-in-out loop</td><td>Static cover + glow</td></tr>
             <tr><td>Skeleton</td><td>1.2 s linear shimmer</td><td>Static muted placeholder</td></tr>
@@ -949,6 +950,8 @@ Text(sentence.text)
             <li>Translation below the safe lookahead pauses before speech runs out and displays “Translating…”; it never switches language mid-sentence.</li>
             <li>Seeking cancels in-flight work and restarts prefetch from the new cursor.</li>
             <li>Chapter end offers the next chapter or a completion state, not an empty page.</li>
+            <li>Paginated mode is opt-in per book: one screen per page, tap the left third for back, right for forward, middle to toggle chrome, plus a horizontal swipe. Footer shows <code>n / M</code>; a source page is separate secondary text (“стор. 42 друк.” / “print p. 42”), never merged into the screen page.</li>
+            <li>Narration turns the page before its highlight lands. A type, rotation or Dynamic Type change re-anchors the first visible sentence; Reduce Motion replaces the slide with an instant page change.</li>
           </ul>
         </article>
 

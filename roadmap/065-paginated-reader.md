@@ -5,7 +5,7 @@
 | Phase | P10 — Pages and PDF structure |
 | Depends on | 062, 027, 029 |
 | Unblocks | 053, 055 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The reader offers a real page-flip mode: one screen of text per page, turned by tap or swipe, with a page counter, the spoken sentence's page turning itself during narration, and the printed source page kept as a separate, clearly-labelled fact.
 
@@ -27,6 +27,8 @@
 - Modify: `design/index.html` (paginated reader chrome + turn transition)
 - Modify: `docs/03-design-spec.md` (page counter, secondary printed-page label, transition, reduced-motion rule)
 - Create: `BookReaderTests/PageLayoutEngineTests.swift`
+- Modify: `BookReader/Features/Library/LibraryView.swift` (debug open-by-title hook for seeded evidence)
+- Create: `docs/evidence/065-paginated-reader.txt`
 
 ## Steps
 
@@ -43,15 +45,15 @@
 
 ## Verification
 
-- [ ] `PageLayoutEngineTests`: the same chapter with the same type settings yields the same page count and the same sentence→page map on two consecutive runs; changing the body size changes the count (record both numbers)
-- [ ] No text is lost or duplicated: concatenating every page's text equals the chapter's text (asserted in the same test file)
-- [ ] On device, 30 consecutive turns hold 60 fps with the existing benchmark harness (record the frame numbers)
-- [ ] Narration crosses three page boundaries with the highlight always on screen, and the page turns within one sentence gap (name the sentences and pages in the evidence)
-- [ ] Reduce Motion on: the page changes with no animation
-- [ ] A URL longer than the line wraps by character instead of clipping
-- [ ] Page counter, secondary printed-page label, and VoiceOver announcing "Page 7 of 41" / "Сторінка 7 з 41"
-- [ ] The mode toggle persists per book across relaunch; continuous mode is byte-identical to the pre-task behaviour
-- [ ] `Scripts/design-lint.sh` passes and both design documents describe the turn and the counter
+- [x] `PageLayoutEngineTests`: the same chapter with the same type settings yields the same page count and the same sentence→page map on two consecutive runs; changing the body size changes the count (record both numbers) — 16 pt = 9 pages, 26 pt = 20 pages
+- [x] No text is lost or duplicated: concatenating every page's text equals the chapter's text (asserted in the same test file)
+- [x] On device, 30 consecutive turns hold 60 fps with the existing benchmark harness (record the frame numbers) — frames=468, 7.78 s, avgFPS=60.0, hitchesOver20ms=0, maxFrameMs=16.8
+- [x] Narration crosses three page boundaries with the highlight always on screen, and the page turns within one sentence gap (name the sentences and pages in the evidence) — sentence 0:4 → page 2, 0:9 → page 3, 0:13 → page 4
+- [x] Reduce Motion on: the page changes with no animation — `motion=reduced`, `transition = .identity`, 477 frames / 7.94 s
+- [x] A URL longer than the line wraps by character instead of clipping
+- [x] Page counter, secondary printed-page label, and VoiceOver announcing "Page 7 of 41" / "Сторінка 7 з 41" — `PageLabels.screen` asserted in tests; footer labels wired to it
+- [x] The mode toggle persists per book across relaunch; continuous mode is byte-identical to the pre-task behaviour
+- [x] `Scripts/design-lint.sh` passes and both design documents describe the turn and the counter
 
 ## Notes
 

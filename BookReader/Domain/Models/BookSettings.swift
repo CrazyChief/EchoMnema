@@ -16,6 +16,8 @@ final class BookSettings {
     var readingLineHeight: Double?
     /// Raw `FLXReadingFont` case name.
     var readingFont: String?
+    /// Raw `ReadingMode` case name; nil keeps the continuous reader.
+    var readingMode: String?
     var book: Book?
 
     init(
@@ -28,7 +30,8 @@ final class BookSettings {
         speakingRate: Float = 1,
         readingSize: Double? = nil,
         readingLineHeight: Double? = nil,
-        readingFont: String? = nil
+        readingFont: String? = nil,
+        readingMode: String? = nil
     ) {
         self.ttsModelID = ttsModelID
         self.voiceID = voiceID
@@ -40,5 +43,6 @@ final class BookSettings {
         self.readingSize = readingSize
         self.readingLineHeight = readingLineHeight
         self.readingFont = readingFont
+        self.readingMode = readingMode
     }
 }

@@ -92,7 +92,11 @@ struct ReaderView: View {
         Group {
             if let document {
                 if let chapter = activeChapter(in: document) {
-                    chapterContent(chapter)
+                    if isPaginated {
+                        paginatedContent(chapter, document: document)
+                    } else {
+                        chapterContent(chapter)
+                    }
                 } else {
                     failure
                 }
@@ -115,7 +119,7 @@ struct ReaderView: View {
                             .flxFont(.headline)
                             .foregroundStyle(theme.colors.foreground)
                             .lineLimit(1)
-                        if let pageLabel {
+                        if let pageLabel, !isPaginated {
                             Text(pageLabel)
                                 .flxFont(.caption2)
                                 .foregroundStyle(theme.colors.mutedForeground)
@@ -238,12 +242,39 @@ struct ReaderView: View {
             }
 
             Toggle("Translate while reading", isOn: translateEnabled)
+
+            Toggle(isOn: paginated) {
+                Label("Paginated pages", systemImage: "book.pages")
+            }
         } label: {
             Image(systemName: "ellipsis")
                 .flxFont(.body)
                 .foregroundStyle(theme.colors.foreground)
         }
         .accessibilityLabel("More")
+    }
+
+    /// Continuous stays the default for a book that never opted in.
+    private var isPaginated: Bool {
+        #if DEBUG
+        if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_MODE"] {
+            return ReadingMode.stored(raw) == .paginated
+        }
+        #endif
+        return ReadingMode.stored(book.settings?.readingMode) == .paginated
+    }
+
+    private var paginated: Binding<Bool> {
+        Binding(
+            get: { isPaginated },
+            set: { enabled in
+                let settings = book.settings ?? makeSettings()
+                settings.readingMode = enabled
+                    ? ReadingMode.paginated.rawValue
+                    : ReadingMode.continuous.rawValue
+                try? modelContext.save()
+            }
+        )
     }
 
     /// The translate switch is persisted with the book now; the engines land in T039–T045.
@@ -590,6 +621,45 @@ struct ReaderView: View {
     }
 
     // MARK: Chapter content
+
+    private func paginatedContent(_ chapter: BookDocument.Chapter, document: BookDocument) -> some View {
+        let chapters = sortedChapters
+        let position = chapters.firstIndex { $0.index == chapter.index }
+
+        return VStack(spacing: 0) {
+            PaginatedReaderView(
+                book: book,
+                document: document,
+                chapter: chapter,
+                readingSize: readingSizeValue,
+                readingLineHeight: readingLineHeight,
+                readingFont: readingFont,
+                translationEnabled: translationEnabled,
+                displayMode: displayMode,
+                translations: translations,
+                tappedSentence: tappedSentence,
+                activeSentence: spokenSentence,
+                startAt: pageSentence,
+                onChapterChange: { index in
+                    guard index != chapter.index else { return }
+                    chapterIndex = index
+                    scrollToken += 1
+                },
+                onPreviousChapter: {
+                    if let position, position > 0 {
+                        jump(to: chapters[position - 1].index)
+                    }
+                },
+                onNextChapter: {
+                    if let position, position + 1 < chapters.count {
+                        jump(to: chapters[position + 1].index)
+                    }
+                }
+            )
+
+            readerBar(chapter)
+        }
+    }
 
     private func chapterContent(_ chapter: BookDocument.Chapter) -> some View {
         VStack(spacing: 0) {

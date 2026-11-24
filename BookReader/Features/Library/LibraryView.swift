@@ -491,8 +491,11 @@ struct LibraryView: View {
     private func openReaderIfRequested() {
         let environment = ProcessInfo.processInfo.environment
         guard environment["BOOKREADER_OPEN_READER"] != nil || environment["BOOKREADER_OPEN_DETAIL"] != nil,
-              !debugReaderOpened,
-              let book = books.first else { return }
+              !debugReaderOpened else { return }
+        let requested = environment["BOOKREADER_OPEN_BOOK"].map { query in
+            books.first { $0.title.localizedCaseInsensitiveContains(query) }
+        }
+        guard let book = requested ?? books.first else { return }
         debugReaderOpened = true
         if environment["BOOKREADER_OPEN_DETAIL"] != nil {
             route = .detail(book)
