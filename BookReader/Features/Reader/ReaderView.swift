@@ -110,10 +110,17 @@ struct ReaderView: View {
                 Button {
                     showingChapters = true
                 } label: {
-                    Text(chapterTitle)
-                        .flxFont(.headline)
-                        .foregroundStyle(theme.colors.foreground)
-                        .lineLimit(1)
+                    VStack(spacing: FLXSpacing.none) {
+                        Text(chapterTitle)
+                            .flxFont(.headline)
+                            .foregroundStyle(theme.colors.foreground)
+                            .lineLimit(1)
+                        if let pageLabel {
+                            Text(pageLabel)
+                                .flxFont(.caption2)
+                                .foregroundStyle(theme.colors.mutedForeground)
+                        }
+                    }
                 }
                 .disabled(document == nil)
                 .accessibilityHint("Opens the chapter list")
@@ -854,6 +861,19 @@ struct ReaderView: View {
     private var chapterTitle: String {
         guard let document, let chapter = activeChapter(in: document) else { return book.title }
         return chapter.title ?? "Chapter \(chapter.index + 1)"
+    }
+
+    /// The displayed chapter's current sentence: playback, a tap, or the
+    /// opening position. A page is a projection of it, never a second cursor.
+    private var pageSentence: SentenceID? {
+        guard let document, let chapter = activeChapter(in: document) else { return nil }
+        let candidates = [spokenSentence, tappedSentence, startAt]
+        return candidates.compactMap { $0 }.first { $0.chapter == chapter.index }
+            ?? chapter.paragraphs.first?.sentences.first?.id
+    }
+
+    private var pageLabel: String? {
+        document?.pageLabel(for: pageSentence, language: book.sourceLanguage)
     }
 
     private func activeChapter(in document: BookDocument) -> BookDocument.Chapter? {

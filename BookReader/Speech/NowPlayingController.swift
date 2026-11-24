@@ -28,6 +28,8 @@ final class NowPlayingController: ObservableObject {
         var chapterCount = 0
         var sentenceIndex = 0
         var sentenceCount = 0
+        /// "Page N of M" for the sentence being narrated; empty without pages.
+        var pageLabel = ""
         var chapterWordCount = 0
         var cursor: SentenceID?
         var state: PlaybackCoordinator.State = .idle
@@ -691,6 +693,10 @@ final class NowPlayingController: ObservableObject {
         next.chapterCount = chapters.count
         next.sentenceIndex = cursor?.index ?? 0
         next.sentenceCount = sentences.count
+        next.pageLabel = session.document.pageLabel(
+            for: cursor,
+            language: session.book.sourceLanguage
+        ) ?? ""
         next.chapterWordCount = session.book.chapters
             .first { $0.index == chapter?.index }?.wordCount ?? 0
         next.cursor = cursor

@@ -137,11 +137,13 @@ struct NowPlayingSheet: View {
 
     private var chapterLabel: String {
         guard snapshot.chapterCount > 0 else { return "" }
-        let position = "Chapter \(snapshot.chapterNumber) of \(snapshot.chapterCount)"
-        guard !snapshot.chapterTitle.isEmpty,
-              snapshot.chapterTitle != "Chapter \(snapshot.chapterNumber)"
-        else { return position }
-        return "\(position) · \(snapshot.chapterTitle)"
+        var parts = ["Chapter \(snapshot.chapterNumber) of \(snapshot.chapterCount)"]
+        if !snapshot.pageLabel.isEmpty { parts.append(snapshot.pageLabel) }
+        if !snapshot.chapterTitle.isEmpty,
+           snapshot.chapterTitle != "Chapter \(snapshot.chapterNumber)" {
+            parts.append(snapshot.chapterTitle)
+        }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: - Sentence progress

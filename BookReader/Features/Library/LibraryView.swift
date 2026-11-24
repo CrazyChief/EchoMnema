@@ -396,7 +396,7 @@ struct LibraryView: View {
     private func present(added: [ImportUpdate], duplicates: [ImportUpdate], failures: [ImportUpdate]) {
         if failures.isEmpty {
             let title: String
-            let details: [String]
+            var details: [String]
             if added.isEmpty, duplicates.count == 1, let duplicate = duplicates.first {
                 title = "Already in library"
                 details = ["\(duplicate.fileName) is already in your library."]
@@ -406,6 +406,11 @@ struct LibraryView: View {
                 if !added.isEmpty { parts.append(addedText(added.count)) }
                 if !duplicates.isEmpty { parts.append("\(duplicates.count) already in the library.") }
                 details = [parts.joined(separator: " ")]
+                // The import report states the pages a PDF produced.
+                details.append(contentsOf: added.compactMap { update in
+                    guard update.pageCount > 0 else { return nil }
+                    return "\(update.title ?? update.fileName): \(update.pageCount) pages"
+                })
             }
             successToast = ImportToast(title: title, message: details.joined(separator: "\n"))
             return

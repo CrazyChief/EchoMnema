@@ -18,6 +18,8 @@ final class Book {
     var updatedAt: Date = Date.now
     var lastOpenedAt: Date?
     var wordCount: Int
+    /// Source pages; 0 for reflowable formats and books imported before T062.
+    var pageCount: Int = 0
 
     @Relationship(deleteRule: .cascade)
     var chapters: [Chapter] = []
@@ -47,7 +49,8 @@ final class Book {
         importedAt: Date = .now,
         updatedAt: Date = .now,
         lastOpenedAt: Date? = nil,
-        wordCount: Int = 0
+        wordCount: Int = 0,
+        pageCount: Int = 0
     ) {
         self.id = id
         self.title = title
@@ -62,6 +65,7 @@ final class Book {
         self.updatedAt = updatedAt
         self.lastOpenedAt = lastOpenedAt
         self.wordCount = wordCount
+        self.pageCount = pageCount
     }
 }
 

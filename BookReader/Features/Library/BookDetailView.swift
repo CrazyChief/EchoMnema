@@ -185,6 +185,10 @@ struct BookDetailView: View {
                     stat(value: "\(book.chapters.count)", label: "Chapters")
                     Spacer(minLength: FLXSpacing.lg)
                     stat(value: book.wordCount.formatted(), label: "Words")
+                    if book.pageCount > 0 {
+                        Spacer(minLength: FLXSpacing.lg)
+                        stat(value: book.pageCount.formatted(), label: "Pages")
+                    }
                 }
                 Text("Estimated listening time · \(estimatedListening)")
                     .flxFont(.footnote)

@@ -19,6 +19,8 @@ struct ImportUpdate: Sendable, Equatable, Identifiable {
     let title: String?
     let message: String?
     let isDuplicate: Bool
+    /// Source page count the finished import produced; 0 when the format has no pages.
+    let pageCount: Int
 }
 
 /// Copies each picked file into the library, parses it into `text.json`, and inserts
@@ -124,7 +126,8 @@ actor ImportService {
                 textPath: textURL.path,
                 coverPath: coverURL?.path,
                 sourceLanguage: parsed.language ?? "und",
-                wordCount: Self.wordCount(of: parsed.document)
+                wordCount: Self.wordCount(of: parsed.document),
+                pageCount: parsed.document.pageCount
             )
             book.chapters = parsed.document.chapters.map(Self.chapterRow)
             context.insert(book)
@@ -136,7 +139,8 @@ actor ImportService {
                     fileName: fileName,
                     phase: .finished,
                     bookID: bookID,
-                    title: book.title
+                    title: book.title,
+                    pageCount: parsed.document.pageCount
                 )
             )
         } catch {
@@ -162,7 +166,8 @@ actor ImportService {
         bookID: UUID? = nil,
         title: String? = nil,
         message: String? = nil,
-        isDuplicate: Bool = false
+        isDuplicate: Bool = false,
+        pageCount: Int = 0
     ) -> ImportUpdate {
         ImportUpdate(
             id: id,
@@ -171,7 +176,8 @@ actor ImportService {
             bookID: bookID,
             title: title,
             message: message,
-            isDuplicate: isDuplicate
+            isDuplicate: isDuplicate,
+            pageCount: pageCount
         )
     }
 

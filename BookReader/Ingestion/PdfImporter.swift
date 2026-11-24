@@ -41,34 +41,35 @@ enum PdfImporter {
             )
         }
 
-        var texts: [String] = []
-        for text in pageBodies where !text.isEmpty {
+        var bodies: [(text: String, page: Int)] = []
+        for (page, text) in pageBodies.enumerated() where !text.isEmpty {
             // A wrapped word can straddle a page break: merge the two pages'
             // text into one paragraph instead of leaving a hyphen and a gap.
-            if let previous = texts.last,
-               let last = previous.last,
+            // The merged paragraph keeps the page it starts on.
+            if let previous = bodies.last,
+               let last = previous.text.last,
                TxtImporter.isLineBreakHyphen(last),
                let first = text.first,
                first.isLowercase {
-                texts[texts.count - 1].removeLast()
-                texts[texts.count - 1] += text
+                bodies[bodies.count - 1].text.removeLast()
+                bodies[bodies.count - 1].text += text
             } else {
-                texts.append(text)
+                bodies.append((text, page))
             }
         }
 
         var paragraphs: [Paragraph] = []
         var sentenceIndex = 0
-        for text in texts {
+        for body in bodies {
             let sentences = TxtImporter.sentences(
-                in: text,
+                in: body.text,
                 bookID: bookID,
                 chapter: 0,
                 startingAt: sentenceIndex
             )
             guard !sentences.isEmpty else { continue }
             sentenceIndex += sentences.count
-            paragraphs.append(Paragraph(sentences: sentences))
+            paragraphs.append(Paragraph(sentences: sentences, page: body.page))
         }
 
         return BookDocument(

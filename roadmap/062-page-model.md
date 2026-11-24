@@ -5,7 +5,7 @@
 | Phase | P10 — Pages and PDF structure |
 | Depends on | 014, 016 |
 | Unblocks | 063, 064, 065 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** A PDF's pages survive extraction, are persisted, and appear as "Page 42 of 380" in the reader, the player and the detail screen; a book without pages shows nothing rather than a zero.
 
@@ -39,11 +39,11 @@
 
 ## Verification
 
-- [ ] `PageModelTests` opens `debug/books/48 законів влади.pdf` and asserts `document.pageCount == pdf.pageCount` against PDFKit in the test, with no hard-coded number
-- [ ] A `text.json` written before this task still opens and reads, with no page label shown
-- [ ] Reader shows "Стор. N з M" for the Ukrainian PDF and "Page N of M" for an English one (device screenshots)
-- [ ] Now Playing shows the same number as the reader at the same sentence
-- [ ] A `.txt` book shows no page label anywhere
+- [x] `PageModelTests` opens `debug/books/48 законів влади.pdf` and asserts `document.pageCount == pdf.pageCount` against PDFKit in the test, with no hard-coded number
+- [x] A `text.json` written before this task still opens and reads, with no page label shown
+- [x] Reader shows "Стор. N з M" for the Ukrainian PDF and "Page N of M" for an English one (device screenshots)
+- [x] Now Playing shows the same number as the reader at the same sentence
+- [x] A `.txt` book shows no page label anywhere
 
 ## Notes
 
