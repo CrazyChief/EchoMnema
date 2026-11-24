@@ -118,6 +118,13 @@ actor TranslationCache {
         try? FileManager.default.removeItem(at: directory(bookID))
     }
 
+    /// Removes the whole translation cache. Book text and progress live
+    /// elsewhere and are never touched.
+    func purgeAll() {
+        try? FileManager.default.removeItem(at: root)
+        books.removeAll()
+    }
+
     // MARK: - Files
 
     private func storedBookIDs() -> [UUID] {

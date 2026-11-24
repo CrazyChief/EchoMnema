@@ -5,7 +5,7 @@
 | Phase | P7 — Ops & polish |
 | Depends on | 032, 037, 044 |
 | Unblocks | 052, 055 |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Global defaults and per-book overrides are reachable and honest about storage.
 
@@ -32,10 +32,34 @@
 
 ## Verification
 
-- [ ] Every setting persists and takes effect without relaunch (or says "applies to next play")
-- [ ] Storage numbers match the file system within 5 %
-- [ ] Purging audio keeps playback working (re-synthesises)
-- [ ] Matches `design/index.html` › Product screen blueprints › Settings and storage — same order, same states, tonal separation without borders
+- [x] Every setting persists and takes effect without relaunch (or says "applies to next play")
+  Reading is live through `@AppStorage` (24 pt persisted across launch:
+  [`051-settings-persist-24pt.png`](../docs/evidence/051-settings-persist-24pt.png)).
+  Narration and translation rows say when they apply, and their footnotes name
+  the per-book override. `globalTranslationDefaultsYieldToPerBookOverrides`
+  proves the global-then-book resolution. Full suite **282 tests in 47 suites
+  passed**.
+- [x] Storage numbers match the file system within 5 %
+  `du -sk` gave 2932 / 1468 / 4884 KiB for audio / translations / models; the
+  screen shows 3 MB / 1,5 MB / 5 MB (largest deviation 0.11 %), and
+  `storageSizesMatchTheFileSystem` asserts the same measurement.
+  [`051-settings-storage.png`](../docs/evidence/051-settings-storage.png).
+- [x] Purging audio keeps playback working (re-synthesises)
+  `purgingAudioWhilePlayingReSynthesisesTheNextSentence` purges mid-playback and
+  reaches the end of an 8-sentence chapter with the cache populated again;
+  `purgingOneCacheLeavesTheOthersAndReportsZero` proves the other caches and
+  model rows are untouched.
+- [x] Matches `design/index.html` › Product screen blueprints › Settings and storage — same order, same states, tonal separation without borders
+  Reading → Narration → Translation → Models & storage → About; overrides named;
+  storage split with individual sizes and purge confirmations; 7-day signature
+  and SideStore copy in About. `FLXCard` tonal steps only, no strokes or shadows.
+  `design-lint: clean`. Screens:
+  [`051-settings-reading.png`](../docs/evidence/051-settings-reading.png),
+  [`051-settings-narration.png`](../docs/evidence/051-settings-narration.png),
+  [`051-settings-translation.png`](../docs/evidence/051-settings-translation.png),
+  [`051-settings-about.png`](../docs/evidence/051-settings-about.png).
+
+Output in [`docs/evidence/051-settings-screen.txt`](../docs/evidence/051-settings-screen.txt).
 
 ## Notes
 

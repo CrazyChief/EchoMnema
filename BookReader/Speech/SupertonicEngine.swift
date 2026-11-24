@@ -199,6 +199,27 @@ final class SupertonicEngine: TTSEngine {
 
     // MARK: - Voices
 
+    /// Preset voices available without loading ONNX, so Settings can list them.
+    nonisolated static func catalog(storageRoot: URL = ModelRegistry.defaultStorageRoot) -> [Voice] {
+        let directory = installedDirectory(under: storageRoot)
+        let styles = (try? FileManager.default.contentsOfDirectory(
+            at: directory.appendingPathComponent("voice_styles", isDirectory: true),
+            includingPropertiesForKeys: nil
+        )) ?? []
+        let available = Set(styles.map { $0.deletingPathExtension().lastPathComponent })
+        return supportedLanguages.flatMap { language in
+            presets.compactMap { preset in
+                guard available.contains(preset.style) else { return nil }
+                return Voice(
+                    id: "\(language)-\(preset.style)",
+                    name: preset.style,
+                    language: language,
+                    gender: preset.gender
+                )
+            }
+        }
+    }
+
     func voices() -> [Voice] {
         lock.lock()
         defer { lock.unlock() }

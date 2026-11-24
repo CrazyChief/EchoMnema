@@ -52,8 +52,7 @@ actor AudioCache {
         return samples
     }
 
-    func store(_ samples: [Float], bookID: UUID, key: String) {
-        let url = fileURL(bookID: bookID, key: key)
+    func store(_ samples: [Float], bookID: UUID, key: String) {        let url = fileURL(bookID: bookID, key: key)
         guard let data = Self.wavData(samples) else { return }
         do {
             try FileManager.default.createDirectory(
@@ -67,6 +66,13 @@ actor AudioCache {
         nextSequence += 1
         entries[url] = Entry(size: Int64(data.count), lastAccess: Date(), sequence: nextSequence)
         evictIfNeeded()
+    }
+
+    /// Removes every cached WAV. In-flight buffers already handed to the audio
+    /// graph stay in memory; the next cache miss re-synthesises.
+    func purgeAll() {
+        try? FileManager.default.removeItem(at: root)
+        entries.removeAll()
     }
 
     func fileURL(bookID: UUID, key: String) -> URL {

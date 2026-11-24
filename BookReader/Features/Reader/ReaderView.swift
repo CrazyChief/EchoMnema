@@ -280,12 +280,16 @@ struct ReaderView: View {
     /// The translate switch is persisted with the book now; the engines land in T039–T045.
     private var translateEnabled: Binding<Bool> {
         Binding(
-            get: { book.settings?.translationEngine != nil },
+            get: { TranslationDefaults.effectiveEngine(book.settings) != nil },
             set: { enabled in
                 if let settings = book.settings {
-                    settings.translationEngine = enabled ? "apple" : nil
+                    settings.translationEngine = enabled
+                        ? (TranslationDefaults.globalEngine() ?? "apple")
+                        : "off"
                 } else if enabled {
-                    let settings = BookSettings(translationEngine: "apple")
+                    let settings = BookSettings(
+                        translationEngine: TranslationDefaults.globalEngine() ?? "apple"
+                    )
                     modelContext.insert(settings)
                     book.settings = settings
                 }
@@ -299,7 +303,7 @@ struct ReaderView: View {
     /// Qwen3 is the only engine that takes a prompt today; Apple's framework
     /// ignores extra instructions.
     private var translationSupportsPrompt: Bool {
-        TranslationEngineSupport.supportsPrompt(book.settings?.translationEngine)
+        TranslationEngineSupport.supportsPrompt(TranslationDefaults.effectiveEngine(book.settings))
     }
 
     private var displayMode: TranslationDisplayMode {
@@ -307,7 +311,7 @@ struct ReaderView: View {
     }
 
     private var translationEnabled: Bool {
-        TranslationEngineSupport.isEnabled(book.settings?.translationEngine)
+        TranslationDefaults.effectiveEngine(book.settings) != nil
     }
 
     /// The book's narration model wins; otherwise the registry's active TTS
@@ -326,11 +330,11 @@ struct ReaderView: View {
     }
 
     private var targetLanguage: String {
-        if let stored = book.settings?.targetLanguage, targetOptions.contains(stored) {
-            return stored
-        }
-        if let first = targetOptions.first { return first }
-        return book.settings?.targetLanguage ?? "en"
+        TranslationDefaults.resolvedTarget(
+            book.settings?.targetLanguage,
+            sourceLanguage: book.sourceLanguage,
+            options: targetOptions
+        )
     }
 
     /// The sentence the translated window starts from. A tap is the most
@@ -353,9 +357,9 @@ struct ReaderView: View {
         [
             String(chapterIndex ?? -1),
             displayMode.rawValue,
-            book.settings?.translationEngine ?? "off",
+            TranslationDefaults.effectiveEngine(book.settings) ?? "off",
             targetLanguage,
-            book.settings?.extraPrompt ?? "",
+            TranslationDefaults.effectivePrompt(book.settings),
             String(translationRevision),
             "\(translationCursor?.chapter ?? -1):\(translationCursor?.index ?? -1)"
         ].joined(separator: "|")
@@ -365,7 +369,7 @@ struct ReaderView: View {
         TranslationSettingsSheet(
             mode: displayMode,
             target: targetLanguage,
-            prompt: book.settings?.extraPrompt ?? "",
+            prompt: TranslationDefaults.effectivePrompt(book.settings),
             targetOptions: targetOptions,
             supportsPrompt: translationSupportsPrompt,
             voiceName: TranslationTargets.voiceName(activeTTSModelID),
@@ -380,12 +384,16 @@ struct ReaderView: View {
     ) {
         let settings = book.settings ?? makeSettings()
         let trimmed = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        let promptChanged = (settings.extraPrompt ?? "") != trimmed
-        let targetChanged = settings.targetLanguage != target
+        let promptChanged = TranslationDefaults.effectivePrompt(settings) != trimmed
+        let targetChanged = TranslationDefaults.resolvedTarget(
+            settings.targetLanguage,
+            sourceLanguage: book.sourceLanguage,
+            options: targetOptions
+        ) != target
 
         settings.translationDisplayMode = mode.rawValue
-        settings.targetLanguage = target
-        settings.extraPrompt = trimmed
+        if targetChanged { settings.targetLanguage = target }
+        if promptChanged { settings.extraPrompt = trimmed }
         try? modelContext.save()
         nowPlaying.translationSettingChanged(for: book.id)
         if targetChanged { translations.removeAll() }
@@ -410,11 +418,11 @@ struct ReaderView: View {
     /// Drop translations built under the old style note so the next window is
     /// rebuilt, then name the rebuild in a toast when anything was dropped.
     private func invalidateTranslations(_ settings: BookSettings) {
-        guard TranslationEngineSupport.supportsPrompt(settings.translationEngine) else { return }
+        guard TranslationEngineSupport.supportsPrompt(TranslationDefaults.effectiveEngine(settings)) else { return }
         let context = TranslationContext(
             sourceLanguage: book.sourceLanguage,
             targetLanguage: settings.targetLanguage ?? targetLanguage,
-            extraPrompt: settings.extraPrompt
+            extraPrompt: TranslationDefaults.effectivePrompt(settings)
         )
         let hash = TranslationPrompt.promptHash(
             engineID: LlamaTranslationEngine.engineID,
@@ -576,7 +584,7 @@ struct ReaderView: View {
             chapterTitle: chapter?.title,
             bookTitle: book.title,
             bookAuthor: book.author,
-            extraPrompt: book.settings?.extraPrompt
+            extraPrompt: TranslationDefaults.effectivePrompt(book.settings)
         )
     }
 
@@ -588,7 +596,7 @@ struct ReaderView: View {
         }
         #endif
 
-        guard let id = book.settings?.translationEngine,
+        guard let id = TranslationDefaults.effectiveEngine(book.settings),
               TranslationEngineSupport.isEnabled(id) else {
             throw ReaderTranslationError.engineOff
         }

@@ -8,6 +8,15 @@ enum NarrationDefaults {
     static let rate: Float = 1
     static let rateRange: ClosedRange<Float> = 0.5...2
     static let rateOptions: [Float] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+    static let prefetchKey = "narration.default.prefetchDepth"
+    static let prefetchDepth = 2
+    static let prefetchRange = 1...4
+
+    /// Clamped so a stale or hand-edited default never asks for an unsafe window.
+    static var resolvedPrefetchDepth: Int {
+        let stored = UserDefaults.standard.object(forKey: prefetchKey) as? Int ?? prefetchDepth
+        return min(max(stored, prefetchRange.lowerBound), prefetchRange.upperBound)
+    }
 }
 
 /// The only writer of the reading cursor while narrating. It owns the sentence
@@ -43,7 +52,7 @@ final class PlaybackCoordinator: ObservableObject {
     private(set) var narrationMode: NarrationPipeline.Mode
     private var prefetcher: TranslationPrefetcher?
     private var translationContexts: [Int: TranslationContext]
-    private let depth = 2
+    private let depth: Int
 
     private var index = 0
     private var generation = 0
@@ -71,7 +80,8 @@ final class PlaybackCoordinator: ObservableObject {
         language: String = "und",
         prefetcher: TranslationPrefetcher? = nil,
         narrationMode: NarrationPipeline.Mode = .narration,
-        translationContexts: [Int: TranslationContext] = [:]
+        translationContexts: [Int: TranslationContext] = [:],
+        depth: Int = 2
     ) {
         var flat: [Sentence] = []
         var chapters: [Int] = []
@@ -97,6 +107,7 @@ final class PlaybackCoordinator: ObservableObject {
         self.prefetcher = prefetcher
         self.narrationMode = narrationMode
         self.translationContexts = translationContexts
+        self.depth = max(1, depth)
         index = start.flatMap { wanted in flat.firstIndex { $0.id == wanted } } ?? 0
         cursor = flat.indices.contains(index) ? flat[index].id : nil
         chapterIndex = cursor?.chapter ?? 0

@@ -12,6 +12,7 @@ struct RootTabView: View {
     @EnvironmentObject private var nowPlaying: NowPlayingController
 
     @State private var showingNowPlaying = false
+    @State private var selectedTab = 0
     @StateObject private var appleTranslation = AppleTranslationBridge()
     #if DEBUG
     @State private var showingTranslationDemo = false
@@ -26,24 +27,27 @@ struct RootTabView: View {
     }
 
     private var tabBody: some View {
-        FLXTabView {
+        FLXTabView(selection: $selectedTab) {
             NavigationStack {
                 LibraryView()
                     .miniPlayerDock { showingNowPlaying = true }
             }
             .tabItem { Label("Library", systemImage: "books.vertical") }
+            .tag(0)
 
             NavigationStack {
                 ListeningView()
                     .miniPlayerDock { showingNowPlaying = true }
             }
             .tabItem { Label("Listening", systemImage: "headphones") }
+            .tag(1)
 
             NavigationStack {
                 SettingsView()
                     .miniPlayerDock { showingNowPlaying = true }
             }
             .tabItem { Label("Settings", systemImage: "gearshape") }
+            .tag(2)
         }
         .background(theme.colors.background)
         .flxSheet(isPresented: $showingNowPlaying) {
@@ -62,6 +66,13 @@ struct RootTabView: View {
             if phase == .background { nowPlaying.commitProgress() }
         }
         .task { nowPlaying.restoreLastSession(context: modelContext) }
+        .onAppear {
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["BOOKREADER_SETTINGS_TAB"] != nil {
+                selectedTab = 2
+            }
+            #endif
+        }
         #if DEBUG
         .task { await openDemoIfRequested() }
         .overlay {

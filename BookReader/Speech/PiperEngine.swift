@@ -154,6 +154,44 @@ final class PiperEngine: TTSEngine {
 
     // MARK: - Model folder
 
+    /// Preset voices readable from the installed folder without loading ONNX.
+    nonisolated static func catalog(storageRoot: URL = ModelRegistry.defaultStorageRoot) -> [Voice] {
+        var found: [String: Voice] = [:]
+        for modelID in [primaryModelID, englishModelID] {
+            let directory = installedDirectory(for: modelID, under: storageRoot)
+            let files = (try? FileManager.default.contentsOfDirectory(
+                at: directory,
+                includingPropertiesForKeys: nil
+            )) ?? []
+            guard let onnx = files.first(where: { $0.pathExtension == "onnx" }) else { continue }
+            let languageHint = modelID.split(separator: "-").dropFirst().first.map(String.init) ?? "en"
+            let config = (try? JSONDecoder().decode(
+                VoiceConfig.self,
+                from: Data(contentsOf: onnx.appendingPathExtension("json"))
+            )) ?? VoiceConfig(
+                audio: .init(sample_rate: Int(TTSAudioFormat.sampleRate)),
+                espeak: .init(voice: languageHint),
+                num_speakers: 1,
+                speaker_id_map: [:],
+                phoneme_type: nil
+            )
+            let language = languageCode(from: config.espeak.voice, fallback: languageHint)
+            let nameParts = onnx.deletingPathExtension().lastPathComponent.components(separatedBy: "-")
+            let slug = nameParts.count > 1 ? nameParts[nameParts.count - 2] : (nameParts.first ?? "voice")
+            let names = config.speaker_id_map.isEmpty ? [slug] : Array(config.speaker_id_map.keys)
+            for name in names {
+                let id = "\(language)-\(name)"
+                found[id] = Voice(
+                    id: id,
+                    name: name.prefix(1).uppercased() + name.dropFirst(),
+                    language: language,
+                    gender: voiceGenders[name] ?? .neutral
+                )
+            }
+        }
+        return found.values.sorted { $0.id < $1.id }
+    }
+
     private struct LoadedVoices {
         let models: [String: LoadedModel]
         let speakers: [String: Int]

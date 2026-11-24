@@ -257,7 +257,8 @@ final class NowPlayingController: ObservableObject {
             language: book.sourceLanguage,
             prefetcher: translation?.prefetcher,
             narrationMode: mode,
-            translationContexts: translation?.contexts ?? [:]
+            translationContexts: translation?.contexts ?? [:],
+            depth: NarrationDefaults.resolvedPrefetchDepth
         )
         adopt(
             coordinator: coordinator,
@@ -492,7 +493,7 @@ final class NowPlayingController: ObservableObject {
     func translationSettingChanged(for bookID: UUID) {
         guard var session, session.book.id == bookID else { return }
         let settings = session.book.settings
-        let enabled = TranslationEngineSupport.isEnabled(settings?.translationEngine)
+        let enabled = TranslationDefaults.effectiveEngine(settings) != nil
         let translatedDisplay = TranslationDisplayMode.stored(settings?.translationDisplayMode) == .translated
         let setup = enabled
             ? makeTranslationSetup(book: session.book, document: session.document, context: session.context)
@@ -516,9 +517,9 @@ final class NowPlayingController: ObservableObject {
         guard let session else { return }
         let settings = bookSettings(for: session.book, context: session.context)
         if session.isTranslatedNarration {
-            settings.translationEngine = nil
+            settings.translationEngine = "off"
         } else {
-            if !TranslationEngineSupport.isEnabled(settings.translationEngine) {
+            if TranslationDefaults.effectiveEngine(settings) == nil {
                 settings.translationEngine = "apple"
             }
             settings.translationDisplayMode = TranslationDisplayMode.translated.rawValue
@@ -532,7 +533,7 @@ final class NowPlayingController: ObservableObject {
         document: BookDocument,
         context: ModelContext
     ) -> TranslationSetup? {
-        guard TranslationEngineSupport.isEnabled(book.settings?.translationEngine) else { return nil }
+        guard TranslationDefaults.effectiveEngine(book.settings) != nil else { return nil }
         let modelID = book.settings?.ttsModelID
             ?? UserDefaults.standard.string(forKey: "models.active.tts")
             ?? "supertonic-3"
@@ -544,8 +545,11 @@ final class NowPlayingController: ObservableObject {
             toastMessage = "The active voice cannot speak a translation of this book."
             return nil
         }
-        let stored = book.settings?.targetLanguage
-        let target = stored.flatMap { options.contains($0) ? $0 : nil } ?? options[0]
+        let target = TranslationDefaults.resolvedTarget(
+            book.settings?.targetLanguage,
+            sourceLanguage: book.sourceLanguage,
+            options: options
+        )
         guard let engine = resolveTranslationEngine(book: book, context: context) else { return nil }
 
         let base = TranslationContext(
@@ -553,7 +557,7 @@ final class NowPlayingController: ObservableObject {
             targetLanguage: target,
             bookTitle: book.title,
             bookAuthor: book.author,
-            extraPrompt: book.settings?.extraPrompt
+            extraPrompt: TranslationDefaults.effectivePrompt(book.settings)
         )
         var contexts: [Int: TranslationContext] = [:]
         for chapter in document.chapters {
@@ -568,7 +572,7 @@ final class NowPlayingController: ObservableObject {
     }
 
     private func resolveTranslationEngine(book: Book, context: ModelContext) -> TranslationEngine? {
-        guard let id = book.settings?.translationEngine,
+        guard let id = TranslationDefaults.effectiveEngine(book.settings),
               TranslationEngineSupport.isEnabled(id) else { return nil }
 
         #if DEBUG

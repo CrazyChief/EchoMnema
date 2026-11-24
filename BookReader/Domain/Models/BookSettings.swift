@@ -10,7 +10,8 @@ final class BookSettings {
     /// Raw `TranslationDisplayMode` case name; nil shows interleaved.
     var translationDisplayMode: String?
     var extraPrompt: String?
-    var speakingRate: Float
+    /// nil inherits the global narration rate.
+    var speakingRate: Float?
     /// nil inherits the global `FLXReading.Defaults` values.
     var readingSize: Double?
     var readingLineHeight: Double?
@@ -27,7 +28,7 @@ final class BookSettings {
         targetLanguage: String? = nil,
         translationDisplayMode: String? = nil,
         extraPrompt: String? = nil,
-        speakingRate: Float = 1,
+        speakingRate: Float? = nil,
         readingSize: Double? = nil,
         readingLineHeight: Double? = nil,
         readingFont: String? = nil,
