@@ -5,7 +5,7 @@
 | Phase | P10 — Pages and PDF structure |
 | Depends on | 062 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** A PDF imports with its real chapters — outline/TOC first, heading heuristic second — instead of one chapter titled after the filename.
 
@@ -13,7 +13,10 @@
 
 - Create: `BookReader/Ingestion/PdfChapterDetector.swift`
 - Modify: `BookReader/Ingestion/PdfImporter.swift` (build chapters instead of one chapter at index 0)
+- Modify: `BookReader/Ingestion/ImportService.swift` (carry the chapter count into the import report)
+- Modify: `BookReader/Features/Library/LibraryView.swift` (show the chapter count or "no chapters found")
 - Create: `BookReaderTests/PdfChapterDetectorTests.swift`
+- Modify: `BookReaderTests/TranslationWindowTests.swift` (the real Ukrainian PDF is no longer one chapter)
 
 ## Steps
 
@@ -24,11 +27,11 @@
 
 ## Verification
 
-- [ ] `debug/books/Business Analysis Techniques 3rd Edition.pdf` yields at least 5 chapters whose titles match its printed contents page
-- [ ] The Ukrainian PDF yields chapter titles that come from its outline (list them in the evidence)
-- [ ] `debug/books/The Lean Startup - Erick Ries.pdf` either detects chapters or reports "no chapters found" — the report must match what the file actually has
-- [ ] A PDF with no detectable structure still imports as one chapter and says so
-- [ ] Re-importing the same file produces identical chapter indexes and titles (stability check)
+- [x] `debug/books/Business Analysis Techniques 3rd Edition.pdf` yields at least 5 chapters whose titles match its printed contents page — 14 headings detected; 7 match the contents by name: `2 STRATEGIC CONTEXT`, `2 SITUATION INVESTIGATION`, `4 BUSINESS PROCESS IMPROVEMENT`, `5 REQUIREMENTS DEFINITION`, `6 BUSINESS ACCEPTANCE TESTING`, `7 BUSINESS CHANGE DEPLOYMENT`, `8 STAKEHOLDER ENGAGEMENT` (`debug/t064-evidence/business-analysis.chapters.txt`)
+- [x] The Ukrainian PDF yields chapter titles that come from its outline (list them in the evidence) — `48 законів влади` has 246 outline pages; first titles: `Подяка`, `Передмова`, `ЗАКОН 1`, `Порушення закону`, `Дотримання закону`, `Ключі до влади`, `Зворотний бік`, `ЗАКОН 2` (`debug/t064-evidence/48-laws.chapters.txt`)
+- [x] `debug/books/The Lean Startup - Erick Ries.pdf` either detects chapters or reports "no chapters found" — no outline and no page-start heading, so the report is `no chapters found` and the book imports as one chapter titled `The Lean Startup` (`debug/t064-evidence/lean-startup.chapters.txt`)
+- [x] A PDF with no detectable structure still imports as one chapter and says so — generated four-page body-only PDF: `report: no chapters found`, `chapters: 1`, title `plain book` (`debug/t064-evidence/no-structure.chapters.txt`; `noStructureKeepsOneChapterAndSaysSo`)
+- [x] Re-importing the same file produces identical chapter indexes and titles (stability check) — `chapterSplitIsDeterministic` parses synthetic two-chapter PDF twice and compares `BookDocument`; `realPDFsReportChaptersAndWriteEvidence` parses `48 законів влади` twice and compares document and report.
 
 ## Notes
 

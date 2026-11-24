@@ -411,6 +411,15 @@ struct LibraryView: View {
                     guard update.pageCount > 0 else { return nil }
                     return "\(update.title ?? update.fileName): \(update.pageCount) pages"
                 })
+                // And the chapter headings the PDF supplied, so a fallback is visible.
+                details.append(contentsOf: added.compactMap { update in
+                    guard update.pageCount > 0 else { return nil }
+                    let count = update.chapterCount
+                    let result = count > 0
+                        ? "\(count) \(count == 1 ? "chapter" : "chapters") detected"
+                        : "no chapters found"
+                    return "\(update.title ?? update.fileName): \(result)"
+                })
                 // And what the running-head pass removed, so a wrong rule is visible at once.
                 details.append(contentsOf: added.compactMap { update in
                     guard update.removedLineCount > 0 else { return nil }

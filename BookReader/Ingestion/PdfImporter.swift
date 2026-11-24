@@ -23,6 +23,14 @@ struct PdfImportReport: Sendable, Equatable {
     var removedLineCount = 0
     /// Up to three distinct removed lines, so a wrong rule is visible in one import.
     var examples: [String] = []
+    /// Chapter headings the file supplied (outline or page heuristic); 0 means none.
+    var detectedChapterCount = 0
+
+    var chapterSummary: String {
+        guard detectedChapterCount > 0 else { return "no chapters found" }
+        let noun = detectedChapterCount == 1 ? "chapter" : "chapters"
+        return "\(detectedChapterCount) \(noun) detected"
+    }
 
     var summary: String? {
         guard removedLineCount > 0 else { return nil }
@@ -55,18 +63,28 @@ enum PdfImporter {
             throw ImportError.needsOCR
         }
 
-        let (pageBodies, report) = strippedPageBodies(
+        let (pageBodies, strippedReport) = strippedPageBodies(
             pdf: pdf,
             pageTexts: pageTexts,
             fallbackTitle: fallbackTitle
         )
+        var report = strippedReport
+
+        // The outline or page headings decide where chapters begin. With no signal the
+        // whole file stays one chapter titled after the file, and the report says so.
+        let starts = PdfChapterDetector.detect(in: pdf)
+        report.detectedChapterCount = starts.count
+        let boundaries = chapterBoundaries(starts: starts, fallbackTitle: fallbackTitle)
+        let boundaryPages = Set(starts.map(\.page))
 
         var bodies: [(text: String, page: Int)] = []
         for (page, text) in pageBodies.enumerated() where !text.isEmpty {
             // A wrapped word can straddle a page break: merge the two pages'
             // text into one paragraph instead of leaving a hyphen and a gap.
-            // The merged paragraph keeps the page it starts on.
+            // The merged paragraph keeps the page it starts on. Never cross a
+            // chapter start, or the new chapter would open inside the old one.
             if let previous = bodies.last,
+               !boundaryPages.contains(page),
                let last = previous.text.last,
                TxtImporter.isLineBreakHyphen(last),
                let first = text.first,
@@ -78,26 +96,63 @@ enum PdfImporter {
             }
         }
 
-        var paragraphs: [Paragraph] = []
-        var sentenceIndex = 0
-        for body in bodies {
-            let sentences = TxtImporter.sentences(
-                in: body.text,
-                bookID: bookID,
-                chapter: 0,
-                startingAt: sentenceIndex
-            )
-            guard !sentences.isEmpty else { continue }
-            sentenceIndex += sentences.count
-            paragraphs.append(Paragraph(sentences: sentences, page: body.page))
+        let groups = groupedBodies(bodies, boundaries: boundaries).filter { !$0.bodies.isEmpty }
+        var chapters: [BookDocument.Chapter] = []
+        for (index, group) in groups.enumerated() {
+            var paragraphs: [Paragraph] = []
+            var sentenceIndex = 0
+            for body in group.bodies {
+                let sentences = TxtImporter.sentences(
+                    in: body.text,
+                    bookID: bookID,
+                    chapter: index,
+                    startingAt: sentenceIndex
+                )
+                guard !sentences.isEmpty else { continue }
+                sentenceIndex += sentences.count
+                paragraphs.append(Paragraph(sentences: sentences, page: body.page))
+            }
+            chapters.append(BookDocument.Chapter(index: index, title: group.title, paragraphs: paragraphs))
         }
 
-        return (
-            BookDocument(
-                chapters: [BookDocument.Chapter(index: 0, title: fallbackTitle, paragraphs: paragraphs)]
-            ),
-            report
-        )
+        if chapters.isEmpty {
+            chapters = [BookDocument.Chapter(index: 0, title: fallbackTitle, paragraphs: [])]
+        }
+
+        return (BookDocument(chapters: chapters), report)
+    }
+
+    /// Every page belongs to a chapter. Text before the first heading is chapter 0,
+    /// titled after the file; a file whose first heading starts page 1 needs no extra.
+    private static func chapterBoundaries(
+        starts: [PdfChapterStart],
+        fallbackTitle: String
+    ) -> [PdfChapterStart] {
+        guard let first = starts.first else {
+            return [PdfChapterStart(page: 0, title: fallbackTitle)]
+        }
+        return first.page == 0 ? starts : [PdfChapterStart(page: 0, title: fallbackTitle)] + starts
+    }
+
+    /// Bodies arrive in page order, so each one falls into the last boundary at or
+    /// before its page. The grouping is a pure function of the file, which keeps
+    /// chapter indexes and `SentenceID`s identical on every re-extraction.
+    private static func groupedBodies(
+        _ bodies: [(text: String, page: Int)],
+        boundaries: [PdfChapterStart]
+    ) -> [(title: String, bodies: [(text: String, page: Int)])] {
+        guard !boundaries.isEmpty else { return [] }
+        var groups: [(title: String, bodies: [(text: String, page: Int)])] =
+            boundaries.map { (title: $0.title, bodies: []) }
+        var boundaryIndex = 0
+        for body in bodies {
+            while boundaryIndex + 1 < boundaries.count,
+                  body.page >= boundaries[boundaryIndex + 1].page {
+                boundaryIndex += 1
+            }
+            groups[boundaryIndex].bodies.append(body)
+        }
+        return groups
     }
 
     private enum Band {

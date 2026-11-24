@@ -225,8 +225,8 @@ struct TranslationWindowTests {
         print("T058 prompt old_cache=nil rebuilt_window=3 engine_calls=3")
     }
 
-    /// The reported book: 380+ pages and a single chapter, so a chapter-wide
-    /// loop would translate the whole document.
+    /// The reported book: 380+ pages across many outline chapters, so a chapter-wide
+    /// loop would translate far beyond the window.
     @Test func pdfOpeningTranslatesOnlyTheWindow() async throws {
         let pdf = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -242,7 +242,7 @@ struct TranslationWindowTests {
             try PdfImporter.parse(data: data, bookID: Self.bookID, fallbackTitle: "48 законів влади")
         }.value
         let sentences = document.chapters.flatMap { $0.paragraphs.flatMap(\.sentences) }
-        #expect(document.chapters.count == 1)
+        #expect(document.chapters.count > 1)
         #expect(sentences.count > 1_000)
 
         let root = try makeRoot()
@@ -271,7 +271,7 @@ struct TranslationWindowTests {
 
         print(
             "T058 pdf pages=\(document.chapters[0].paragraphs.count) "
-                + "sentences=\(sentences.count) chapters=1 "
+                + "sentences=\(sentences.count) chapters=\(document.chapters.count) "
                 + "open_calls=\(openingCalls) advance_10_calls=\(totalCalls - openingCalls) "
                 + "total_calls=\(totalCalls) sweep=false"
         )

@@ -24,6 +24,8 @@ struct ImportUpdate: Sendable, Equatable, Identifiable {
     /// Running heads and page numbers removed from a PDF, for the import report.
     let removedLineCount: Int
     let removedLineExamples: [String]
+    /// Chapter headings found in the PDF; 0 means the file imports as one chapter.
+    let chapterCount: Int
 }
 
 /// Copies each picked file into the library, parses it into `text.json`, and inserts
@@ -145,7 +147,8 @@ actor ImportService {
                     title: book.title,
                     pageCount: parsed.document.pageCount,
                     removedLineCount: parsed.report.removedLineCount,
-                    removedLineExamples: parsed.report.examples
+                    removedLineExamples: parsed.report.examples,
+                    chapterCount: parsed.report.detectedChapterCount
                 )
             )
         } catch {
@@ -174,7 +177,8 @@ actor ImportService {
         isDuplicate: Bool = false,
         pageCount: Int = 0,
         removedLineCount: Int = 0,
-        removedLineExamples: [String] = []
+        removedLineExamples: [String] = [],
+        chapterCount: Int = 0
     ) -> ImportUpdate {
         ImportUpdate(
             id: id,
@@ -186,7 +190,8 @@ actor ImportService {
             isDuplicate: isDuplicate,
             pageCount: pageCount,
             removedLineCount: removedLineCount,
-            removedLineExamples: removedLineExamples
+            removedLineExamples: removedLineExamples,
+            chapterCount: chapterCount
         )
     }
 
