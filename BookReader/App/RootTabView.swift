@@ -88,9 +88,10 @@ struct RootTabView: View {
         }
         let opensSheet = environment["BOOKREADER_NOW_PLAYING_DEMO"] != nil
         guard opensSheet || environment["BOOKREADER_MINI_PLAYER_DEMO"] != nil else { return }
-        guard let book = try? modelContext.fetch(
+        let books = (try? modelContext.fetch(
             FetchDescriptor<Book>(sortBy: [SortDescriptor(\.lastOpenedAt, order: .reverse)])
-        ).first else { return }
+        )) ?? []
+        guard let book = books.first(where: { $0.textPath.map(FileManager.default.fileExists) == true }) ?? books.first else { return }
         nowPlaying.start(book: book, context: modelContext)
         guard opensSheet else { return }
         try? await Task.sleep(nanoseconds: 900_000_000)

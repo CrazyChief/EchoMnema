@@ -37,17 +37,17 @@
 ## Verification
 
 - [x] On the iPhone 14 (iOS 27.2.1) the bar never covers a tab label, on all three tabs, with and without a session
-  Physical frame probe: bar `(0, 686, 390, 75)`, tab bar `(0, 761, 390, 83)`, `overlaps=false` ([`061-device-probe.log`](../docs/evidence/061-device-probe.log)). XCUITest on iPhone 17 / iOS 26.5 measured `overlap=false` on Library, Listening and Settings ([`061-library-docked.png`](../docs/evidence/061-library-docked.png), [`061-listening.png`](../docs/evidence/061-listening.png), [`061-settings.png`](../docs/evidence/061-settings.png)). No session renders no bar.
+  Hardware XCUITest, same session live: Library, Listening and Settings all report bar `(0, 686, 390, 75)` above tab bar `(0, 761, 390, 83)`, `overlap=false` on every tab ([`061-hardware-uitest.txt`](../docs/evidence/061-hardware-uitest.txt)). Screenshots (simulator): [`061-library-docked.png`](../docs/evidence/061-library-docked.png), [`061-listening.png`](../docs/evidence/061-listening.png), [`061-settings.png`](../docs/evidence/061-settings.png). No session renders no bar.
 - [x] Dismissing the bar leaves narration running: audio continues, lock-screen controls still work, and the session is intact in the Listening tab
-  The `xmark` only sets `isMiniPlayerDismissed`; no pause/stop/teardown. XCUITest: dismissal survived a tab switch, Listening restored the bar with the session intact. `dismissingMiniPlayerKeepsNarrationRunning` asserts `.playing` after dismissal and that remote Next/Pause still drive the cursor. Hardware lock-screen title remained `Seed Book 58` while hidden ([`061-mini-player.txt`](../docs/evidence/061-mini-player.txt)).
+  Hardware: the xmark was tapped while the transport read `Pause`; afterwards `barHidden=true`, Listening still read `Pause` with the session and `Open Now Playing`. App log at dismissal: `playing=true state=playing session=true lockScreen=t061` ([`061-hardware-dismiss.txt`](../docs/evidence/061-hardware-dismiss.txt)). `dismissingMiniPlayerKeepsNarrationRunning` also asserts remote Next/Pause still drive the session.
 - [x] Force-quit and relaunch restores the bar for the active session
-  XCUITest terminated and relaunched: `[T061UI] relaunch restored the bar` ([`061-relaunch.png`](../docs/evidence/061-relaunch.png)). Dismissal is in-memory view state and is reset by a new session.
+  Hardware XCUITest terminated and relaunched: `[T061HW] relaunch barRestored=true frame=(0, 686, 390, 75)` ([`061-hardware-uitest.txt`](../docs/evidence/061-hardware-uitest.txt)). Dismissal is in-memory view state and is reset by a new session.
 - [x] The Reader's own transport row is unchanged and does not double up with the docked bar
-  `[T061UI] reader opened without the docked mini player`; [`061-reader.png`](../docs/evidence/061-reader.png) shows only the Reader's chapter transport.
+  Hardware XCUITest: `[T061HW] reader opened, miniPlayer=absent`; [`061-reader.png`](../docs/evidence/061-reader.png) shows only the Reader's chapter transport.
 - [x] `Scripts/design-lint.sh` passes and both design documents describe the docked bar
   `design-lint: clean`. `design/index.html` has the *Components and states › Mini player* specimen; `docs/03-design-spec.md` §4 and §5.1/§5.3 describe the docked bar and dismiss affordance.
 
-Full suite on the branch tip: `Test run with 246 tests in 42 suites passed after 103.367 seconds.`
+Full suite on the branch tip: `Test run with 246 tests in 42 suites passed after 103.417 seconds.`
 
 ## Notes
 
