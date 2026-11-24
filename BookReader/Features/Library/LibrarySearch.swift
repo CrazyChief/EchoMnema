@@ -73,14 +73,26 @@ enum LibrarySearch {
 /// The native field keeps its own draft, so a keystroke redraws this bar only.
 /// After `LibrarySearch.debounce` the draft lands in `FilterState.query` and
 /// the grid renders once per pause instead of once per character.
-struct LibrarySearchField: View {
+///
+/// The field is hosted by the navigation bar, so its anchor must be the screen
+/// content — a zero-height anchor makes iOS 26+ draw the drawer at height 0.
+struct LibrarySearchField<Content: View>: View {
     @Binding var query: String
+    private let content: Content
     @State private var draft = ""
 
+    init(query: Binding<String>, @ViewBuilder content: () -> Content) {
+        self._query = query
+        self.content = content()
+    }
+
     var body: some View {
-        Color.clear
-            .frame(height: 0)
-            .flxSearch(text: $draft, prompt: "Search title, author, tag, or category")
+        content
+            .flxSearch(
+                text: $draft,
+                prompt: "Search title, author, tag, or category",
+                placement: .navigationBarDrawer(displayMode: .always)
+            )
             .task(id: draft) {
                 guard draft != query else { return }
                 #if DEBUG

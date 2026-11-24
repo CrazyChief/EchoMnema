@@ -88,20 +88,21 @@ struct LibraryView: View {
     }
 
     private func libraryScreen(_ visible: [Book]) -> some View {
-        VStack(spacing: FLXSpacing.xl) {
-            LibrarySearchField(query: $filters.query)
-            Group {
-                if books.isEmpty && activeImports.isEmpty {
-                    LibraryEmptyView { showingPicker = true }
-                } else {
-                    importedBooks(visible)
+        LibrarySearchField(query: $filters.query) {
+            VStack(spacing: FLXSpacing.xl) {
+                Group {
+                    if books.isEmpty && activeImports.isEmpty {
+                        LibraryEmptyView { showingPicker = true }
+                    } else {
+                        importedBooks(visible)
+                    }
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if !books.isEmpty || !activeImports.isEmpty {
-                ImportButton(variant: .secondary) { showingPicker = true }
-                    .padding(.bottom, FLXSpacing.xl)
+                if !books.isEmpty || !activeImports.isEmpty {
+                    ImportButton(variant: .secondary) { showingPicker = true }
+                        .padding(.bottom, FLXSpacing.xl)
+                }
             }
         }
         .background(theme.colors.background.ignoresSafeArea())

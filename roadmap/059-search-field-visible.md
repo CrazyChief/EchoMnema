@@ -5,7 +5,7 @@
 | Phase | P9 — Library and player chrome |
 | Depends on | 022 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The search field is visible on first paint on iPhone 14 / iOS 27.2.1 with no interaction, and filtering still costs one grid update per pause rather than one per keystroke.
 
@@ -33,11 +33,16 @@
 
 ## Verification
 
-- [ ] On the iPhone 14 (iOS 27.2.1) the field is visible before any tap — cold launch, and after returning from a book
-- [ ] On an iOS 17 and an iOS 18 simulator the field is visible and appears exactly once (no duplicated bars)
-- [ ] Typing still updates the grid once per debounce: the benchmark output matches the pre-change numbers
-- [ ] VoiceOver reaches the field with the prompt "Search title, author, tag, or category"
-- [ ] `Scripts/design-lint.sh` passes
+- [x] On the iPhone 14 (iOS 27.2.1) the field is visible before any tap — cold launch, and after returning from a book
+  `UIKitSearchBar` went from `frame = (0 106; 390 0)` to `(0 54; 390 54)` on cold launch, and `(0 106; 390 54)` after popping the detail screen; the text field is `358 × 44`. Raw hierarchy lines: [`059-search-field.txt`](../docs/evidence/059-search-field.txt).
+- [x] On an iOS 17 and an iOS 18 simulator the field is visible and appears exactly once (no duplicated bars)
+  XCUITest asserts `app.searchFields.count == 1` and `isHittable` on cold launch. iPhone 15 / iOS 17.5 frame `(16, 150.7, 361, 36)`; iPhone 16 / iOS 18.0 frame `(16, 150.7, 361, 36)`. Screenshots: [`059-search-ios17.png`](../docs/evidence/059-search-ios17.png), [`059-search-ios18.png`](../docs/evidence/059-search-ios18.png); iOS 26.5: [`059-search-ios26.png`](../docs/evidence/059-search-ios26.png).
+- [x] Typing still updates the grid once per debounce: the benchmark output matches the pre-change numbers
+  Physical device: `shev frames=39 avgFPS=59.9 hitchesOver20ms=0 maxFrameMs=17.0` (pre-change 39 / 59.9 / 0 / 17.2) and `kobzar frames=49 avgFPS=60.0 hitchesOver20ms=0 maxFrameMs=16.8` (pre-change 49 / 59.9 / 0 / 18.1). The 150 ms debounce and benchmark hooks are untouched; the typing-only control showed the same occasional 20 ms frame. Full log: [`059-search-field.txt`](../docs/evidence/059-search-field.txt).
+- [x] VoiceOver reaches the field with the prompt "Search title, author, tag, or category"
+  The native `UISearchBarTextField` carries the prompt as its accessibility label on iOS 18/26 and as its placeholder on iOS 17; XCUITest reads the same string. See [`059-search-field.txt`](../docs/evidence/059-search-field.txt).
+- [x] `Scripts/design-lint.sh` passes
+  `design-lint: clean`, both in the standalone run and as the Xcode build phase. Full suite: `Test run with 245 tests in 42 suites passed after 100.418 seconds.`
 
 ## Notes
 
