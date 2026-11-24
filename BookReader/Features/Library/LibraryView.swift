@@ -411,6 +411,13 @@ struct LibraryView: View {
                     guard update.pageCount > 0 else { return nil }
                     return "\(update.title ?? update.fileName): \(update.pageCount) pages"
                 })
+                // And what the running-head pass removed, so a wrong rule is visible at once.
+                details.append(contentsOf: added.compactMap { update in
+                    guard update.removedLineCount > 0 else { return nil }
+                    let sample = update.removedLineExamples.joined(separator: " · ")
+                    let suffix = sample.isEmpty ? "" : " (e.g. \(sample))"
+                    return "\(update.title ?? update.fileName): \(update.removedLineCount) running heads/page numbers removed\(suffix)"
+                })
             }
             successToast = ImportToast(title: title, message: details.joined(separator: "\n"))
             return

@@ -21,6 +21,9 @@ struct ImportUpdate: Sendable, Equatable, Identifiable {
     let isDuplicate: Bool
     /// Source page count the finished import produced; 0 when the format has no pages.
     let pageCount: Int
+    /// Running heads and page numbers removed from a PDF, for the import report.
+    let removedLineCount: Int
+    let removedLineExamples: [String]
 }
 
 /// Copies each picked file into the library, parses it into `text.json`, and inserts
@@ -140,7 +143,9 @@ actor ImportService {
                     phase: .finished,
                     bookID: bookID,
                     title: book.title,
-                    pageCount: parsed.document.pageCount
+                    pageCount: parsed.document.pageCount,
+                    removedLineCount: parsed.report.removedLineCount,
+                    removedLineExamples: parsed.report.examples
                 )
             )
         } catch {
@@ -167,7 +172,9 @@ actor ImportService {
         title: String? = nil,
         message: String? = nil,
         isDuplicate: Bool = false,
-        pageCount: Int = 0
+        pageCount: Int = 0,
+        removedLineCount: Int = 0,
+        removedLineExamples: [String] = []
     ) -> ImportUpdate {
         ImportUpdate(
             id: id,
@@ -177,7 +184,9 @@ actor ImportService {
             title: title,
             message: message,
             isDuplicate: isDuplicate,
-            pageCount: pageCount
+            pageCount: pageCount,
+            removedLineCount: removedLineCount,
+            removedLineExamples: removedLineExamples
         )
     }
 
@@ -187,6 +196,7 @@ actor ImportService {
         let author: String?
         let language: String?
         let cover: Data?
+        var report = PdfImportReport()
     }
 
     private static let supportedFormats: Set<String> = ["epub", "txt", "fb2", "pdf"]
@@ -223,12 +233,18 @@ actor ImportService {
                 cover: imported.cover
             )
         case "pdf":
+            let (document, report) = try PdfImporter.parseWithReport(
+                data: data,
+                bookID: bookID,
+                fallbackTitle: fallbackTitle
+            )
             return Parsed(
-                document: try PdfImporter.parse(data: data, bookID: bookID, fallbackTitle: fallbackTitle),
+                document: document,
                 title: fallbackTitle,
                 author: nil,
                 language: nil,
-                cover: nil
+                cover: nil,
+                report: report
             )
         default:
             throw ImportFailure.unsupported(format)

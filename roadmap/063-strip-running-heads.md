@@ -5,7 +5,7 @@
 | Phase | P10 — Pages and PDF structure |
 | Depends on | 062 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** No running header, footer or bare page number reaches the reader text — and therefore none is narrated — including heads that change per chapter and numbers that are unique per page.
 
@@ -23,11 +23,11 @@
 
 ## Verification
 
-- [ ] For `debug/books/48 законів влади.pdf` and the technical-analysis PDF, no paragraph in the resulting `text.json` consists only of a page number (grep count 0)
-- [ ] Three pages across a chapter break narrate with no header or footer spoken (name the page numbers in the evidence)
-- [ ] A 2-page PDF keeps all of its text
-- [ ] A short repeated body line that is not in the top or bottom band survives
-- [ ] The import report lists what was removed and it is plausible on inspection
+- [x] For `debug/books/48 законів влади.pdf` and the technical-analysis PDF, no paragraph in the resulting `text.json` consists only of a page number (grep count 0)
+- [x] Three pages across a chapter break narrate with no header or footer spoken (name the page numbers in the evidence)
+- [x] A 2-page PDF keeps all of its text
+- [x] A short repeated body line that is not in the top or bottom band survives
+- [x] The import report lists what was removed and it is plausible on inspection
 
 ## Notes
 
