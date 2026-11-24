@@ -222,19 +222,25 @@ enum PdfImporter {
             }
 
             var top = Set<Int>()
-            for line in nonBlank.prefix(2) {
-                if let f = fractions(at: line) {
-                    if f.top >= 0.88 { top.insert(line) }
-                } else {
-                    top.insert(line)
-                }
-            }
-
             var bottom = Set<Int>()
-            for line in nonBlank.suffix(2) {
+            let edge = Set(Array(nonBlank.prefix(4)) + Array(nonBlank.suffix(4)))
+            for line in nonBlank {
+                let text = normalised(lines[line])
+                // PDFKit's text order is not always visual order (a footer can be
+                // the first line). Look at every page-number-shaped line and at the
+                // first/last few lines, then let the text bounds place the band.
+                guard edge.contains(line) || isPageNumberLine(text, pageCount: pdf.pageCount) else {
+                    continue
+                }
                 if let f = fractions(at: line) {
-                    if f.bottom <= 0.12 { bottom.insert(line) }
-                } else {
+                    if f.top >= 0.88 {
+                        top.insert(line)
+                    } else if f.bottom <= 0.12 {
+                        bottom.insert(line)
+                    }
+                } else if nonBlank.prefix(2).contains(line) {
+                    top.insert(line)
+                } else if nonBlank.suffix(2).contains(line) {
                     bottom.insert(line)
                 }
             }
