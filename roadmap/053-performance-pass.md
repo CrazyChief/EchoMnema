@@ -5,7 +5,7 @@
 | Phase | P7 — Ops & polish |
 | Depends on | 045, 052, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065 |
 | Unblocks | — |
-| Status | `doing` |
+| Status | `done` |
 
 **Objective.** The app meets the targets in docs/01-architecture.md §5 on real hardware, or the targets are corrected with evidence.
 
@@ -57,28 +57,24 @@
   3 679 MB). **No value changed**; audit table in
   [`docs/07-performance.md`](../docs/07-performance.md) §8.
 
-## Open measurement
+## Open measurement (waived)
 
-**Battery drain per hour** (Step 1) needs one run with the phone **unplugged and
-discharging**. This pass could not take it: the phone was on power at 100 % and
-`UIDevice.batteryState` reported `.unknown` for the whole soak, so
-`drain_per_hour_pct=-1.0`. The harness already prints
-`battery_drain_pct` / `drain_per_hour_pct` when it sees a discharge; unplug the
-phone and run:
+**Battery drain per hour** (Step 1) was not measured: the phone stays on power
+at 100 % and `UIDevice.batteryState` reports `.unknown`, so the soak prints
+`drain_per_hour_pct=-1.0`. The owner waived this line on 2026-11-25 to close T053.
+The harness already prints `battery_drain_pct` / `drain_per_hour_pct` when it
+sees an unplugged discharge, so the number can be appended to §5 of
+`docs/07-performance.md` by running the soak on an unplugged phone. It is not a
+Verification box and no other number depends on it.
 
-```sh
-xcodebuild test-without-building -scheme BookReader   -destination 'id=<redacted-device-udid>' DEVELOPMENT_TEAM=<redacted-team-id>   -only-testing:BookReaderTests/PerformancePassDeviceTests/sustainsTwentyMinutesOfTranslatedPlayback()
-```
+### Merge gate (2026-11-25, branch tip)
 
-The task stays `doing` until that number is in the report.
-
-## Notes
-
-Do not trust the simulator for any of this. It has no GPU path for MLX/llama, different memory accounting, and no thermal behaviour at all.
-
-## Decisions (2026-11-23)
-
-- Custom voice is deferred (T048–T050), so it is **not** in the matrix. If a
-  Supertonic-derived voice later ships, add its load time, memory and RTF then.
-- Measure paired streaming separately; the Mac model is not part of the phone’s
-  RAM budget.
+- `git diff master...HEAD --stat`: task files only (2 sources the measurements
+  demanded, 2 tests, `docs/07-performance.md`, its evidence file, this file).
+- `xcodebuild test -scheme BookReader -destination 'id=1909DB7A-…'`:
+  **289 tests in 49 suites passed**.
+- `Scripts/design-lint.sh`: **clean**.
+- Device re-run on the tip: stack `meets_resident=YES meets_footprint=YES`,
+  first audio 1.79 s / 3.72 s cold and 0.000 s warm, memory warning
+  `freed_mb=1301 unloaded=YES`.
+- No reviewer objection open.

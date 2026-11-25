@@ -61,7 +61,7 @@ held in memory as playback does.
 | Stack | TTS load | LLM load | Peak resident | Peak footprint | Steady resident | Steady footprint |
 |---|---|---|---|---|---|---|
 | Piper | 1.14 s | — | 390 MB | 298 MB | 390 MB | 298 MB |
-| Piper + Qwen3-0.6B | 1.05 s | 0.56 s | 1 093 MB | 614 MB | **1 078 MB** | **594 MB** |
+| Piper + Qwen3-0.6B | 1.05–1.31 s | 0.56–0.80 s | 992–1 093 MB | 612–614 MB | **980–1 078 MB** | **592–594 MB** |
 | Qwen3-0.6B alone | — | 0.20 s | 833 MB | 366 MB | 833 MB | 366 MB |
 | Supertonic | 0.58 s | — | 587 MB | 486 MB | 587 MB | 486 MB |
 | Supertonic + Qwen3-0.6B | 0.39 s | 0.35 s | 1 207 MB | 807 MB | 1 206 MB | 807 MB |
@@ -71,8 +71,9 @@ held in memory as playback does.
 
 **Against the envelopes in `00-analysis.md` §2.3b:**
 
-- 6 GB envelope (Piper + Qwen3-0.6B ≤ 1.1 GB): **1 078 MB resident / 594 MB
-  footprint — met**, with 2 457 MB still available at the peak.
+- 6 GB envelope (Piper + Qwen3-0.6B ≤ 1.1 GB): **980–1 078 MB resident /
+  592–594 MB footprint over two runs — met**, with 2 457 MB still available at
+  the peak.
 - 8 GB envelope (Supertonic + Qwen3-1.7B ≤ 1.9 GB): **1 820 MB resident /
   826 MB footprint — met**, measured on a 6 GB phone with 2 245 MB still
   available. On an 8 GB phone the same stack has roughly twice the headroom.
@@ -89,8 +90,8 @@ every row because the GGUF is mapped, not dirtied.
 
 | Engine | Mode | Cold load | Cold, Play → audio | Warm |
 |---|---|---|---|---|
-| Piper | narration | 1.3 s | **1.85–2.02 s** (two runs) | **0.000 s** |
-| Supertonic | narration | 0.58 s | **3.57–4.22 s** (three runs) | **0.000 s** |
+| Piper | narration | 1.2–1.3 s | **1.79–2.02 s** (three runs) | **0.000 s** |
+| Supertonic | narration | 0.58–0.74 s | **3.57–4.22 s** (four runs) | **0.000 s** |
 | Supertonic + Qwen3-1.7B | translated | 0.4–0.6 + 1.4–1.6 s | **30.4–38.9 s** (two runs) | **0.000 s** |
 
 Warm is 0.000 s because `play()` restarts the player node against buffers that
@@ -98,8 +99,9 @@ are already scheduled — it is a resume, not a synthesis.
 
 **Narration cold is at the 4 s target, not comfortably inside it.** Supertonic
 synthesises one sentence in 1.59 s (RTF 0.28) and the graph waits for **two**
-buffers before the first start, so the play phase alone is ≈3 s. Three runs gave
-3.57 s, 4.01 s and 4.22 s; the spread is Supertonic’s per-sentence variance. The
+buffers before the first start, so the play phase alone is ≈3 s. Four runs gave
+3.57 s, 3.72 s, 4.01 s and 4.22 s; the spread is Supertonic’s per-sentence
+variance. The
 two-buffer wait exists so the first sentence boundary cannot run dry (and cannot
 end the session, which is what `boundary(nil)` does in narration mode). The
 setting that changes it is **Settings › Narration › Audio prefetch**: at depth 1
@@ -240,7 +242,7 @@ peak:
 |---|---|---|---|
 | `supertonic-3` | 6 | 587 / 486 MB | **confirmed.** Fits 6 GB with the 0.6 B tier (1 207 / 807 MB). |
 | `piper-uk-medium`, `piper-en-medium` | 6 | 390 / 298 MB | **confirmed.** Not promoted to 4: no 4 GB device was measured, and the §2.3b rule forbids offering what is not measured. |
-| `qwen3-0.6b` | 6 | 833 / 366 MB alone; 1 093 / 614 MB with Piper | **confirmed.** 1 078 MB steady with Piper is inside the 1.1 GB envelope. |
+| `qwen3-0.6b` | 6 | 833 / 366 MB alone; 992–1 093 / 612–614 MB with Piper | **confirmed.** 980–1 078 MB steady with Piper is inside the 1.1 GB envelope. |
 | `qwen3-1.7b-iq4xs` | 6 | 1 385 / 380 MB alone; 1 820 / 826 MB with Supertonic | **confirmed.** T046 measured 1 286 MB; this pass’s slightly higher number includes a synthesis buffer held alongside. |
 | `gemma-4-e2b-q4km` | 8 | not run — 3.27 GB cannot be mapped on a 6 GB phone | **unchanged.** T046 host RSS 3 679 MB; an 8 GB phone was not available. |
 
