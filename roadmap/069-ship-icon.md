@@ -72,4 +72,9 @@ Output in [`docs/evidence/069-ship-icon.txt`](../docs/evidence/069-ship-icon.txt
 simulator evidence (iOS 26.5) as sufficient for this task; the hardware shot is
 not a merge blocker.
 
+**Follow-up (owner, 2026-11-26).** The shipped mark touched the icon mask at
+top and bottom. It now sits at 90 % inside the same 1024 canvas — a 10 %
+reduction, 66 px clearance top and bottom — in `design/brand/app-icon.svg`;
+the icon and `AppMark` images derive from that master.
+
 One asset, one slot, no alpha. The temptation is to hand-build every legacy size and a dark variant; that is how icon sets rot. The layered-icon path is logged as future work, not improvised here.
