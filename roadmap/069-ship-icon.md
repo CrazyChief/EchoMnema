@@ -77,4 +77,9 @@ top and bottom. It now sits at 90 % inside the same 1024 canvas — a 10 %
 reduction, 66 px clearance top and bottom — in `design/brand/app-icon.svg`;
 the icon and `AppMark` images derive from that master.
 
+**Follow-up 2 (owner, 2026-11-26).** Still too large on the phone's home screen.
+The home icon now sits at 81 % of the canvas (a further 10 %, 110 px clearance
+top and bottom) in `design/brand/app-icon.svg`. Only `Icon-1024.png` changed:
+the in-app mark keeps its 90 % master, `design/brand/app-mark.svg`.
+
 One asset, one slot, no alpha. The temptation is to hand-build every legacy size and a dark variant; that is how icon sets rot. The layered-icon path is logged as future work, not improvised here.
