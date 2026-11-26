@@ -381,8 +381,20 @@ struct SettingsView: View {
 
     private var about: some View {
         SettingsSection(title: "About", footnote: "Install and refresh steps: docs/08-install-and-refresh.md.") {
-            SettingsRow(title: "Version", detail: "EchoMnema · on-device narration and translation") {
-                SettingsValue(text: version)
+            FLXItem(size: .small) {
+                HStack(spacing: FLXSpacing.md) {
+                    Image("AppMark")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
+                        .accessibilityHidden(true)
+                    FLXItemContent {
+                        FLXItemTitle("EchoMnema")
+                        FLXItemDescription("on-device narration and translation")
+                    }
+                    SettingsValue(text: version)
+                }
             }
             FLXItem(size: .small) {
                 FLXItemContent {

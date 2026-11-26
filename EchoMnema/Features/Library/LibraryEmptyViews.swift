@@ -9,7 +9,10 @@ struct LibraryEmptyView: View {
         FLXEmpty {
             FLXEmptyHeader {
                 FLXEmptyMedia(variant: .icon) {
-                    Image(systemName: "books.vertical")
+                    Image("AppMark")
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityHidden(true)
                 }
                 FLXEmptyTitle("No books yet")
                 FLXEmptyDescription("Import EPUB, TXT, PDF, or FB2 files to begin listening.")

@@ -28,7 +28,7 @@ Owner chose **page flip** over page-awareness for the reader. T065 delivers a pa
 
 ### FI-08 — Layered icon (owner decision, 2026-11-24)
 
-Owner's words: *"1024 px PNG master only — works from iOS 17 up, auto-tints on iOS 26, zero tooling risk."* T069 ships exactly that. A hand-built multi-variant icon set is how icon sets rot, so the layered path waits here rather than being improvised.
+Owner's words: *"1024 px PNG master only — works from iOS 17 up, auto-tints on iOS 26, zero tooling risk."* T069 shipped exactly that on 2026-11-26: the flat Echo-arcs 1024 PNG, no alpha, one universal slot. A hand-built multi-variant icon set is how icon sets rot, so the layered path waits here rather than being improvised.
 
 ### FI-09 — The old container (owner decision, 2026-11-24)
 

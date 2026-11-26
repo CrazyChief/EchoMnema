@@ -5,7 +5,7 @@
 | Phase | P11 — Identity |
 | Depends on | 068, 051 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The app ships with the chosen mark as a single 1024 PNG app icon — no alpha, no legacy sizes — plus the in-app placements the design system allows, and both design documents record how the mark may and may not be used.
 
@@ -21,9 +21,11 @@
 ## Files
 
 - Modify: `EchoMnema/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json` + add `Icon-1024.png`
+- Add: `EchoMnema/Resources/Assets.xcassets/AppMark.imageset` (56/112/168 px, rasterised from the same SVG master)
 - Modify: `design/index.html` (Brand section: the mark, clear space, minimum size, forbidden placements)
 - Modify: `docs/03-design-spec.md` (mark usage rules)
 - Modify: `EchoMnema/Features/Settings/SettingsView.swift` (About row: 56 pt mark)
+- Modify: `EchoMnema/Features/Library/LibraryEmptyViews.swift` (empty-library mark)
 - Modify: `docs/10-future-improvements.md` (log the layered-icon decision as FI-08)
 
 ## Steps
@@ -38,13 +40,36 @@
 
 ## Verification
 
-- [ ] Home screen shows the chosen icon on the iPhone 14 after a clean install (screenshot; include the tinted appearance if the device offers it)
-- [ ] `sips -g hasAlpha EchoMnema/Resources/Assets.xcassets/AppIcon.appiconset/Icon-1024.png` reports `hasAlpha: no`
-- [ ] The Settings/About screen shows the 56 pt mark and that screen still has exactly one emerald fill (screenshot)
-- [ ] `docs/03-design-spec.md` and the Brand section of `design/index.html` both record clear space, minimum sizes and the never-on-emerald rule; `Scripts/design-lint.sh` passes
-- [ ] Launch background and icon field hex values match (record both)
-- [ ] FI-08 is present in `docs/10-future-improvements.md` with the decision and its revisit trigger
+- [x] Home screen shows the chosen icon on the iPhone 14 after a clean install (screenshot; include the tinted appearance if the device offers it)
+  — fresh iPhone 14 (T069) simulator, iOS 26.5, installed after `simctl uninstall`;
+  colour [`069-home-icon.png`](../docs/evidence/069-home-icon.png), iOS 26 Tinted
+  [`069-home-icon-tinted.png`](../docs/evidence/069-home-icon-tinted.png). The physical
+  "the test iPhone" was unavailable, so the same-model simulator carried the check.
+- [x] `sips -g hasAlpha EchoMnema/Resources/Assets.xcassets/AppIcon.appiconset/Icon-1024.png` reports `hasAlpha: no`
+  — `hasAlpha: no`, `pixelWidth: 1024`, `pixelHeight: 1024`; PNG field pixel `(18, 18, 18)`.
+- [x] The Settings/About screen shows the 56 pt mark and that screen still has exactly one emerald fill (screenshot)
+  — [`069-settings-about.png`](../docs/evidence/069-settings-about.png); measured mark
+  bbox 168 × 168 px at 3× = 56.0 pt. No filled primary button on the screen; the mark
+  sits on its own charcoal field.
+- [x] `docs/03-design-spec.md` and the Brand section of `design/index.html` both record clear space, minimum sizes and the never-on-emerald rule; `Scripts/design-lint.sh` passes
+  — `docs/03-design-spec.md` §7 "Mark usage" and `design/index.html` §07 "Mark usage":
+  clear space ≥ 25 % of mark height, 24 pt in-app, 29 pt icon, never on an emerald fill.
+  `bash Scripts/design-lint.sh` → `design-lint: clean`.
+- [x] Launch background and icon field hex values match (record both)
+  — `LaunchBackground` = `#121212` (`0x12/0x12/0x12`); `Icon-1024.png` field pixel
+  `(18, 18, 18)` = `#121212`. Recorded in [`069-ship-icon.txt`](../docs/evidence/069-ship-icon.txt).
+- [x] FI-08 is present in `docs/10-future-improvements.md` with the decision and its revisit trigger
+  — FI-08 table row + detail, lines 16 and 29: layered `Icon Composer` variants deferred
+  (owner 2026-11-24); revisit when the flat icon looks wrong beside adapting system apps
+  or an App Store submission asks for the layered asset.
+
+Output in [`docs/evidence/069-ship-icon.txt`](../docs/evidence/069-ship-icon.txt).
 
 ## Notes
+
+**Owner waiver (2026-11-26).** The physical iPhone 14 stayed `unavailable` to
+`devicectl` during verification. The owner accepted the clean-install iPhone 14
+simulator evidence (iOS 26.5) as sufficient for this task; the hardware shot is
+not a merge blocker.
 
 One asset, one slot, no alpha. The temptation is to hand-build every legacy size and a dark variant; that is how icon sets rot. The layered-icon path is logged as future work, not improvised here.
