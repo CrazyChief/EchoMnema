@@ -5,7 +5,7 @@
 | Phase | P11 — Identity |
 | Depends on | 066, 003 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** Three logo directions for EchoMnema exist as real rendered images at icon size, at 29 pt, desaturated, and in situ — with a written rationale and a recommendation — so the owner chooses from renders instead of imagining them.
 
@@ -38,12 +38,18 @@
 
 ## Verification
 
-- [ ] Three directions exist, each as SVG master plus 1024, 60 pt, 29 pt, desaturated and in-situ PNGs
-- [ ] `design/brand/comparison.png` shows all three at icon size side by side
-- [ ] Each direction is legible at 29 pt — the README states what survives and what does not, per direction
-- [ ] Each direction has a single-tone reduction that still reads (this is the tint check)
-- [ ] `design/brand/README.md` holds the rationale, the recommendation and an empty `Decision:` line with today's date
-- [ ] The app bundle and `Assets.xcassets` are unchanged (`git status` shows no app changes)
+- [x] Three directions exist, each as SVG master plus 1024, 60 pt, 29 pt, desaturated and in-situ PNGs
+  — `ls design/brand` gives, per direction, `concept-X.svg` + `-1024.png` (1024×1024), `-180.png` (60 pt @3x), `-87.png` (29 pt @3x), `-tinted-1024.png`, `-tinted-87.png`, `-insitu.png` (1295×1462); PNG sizes verified with Pillow
+- [x] `design/brand/comparison.png` shows all three at icon size side by side
+  — 1200×500, each mark at 87 px in a colour row and a tint row, labelled A/B/C
+- [x] Each direction is legible at 29 pt — the README states what survives and what does not, per direction
+  — A: spine 7.8 px + three 7.1 px bands with 5.6 px gaps all survive; B: 7.5 px coil with 6.1 px turn gaps survives, the single-line reading does not; C: bookmark + 11.4 px notch survive, the waveform becomes a 3.7 px saw edge (design/brand/README.md, per-direction sections)
+- [x] Each direction has a single-tone reduction that still reads (this is the tint check)
+  — every mark is one flat emerald fill, so the luminance reduction changes no structure; the tint row of `comparison.png` shows three distinct silhouettes at 87 px
+- [x] `design/brand/README.md` holds the rationale, the recommendation and an empty `Decision:` line with today's date
+  — one-line rationale per direction, recommendation A with the cheapest-to-keep-legible note for C, closing line `Decision: ______________________________________  ·  2026-11-26`
+- [x] The app bundle and `Assets.xcassets` are unchanged (`git status` shows no app changes)
+  — `git status --porcelain` → `?? design/brand/` only; `bash Scripts/design-lint.sh` → `design-lint: clean`, exit 0
 
 ## Notes
 
