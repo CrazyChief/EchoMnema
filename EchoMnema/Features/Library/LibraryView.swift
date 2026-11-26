@@ -468,14 +468,14 @@ struct LibraryView: View {
     #if DEBUG
     /// Lets a UI run drive the same path as the picker without tapping Files.
     private func runDebugImportHookIfNeeded() {
-        if let query = ProcessInfo.processInfo.environment["BOOKREADER_LIBRARY_QUERY"] {
+        if let query = ProcessInfo.processInfo.environment["ECHOMNEMA_LIBRARY_QUERY"] {
             filters.query = query
         }
-        if ProcessInfo.processInfo.environment["BOOKREADER_SHOW_PICKER"] != nil {
+        if ProcessInfo.processInfo.environment["ECHOMNEMA_SHOW_PICKER"] != nil {
             showingPicker = true
             return
         }
-        guard let value = ProcessInfo.processInfo.environment["BOOKREADER_IMPORT_FILES"] else { return }
+        guard let value = ProcessInfo.processInfo.environment["ECHOMNEMA_IMPORT_FILES"] else { return }
         // Relative entries resolve inside the app's Documents, which lets a
         // physical-device run seed files without knowing the container UUID.
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -490,14 +490,14 @@ struct LibraryView: View {
     /// Lets a physical-device run open the first book straight from a seeded library.
     private func openReaderIfRequested() {
         let environment = ProcessInfo.processInfo.environment
-        guard environment["BOOKREADER_OPEN_READER"] != nil || environment["BOOKREADER_OPEN_DETAIL"] != nil,
+        guard environment["ECHOMNEMA_OPEN_READER"] != nil || environment["ECHOMNEMA_OPEN_DETAIL"] != nil,
               !debugReaderOpened else { return }
-        let requested = environment["BOOKREADER_OPEN_BOOK"].map { query in
+        let requested = environment["ECHOMNEMA_OPEN_BOOK"].map { query in
             books.first { $0.title.localizedCaseInsensitiveContains(query) }
         }
         guard let book = requested ?? books.first else { return }
         debugReaderOpened = true
-        if environment["BOOKREADER_OPEN_DETAIL"] != nil {
+        if environment["ECHOMNEMA_OPEN_DETAIL"] != nil {
             route = .detail(book)
             return
         }
@@ -511,7 +511,7 @@ struct LibraryView: View {
     /// Physical-device frame check: 60 seeded books, scroll to the end and back.
     private func runScrollBenchmarkIfNeeded(_ proxy: ScrollViewProxy) async {
         #if DEBUG
-        guard ProcessInfo.processInfo.environment["BOOKREADER_SCROLL_BENCH"] != nil,
+        guard ProcessInfo.processInfo.environment["ECHOMNEMA_SCROLL_BENCH"] != nil,
               !benchmarkStarted,
               books.count >= 60 else { return }
         benchmarkStarted = true

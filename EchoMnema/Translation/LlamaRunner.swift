@@ -42,7 +42,7 @@ final class LlamaRunner: @unchecked Sendable {
     static let defaultTopP: Float = 0.9
     static let defaultMaxTokens = 192
 
-    private let queue = DispatchQueue(label: "com.crazychief.bookreader.llama", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.crazychief.echomnema.llama", qos: .userInitiated)
     private let stateLock = NSLock()
 
     // Touched only from `queue`, after `load` and before `unload`.

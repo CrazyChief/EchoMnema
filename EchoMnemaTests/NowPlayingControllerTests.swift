@@ -167,8 +167,8 @@ struct NowPlayingControllerTests {
         harness.book.textPath = textURL.path
         try harness.context.save()
 
-        setenv("BOOKREADER_FAKE_TTS", "1", 1)
-        defer { unsetenv("BOOKREADER_FAKE_TTS") }
+        setenv("ECHOMNEMA_FAKE_TTS", "1", 1)
+        defer { unsetenv("ECHOMNEMA_FAKE_TTS") }
 
         let first = NowPlayingController(configuresSystemIntegration: false)
         first.start(book: harness.book, context: harness.context, autoplay: false)

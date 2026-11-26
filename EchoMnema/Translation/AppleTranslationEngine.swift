@@ -209,7 +209,7 @@ extension View {
 }
 
 #if DEBUG
-/// Device harness for the first-use download (`BOOKREADER_TRANSLATION_DEMO=fr`).
+/// Device harness for the first-use download (`ECHOMNEMA_TRANSLATION_DEMO=fr`).
 @available(iOS 18.0, *)
 struct AppleTranslationDemoView: View {
     @StateObject private var engine = AppleTranslationEngine()
@@ -225,7 +225,7 @@ struct AppleTranslationDemoView: View {
             .foregroundStyle(Color.white)
             .appleTranslationHost(engine)
             .task {
-                let target = ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_DEMO"] ?? "fr"
+                let target = ProcessInfo.processInfo.environment["ECHOMNEMA_TRANSLATION_DEMO"] ?? "fr"
                 let sentence = Sentence(
                     id: SentenceID(bookID: UUID(), chapter: 0, index: 0),
                     text: "The forest is silent."

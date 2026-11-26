@@ -13,8 +13,8 @@ import UIKit
 /// ONNX/llama runtimes, different memory accounting and no thermal state.
 ///
 /// ```
-/// xcodebuild test -scheme BookReader -destination 'id=<device>' \
-///   -only-testing:BookReaderTests/PerformancePassDeviceTests
+/// xcodebuild test -scheme EchoMnema -destination 'id=<device>' \
+///   -only-testing:EchoMnemaTests/PerformancePassDeviceTests
 /// ```
 @Suite("T053 performance pass on device", .serialized)
 @MainActor

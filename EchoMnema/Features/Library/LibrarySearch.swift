@@ -98,7 +98,7 @@ struct LibrarySearchField<Content: View>: View {
                 #if DEBUG
                 // Benchmark control: isolates keystroke frames from the one
                 // debounced grid update.
-                if ProcessInfo.processInfo.environment["BOOKREADER_SEARCH_BENCH_NO_APPLY"] != nil {
+                if ProcessInfo.processInfo.environment["ECHOMNEMA_SEARCH_BENCH_NO_APPLY"] != nil {
                     return
                 }
                 #endif
@@ -127,7 +127,7 @@ struct LibrarySearchField<Content: View>: View {
     /// Physical-device typing check: one character per 80 ms, then a pause long
     /// enough for the debounce to land inside the measured window.
     private func runTypingBenchmarkIfNeeded() async {
-        guard let text = ProcessInfo.processInfo.environment["BOOKREADER_SEARCH_BENCH"],
+        guard let text = ProcessInfo.processInfo.environment["ECHOMNEMA_SEARCH_BENCH"],
               !text.isEmpty,
               !benchmarkStarted else { return }
         benchmarkStarted = true

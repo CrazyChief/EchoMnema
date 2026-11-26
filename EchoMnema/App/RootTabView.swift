@@ -68,7 +68,7 @@ struct RootTabView: View {
         .task { nowPlaying.restoreLastSession(context: modelContext) }
         .onAppear {
             #if DEBUG
-            if ProcessInfo.processInfo.environment["BOOKREADER_SETTINGS_TAB"] != nil {
+            if ProcessInfo.processInfo.environment["ECHOMNEMA_SETTINGS_TAB"] != nil {
                 selectedTab = 2
             }
             #endif
@@ -86,20 +86,20 @@ struct RootTabView: View {
     }
 
     #if DEBUG
-    /// Screenshot and simulator evidence hook: import with `BOOKREADER_IMPORT_FILES`
-    /// first, then `BOOKREADER_NOW_PLAYING_DEMO=1` opens a real session.
+    /// Screenshot and simulator evidence hook: import with `ECHOMNEMA_IMPORT_FILES`
+    /// first, then `ECHOMNEMA_NOW_PLAYING_DEMO=1` opens a real session.
     private func openDemoIfRequested() async {
         let environment = ProcessInfo.processInfo.environment
-        if environment["BOOKREADER_LLAMA_DEMO"] != nil {
+        if environment["ECHOMNEMA_LLAMA_DEMO"] != nil {
             showingLlamaDemo = true
             return
         }
-        if environment["BOOKREADER_TRANSLATION_DEMO"] != nil {
+        if environment["ECHOMNEMA_TRANSLATION_DEMO"] != nil {
             showingTranslationDemo = true
             return
         }
-        let opensSheet = environment["BOOKREADER_NOW_PLAYING_DEMO"] != nil
-        guard opensSheet || environment["BOOKREADER_MINI_PLAYER_DEMO"] != nil else { return }
+        let opensSheet = environment["ECHOMNEMA_NOW_PLAYING_DEMO"] != nil
+        guard opensSheet || environment["ECHOMNEMA_MINI_PLAYER_DEMO"] != nil else { return }
         let books = (try? modelContext.fetch(
             FetchDescriptor<Book>(sortBy: [SortDescriptor(\.lastOpenedAt, order: .reverse)])
         )) ?? []

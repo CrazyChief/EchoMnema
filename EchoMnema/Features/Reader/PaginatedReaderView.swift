@@ -31,7 +31,7 @@ struct PaginatedReaderView: View {
     private var motionReduced: Bool {
         if reduceMotion { return true }
         #if DEBUG
-        return ProcessInfo.processInfo.environment["BOOKREADER_REDUCE_MOTION"] != nil
+        return ProcessInfo.processInfo.environment["ECHOMNEMA_REDUCE_MOTION"] != nil
         #endif
         return false
     }
@@ -90,7 +90,7 @@ struct PaginatedReaderView: View {
     #if DEBUG
     /// 30 page turns with the same CADisplayLink meter used by the scroll benchmarks.
     private func runPageTurnBenchmarkIfNeeded() async {
-        guard ProcessInfo.processInfo.environment["BOOKREADER_PAGE_TURN_BENCH"] != nil,
+        guard ProcessInfo.processInfo.environment["ECHOMNEMA_PAGE_TURN_BENCH"] != nil,
               !benchmarkStarted,
               let layout,
               layout.pageCount > 1 else { return }

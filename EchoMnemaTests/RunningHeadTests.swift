@@ -123,7 +123,7 @@ struct RunningHeadTests {
     }
 
     @Test func dropsBandLineThatRepeatsTheChapterTitle() throws {
-        let title = "BookReader Running Header"
+        let title = "EchoMnema Running Header"
         var pages = (1...4).map { number in
             TestPage(header: nil, body: ["Body on page \(number)."], footer: "\(number)")
         }

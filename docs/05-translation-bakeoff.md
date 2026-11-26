@@ -14,7 +14,7 @@ Raw output: [`docs/evidence/046-quality-bakeoff.txt`](evidence/046-quality-bakeo
 |---|---|
 | Device | the test iPhone — iPhone 14 (`iPhone14,7`), iOS 27.2.1 (24B156) |
 | Measured RAM class | `physical_memory = 5 986 615 296` B → `ramClass 6` |
-| Run | `xcodebuild test-without-building -scheme BookReader -destination 'id=3BA5A80F-…' -only-testing:BookReaderTests/TranslationBakeoffDeviceTests` |
+| Run | `xcodebuild test-without-building -scheme EchoMnema -destination 'id=3BA5A80F-…' -only-testing:EchoMnemaTests/TranslationBakeoffDeviceTests` |
 | Harness | [`EchoMnemaTests/TranslationBakeoffTests.swift`](../EchoMnemaTests/TranslationBakeoffTests.swift) |
 | Corpus | 20 EN → uk, 20 UK → en, one `translate` call per sentence, `temperature 0.2` |
 | Run time | 207 s for 120 translations, whole suite |

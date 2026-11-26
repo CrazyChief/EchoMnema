@@ -7,7 +7,7 @@ EchoMnema is an iOS 17 SwiftUI app (bundle `com.crazychief.echomnema`) that impo
 - Product, Swift module and source root: **EchoMnema**.
 - Bundle ID: `com.crazychief.echomnema` (tests: `com.crazychief.echomnema.tests`).
 - App sources live in `EchoMnema/`, tests in `EchoMnemaTests/`.
-- The old name survives only in git history, in the pre-rename app still installed under the old bundle ID, inside evidence and records written before T066 (verification blocks, measurement tables, merge-gate and deferral notes, the rename task itself, `docs/evidence/`), and in legacy Swift names the build rename left alone (`BookReaderTests.swift`, `BOOKREADER_*` debug hooks, the `com.crazychief.bookreader.*` queue label). The records and symbols are not current product naming.
+- The old name survives only in git history, in the pre-rename app still installed under the old bundle ID, and inside frozen records written before T066 (`docs/evidence/` and roadmap evidence blocks). Those record what was run then and are not current guidance.
 
 **This repo is specification-only: no code exists yet.** Work from a roadmap task file, starting at T001.
 

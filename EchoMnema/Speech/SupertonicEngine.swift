@@ -89,7 +89,7 @@ final class SupertonicEngine: TTSEngine {
     convenience init(storageRoot: URL = ModelRegistry.defaultStorageRoot) {
         #if DEBUG
         // Evidence hook: point the app at a missing folder to exercise fallback.
-        if let override = ProcessInfo.processInfo.environment["BOOKREADER_SUPERTONIC_MODEL_ROOT"] {
+        if let override = ProcessInfo.processInfo.environment["ECHOMNEMA_SUPERTONIC_MODEL_ROOT"] {
             self.init(modelDirectory: URL(fileURLWithPath: override))
             return
         }

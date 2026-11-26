@@ -224,7 +224,7 @@ final class LlamaTranslationEngine: TranslationEngine, @unchecked Sendable {
 }
 
 #if DEBUG
-/// Device harness for T040 (`BOOKREADER_LLAMA_DEMO=1`). It renders each token
+/// Device harness for T040 (`ECHOMNEMA_LLAMA_DEMO=1`). It renders each token
 /// as it streams, so a frozen screen is visible as a bug.
 struct LlamaTranslationDemoView: View {
     @Environment(\.flxTheme) private var theme

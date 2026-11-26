@@ -177,13 +177,13 @@ struct ReaderView: View {
         }
         #if DEBUG
         .onAppear {
-            if ProcessInfo.processInfo.environment["BOOKREADER_SHOW_CHAPTERS"] != nil {
+            if ProcessInfo.processInfo.environment["ECHOMNEMA_SHOW_CHAPTERS"] != nil {
                 showingChapters = true
             }
-            if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_PROMPT_DEMO"] != nil {
+            if ProcessInfo.processInfo.environment["ECHOMNEMA_TRANSLATION_PROMPT_DEMO"] != nil {
                 Task { await runTranslationPromptWarningDemo() }
             }
-            if ProcessInfo.processInfo.environment["BOOKREADER_TRANSLATION_DISPLAY_DEMO"] != nil {
+            if ProcessInfo.processInfo.environment["ECHOMNEMA_TRANSLATION_DISPLAY_DEMO"] != nil {
                 runTranslationDisplayDemo()
             }
         }
@@ -257,7 +257,7 @@ struct ReaderView: View {
     /// Continuous stays the default for a book that never opted in.
     private var isPaginated: Bool {
         #if DEBUG
-        if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_MODE"] {
+        if let raw = ProcessInfo.processInfo.environment["ECHOMNEMA_READING_MODE"] {
             return ReadingMode.stored(raw) == .paginated
         }
         #endif
@@ -591,7 +591,7 @@ struct ReaderView: View {
     @MainActor
     private func resolvedTranslationEngine() throws -> TranslationEngine {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TRANSLATION"] != nil {
+        if ProcessInfo.processInfo.environment["ECHOMNEMA_FAKE_TRANSLATION"] != nil {
             return FakeReaderTranslationEngine()
         }
         #endif
@@ -885,7 +885,7 @@ struct ReaderView: View {
 
     private var readingSizeValue: CGFloat {
         #if DEBUG
-        if let raw = ProcessInfo.processInfo.environment["BOOKREADER_READING_SIZE"],
+        if let raw = ProcessInfo.processInfo.environment["ECHOMNEMA_READING_SIZE"],
            let value = Double(raw) {
             return clampSize(CGFloat(value))
         }
@@ -1080,7 +1080,7 @@ struct ReaderView: View {
 
     /// Physical-device frame check: open a 5 000-sentence chapter and scroll it.
     private func runBenchmarkIfNeeded(_ proxy: ScrollViewProxy, paragraphCount: Int) async {
-        guard ProcessInfo.processInfo.environment["BOOKREADER_READER_BENCH"] != nil,
+        guard ProcessInfo.processInfo.environment["ECHOMNEMA_READER_BENCH"] != nil,
               !benchmarkStarted,
               paragraphCount > 1 else { return }
         benchmarkStarted = true
@@ -1112,7 +1112,7 @@ struct ReaderView: View {
     }
 
     /// Screenshot hook for T044: set a real per-book translation mode through
-    /// the same settings the sheet writes. `BOOKREADER_FAKE_TRANSLATION` makes
+    /// the same settings the sheet writes. `ECHOMNEMA_FAKE_TRANSLATION` makes
     /// the simulator render sentences without Apple's language pair.
     private func runTranslationDisplayDemo() {
         let environment = ProcessInfo.processInfo.environment
@@ -1120,13 +1120,13 @@ struct ReaderView: View {
         settings.translationEngine = "apple"
         settings.targetLanguage = book.sourceLanguage.hasPrefix("uk") ? "en" : "uk"
         settings.translationDisplayMode =
-            environment["BOOKREADER_TRANSLATION_MODE"] ?? TranslationDisplayMode.interleaved.rawValue
-        if let prompt = environment["BOOKREADER_TRANSLATION_PROMPT"] {
+            environment["ECHOMNEMA_TRANSLATION_MODE"] ?? TranslationDisplayMode.interleaved.rawValue
+        if let prompt = environment["ECHOMNEMA_TRANSLATION_PROMPT"] {
             settings.extraPrompt = prompt
         }
         try? modelContext.save()
         translationRevision += 1
-        if environment["BOOKREADER_TRANSLATION_SETTINGS"] != nil {
+        if environment["ECHOMNEMA_TRANSLATION_SETTINGS"] != nil {
             showingTranslationSettings = true
         }
     }
@@ -1195,7 +1195,7 @@ struct ReaderView: View {
             } ?? fallback
 
             #if DEBUG
-            if let raw = ProcessInfo.processInfo.environment["BOOKREADER_OPEN_CHAPTER"],
+            if let raw = ProcessInfo.processInfo.environment["ECHOMNEMA_OPEN_CHAPTER"],
                let index = Int(raw),
                loaded.chapters.contains(where: { $0.index == index }) {
                 target = index
@@ -1213,14 +1213,14 @@ struct ReaderView: View {
 
             #if DEBUG
             let environment = ProcessInfo.processInfo.environment
-            if environment["BOOKREADER_TRANSLATION_TAP"] != nil,
+            if environment["ECHOMNEMA_TRANSLATION_TAP"] != nil,
                let first = loaded.chapters.first?.paragraphs.first?.sentences.first {
                 tappedSentence = first.id
                 translateTapped(first.id)
             }
-            if environment["BOOKREADER_FOLLOW_AUDIO"] != nil {
+            if environment["ECHOMNEMA_FOLLOW_AUDIO"] != nil {
                 runFollowAudio()
-            } else if environment["BOOKREADER_TIMELINE_DEMO"] != nil {
+            } else if environment["ECHOMNEMA_TIMELINE_DEMO"] != nil {
                 runTimelineDemo()
             }
             #endif
@@ -1237,7 +1237,7 @@ struct ReaderView: View {
             .map { ($0.id, $0.text) }
         guard !sentences.isEmpty else { return }
 
-        let limit = ProcessInfo.processInfo.environment["BOOKREADER_FOLLOW_AUDIO_SECONDS"]
+        let limit = ProcessInfo.processInfo.environment["ECHOMNEMA_FOLLOW_AUDIO_SECONDS"]
             .flatMap(Double.init) ?? 300
         let harness = FollowAudioHarness(
             sentences: sentences,
@@ -1274,7 +1274,7 @@ struct ReaderView: View {
             .map(\.id)
         guard !sentences.isEmpty else { return }
 
-        let step = ProcessInfo.processInfo.environment["BOOKREADER_TIMELINE_SENTENCE_SECONDS"]
+        let step = ProcessInfo.processInfo.environment["ECHOMNEMA_TIMELINE_SENTENCE_SECONDS"]
             .flatMap(Double.init) ?? 2
         let entries = sentences.map { PlaybackTimeline.Entry(sentence: $0, duration: step) }
 

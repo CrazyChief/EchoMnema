@@ -2,8 +2,8 @@
 import UIKit
 
 /// DEBUG-only frame meter for the scroll and typing checks. The scroll pass is
-/// started by `BOOKREADER_SCROLL_BENCH=1`; the search pass by
-/// `BOOKREADER_SEARCH_BENCH=<query>`.
+/// started by `ECHOMNEMA_SCROLL_BENCH=1`; the search pass by
+/// `ECHOMNEMA_SEARCH_BENCH=<query>`.
 @MainActor
 final class ScrollBenchmark {
     private let tag: String

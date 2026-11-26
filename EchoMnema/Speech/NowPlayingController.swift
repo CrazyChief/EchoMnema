@@ -161,8 +161,8 @@ final class NowPlayingController: ObservableObject {
         guard session == nil, pendingStart == nil, !snapshot.hasSession else { return }
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
-        guard environment["BOOKREADER_MINI_PLAYER_DEMO"] == nil,
-              environment["BOOKREADER_NOW_PLAYING_DEMO"] == nil else { return }
+        guard environment["ECHOMNEMA_MINI_PLAYER_DEMO"] == nil,
+              environment["ECHOMNEMA_NOW_PLAYING_DEMO"] == nil else { return }
         #endif
         let defaults = UserDefaults.standard
         guard let raw = defaults.string(forKey: ActiveSessionKeys.bookID),
@@ -381,7 +381,7 @@ final class NowPlayingController: ObservableObject {
 
     private func makeEngine() -> TTSEngine {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TTS"] != nil {
+        if ProcessInfo.processInfo.environment["ECHOMNEMA_FAKE_TTS"] != nil {
             return FakeTTSEngine()
         }
         #endif
@@ -576,7 +576,7 @@ final class NowPlayingController: ObservableObject {
               TranslationEngineSupport.isEnabled(id) else { return nil }
 
         #if DEBUG
-        if ProcessInfo.processInfo.environment["BOOKREADER_FAKE_TRANSLATION"] != nil {
+        if ProcessInfo.processInfo.environment["ECHOMNEMA_FAKE_TRANSLATION"] != nil {
             return FakeNarrationTranslationEngine()
         }
         #endif

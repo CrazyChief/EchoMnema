@@ -409,7 +409,7 @@ struct SettingsView: View {
     /// Screenshot hook: open the screen already scrolled to a named section.
     private func scrollIfRequested(_ proxy: ScrollViewProxy) async {
         #if DEBUG
-        guard let target = ProcessInfo.processInfo.environment["BOOKREADER_SETTINGS_SCROLL"] else { return }
+        guard let target = ProcessInfo.processInfo.environment["ECHOMNEMA_SETTINGS_SCROLL"] else { return }
         try? await Task.sleep(for: .milliseconds(350))
         proxy.scrollTo(target, anchor: .top)
         #endif

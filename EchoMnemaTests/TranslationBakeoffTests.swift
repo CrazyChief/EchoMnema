@@ -11,8 +11,8 @@ import Testing
 ///
 /// Usage (device only, models are downloaded once into Application Support):
 /// ```
-/// xcodebuild test -scheme BookReader -destination 'id=<device>' \
-///   -only-testing:BookReaderTests/TranslationBakeoffDeviceTests
+/// xcodebuild test -scheme EchoMnema -destination 'id=<device>' \
+///   -only-testing:EchoMnemaTests/TranslationBakeoffDeviceTests
 /// ```
 @Suite("T046 bake-off on device")
 struct TranslationBakeoffDeviceTests {

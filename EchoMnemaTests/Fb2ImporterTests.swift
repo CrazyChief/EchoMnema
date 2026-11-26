@@ -142,7 +142,7 @@ struct Fb2ImporterTests {
         #expect(imported.cover == nil)
         let fixtureSize = try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int ?? 0
         #expect(fixtureSize > 20 * 1024 * 1024)
-        // BookReaderTests already holds ~20 MB of mapped fixture in this process.
+        // EchoMnemaTests already holds ~20 MB of mapped fixture in this process.
         #expect(peak - baseline < 60 * 1024 * 1024, "peak grew by \((peak - baseline) / 1024 / 1024) MB")
         print("FB2 memory: fixture \(fixtureSize / 1024 / 1024) MB, growth \((peak - baseline) / 1024 / 1024) MB")
     }
