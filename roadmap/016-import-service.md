@@ -20,9 +20,9 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/ImportService.swift`
-- Create: `BookReader/Features/Library/ImportButton.swift`
-- Test: `BookReaderTests/ImportServiceTests.swift`
+- Create: `EchoMnema/Ingestion/ImportService.swift`
+- Create: `EchoMnema/Features/Library/ImportButton.swift`
+- Test: `EchoMnemaTests/ImportServiceTests.swift`
 
 ## Steps
 

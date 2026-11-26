@@ -20,9 +20,9 @@
 
 ## Files
 
-- Modify: `BookReader/Features/Library/LibrarySearch.swift` (`LibrarySearchField`)
-- Modify: `BookReader/Features/Library/LibraryView.swift` (header row)
-- Modify: `BookReader/DesignSystem/Components/FLXSearch/FLXSearch.swift`
+- Modify: `EchoMnema/Features/Library/LibrarySearch.swift` (`LibrarySearchField`)
+- Modify: `EchoMnema/Features/Library/LibraryView.swift` (header row)
+- Modify: `EchoMnema/DesignSystem/Components/FLXSearch/FLXSearch.swift`
 
 ## Steps
 

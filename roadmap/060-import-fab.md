@@ -20,8 +20,8 @@
 
 ## Files
 
-- Modify: `BookReader/Features/Library/LibraryView.swift` (header row; remove the bottom `ImportButton`)
-- Modify: `BookReader/Features/Library/ImportButton.swift` (FAB form)
+- Modify: `EchoMnema/Features/Library/LibraryView.swift` (header row; remove the bottom `ImportButton`)
+- Modify: `EchoMnema/Features/Library/ImportButton.swift` (FAB form)
 - Modify: `design/index.html` (new component: floating action button)
 - Modify: `docs/03-design-spec.md` (component + the one-fill-per-screen consequence)
 

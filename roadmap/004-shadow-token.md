@@ -20,7 +20,7 @@
 
 ## Files
 
-- Create: `BookReader/DesignSystem/Tokens/FLXShadow.swift`
+- Create: `EchoMnema/DesignSystem/Tokens/FLXShadow.swift`
 - Create: `Scripts/design-lint.sh`
 
 ## Steps
@@ -32,7 +32,7 @@
 ## Verification
 
 - [ ] Build succeeds; the four levels are visually distinct against `#121212`
-- [ ] `grep -rn ".shadow(" BookReader/Features` returns nothing — all elevation goes through `flxShadow`
+- [ ] `grep -rn ".shadow(" EchoMnema/Features` returns nothing — all elevation goes through `flxShadow`
 - [ ] The build fails after introducing a literal `Color(red:` **and** after adding `variant: .outline` (prove both, then revert)
 - [ ] Matches `design/index.html` › Foundations and tokens › Elevation: glow, not gray shadow — same order, same states, tonal separation without borders
 

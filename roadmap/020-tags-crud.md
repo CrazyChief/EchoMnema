@@ -20,8 +20,8 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/TagEditor.swift`
-- Test: `BookReaderTests/TagTests.swift`
+- Create: `EchoMnema/Features/Library/TagEditor.swift`
+- Test: `EchoMnemaTests/TagTests.swift`
 
 ## Steps
 

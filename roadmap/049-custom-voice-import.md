@@ -20,10 +20,10 @@
 
 ## Files
 
-- Create: `BookReader/Features/Voices/VoiceLibraryView.swift`
-- Create: `BookReader/Speech/CustomVoiceValidator.swift`
-- Modify: `BookReader/Features/Player/VoicePickerSheet.swift`
-- Modify: `BookReader/Features/Voices/VoiceStudioView.swift`
+- Create: `EchoMnema/Features/Voices/VoiceLibraryView.swift`
+- Create: `EchoMnema/Speech/CustomVoiceValidator.swift`
+- Modify: `EchoMnema/Features/Player/VoicePickerSheet.swift`
+- Modify: `EchoMnema/Features/Voices/VoiceStudioView.swift`
 
 ## Steps
 

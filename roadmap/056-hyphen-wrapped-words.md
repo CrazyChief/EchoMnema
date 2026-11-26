@@ -11,10 +11,10 @@
 
 ## Files
 
-- Modify: `BookReader/Ingestion/PdfImporter.swift` (line and page join)
-- Modify: `BookReader/Ingestion/TxtImporter.swift` (`paragraphs(in:)` line join)
-- Create: `BookReader/Speech/NarrationTextNormalizer.swift`
-- Create: `BookReaderTests/NarrationTextNormalizerTests.swift`
+- Modify: `EchoMnema/Ingestion/PdfImporter.swift` (line and page join)
+- Modify: `EchoMnema/Ingestion/TxtImporter.swift` (`paragraphs(in:)` line join)
+- Create: `EchoMnema/Speech/NarrationTextNormalizer.swift`
+- Create: `EchoMnemaTests/NarrationTextNormalizerTests.swift`
 
 ## Steps
 

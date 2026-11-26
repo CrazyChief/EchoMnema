@@ -20,12 +20,12 @@
 
 ## Files
 
-- Create: `BookReader/Models/ModelManifest.swift`
-- Create: `BookReader/Models/ModelRegistry.swift`
-- Create: `BookReader/Models/ModelDownloader.swift`
-- Create: `BookReader/Resources/models.json`
-- Create: `BookReader/Features/Settings/ModelManagerView.swift`
-- Test: `BookReaderTests/ModelDownloaderTests.swift`
+- Create: `EchoMnema/Models/ModelManifest.swift`
+- Create: `EchoMnema/Models/ModelRegistry.swift`
+- Create: `EchoMnema/Models/ModelDownloader.swift`
+- Create: `EchoMnema/Resources/models.json`
+- Create: `EchoMnema/Features/Settings/ModelManagerView.swift`
+- Test: `EchoMnemaTests/ModelDownloaderTests.swift`
 
 ## Steps
 

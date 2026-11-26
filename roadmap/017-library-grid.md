@@ -20,11 +20,11 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/LibraryView.swift`
-- Create: `BookReader/Features/Library/BookTile.swift`
-- Create: `BookReader/Features/Library/CoverPlaceholder.swift`
-- Create: `BookReader/Features/Library/ThumbnailCache.swift`
-- Create (DEBUG verification): `BookReader/Features/Library/ScrollBenchmark.swift`
+- Create: `EchoMnema/Features/Library/LibraryView.swift`
+- Create: `EchoMnema/Features/Library/BookTile.swift`
+- Create: `EchoMnema/Features/Library/CoverPlaceholder.swift`
+- Create: `EchoMnema/Features/Library/ThumbnailCache.swift`
+- Create (DEBUG verification): `EchoMnema/Features/Library/ScrollBenchmark.swift`
 
 ## Steps
 

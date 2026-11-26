@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Speech/NumberSpeller.swift`
-- Modify: `BookReader/Speech/SynthesisQueue.swift` (apply before the cache key; carry the book language)
-- Create: `BookReaderTests/NumberSpellerTests.swift`
+- Create: `EchoMnema/Speech/NumberSpeller.swift`
+- Modify: `EchoMnema/Speech/SynthesisQueue.swift` (apply before the cache key; carry the book language)
+- Create: `EchoMnemaTests/NumberSpellerTests.swift`
 
 ## Steps
 

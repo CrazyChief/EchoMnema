@@ -20,12 +20,12 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/CategoryPicker.swift`
-- Create: `BookReader/Features/Settings/CategoriesSheet.swift`
-- Modify: `BookReader/Features/Library/LibraryView.swift` (category chips, bulk move, management entry)
-- Modify: `BookReader/Features/Library/MetadataEditorView.swift` (ordered category picker)
-- Modify: `BookReader/DesignSystem/Components/FLXSheet/FLXSheet.swift` (item-based presentation)
-- Test: `BookReaderTests/CategoryTests.swift`
+- Create: `EchoMnema/Features/Library/CategoryPicker.swift`
+- Create: `EchoMnema/Features/Settings/CategoriesSheet.swift`
+- Modify: `EchoMnema/Features/Library/LibraryView.swift` (category chips, bulk move, management entry)
+- Modify: `EchoMnema/Features/Library/MetadataEditorView.swift` (ordered category picker)
+- Modify: `EchoMnema/DesignSystem/Components/FLXSheet/FLXSheet.swift` (item-based presentation)
+- Test: `EchoMnemaTests/CategoryTests.swift`
 
 ## Steps
 

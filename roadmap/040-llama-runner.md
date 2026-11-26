@@ -11,12 +11,12 @@
 
 ## Files
 
-- Create: `BookReader/Translation/LlamaRunner.swift`
-- Create: `BookReader/Translation/LlamaTranslationEngine.swift`
-- Test: `BookReaderTests/LlamaRunnerTests.swift`
-- Modify: `BookReader.xcodeproj` (add `llama.swift` SPM dependency)
-- Modify: `BookReader/App/RootTabView.swift` (DEBUG streaming harness)
-- Modify: `BookReader/Models/ModelRegistry.swift` (`ramClass` callable off the main actor)
+- Create: `EchoMnema/Translation/LlamaRunner.swift`
+- Create: `EchoMnema/Translation/LlamaTranslationEngine.swift`
+- Test: `EchoMnemaTests/LlamaRunnerTests.swift`
+- Modify: `EchoMnema.xcodeproj` (add `llama.swift` SPM dependency)
+- Modify: `EchoMnema/App/RootTabView.swift` (DEBUG streaming harness)
+- Modify: `EchoMnema/Models/ModelRegistry.swift` (`ramClass` callable off the main actor)
 
 ## Steps
 

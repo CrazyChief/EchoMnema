@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Domain/PlaybackTimeline.swift`
-- Test: `BookReaderTests/PlaybackTimelineTests.swift`
+- Create: `EchoMnema/Domain/PlaybackTimeline.swift`
+- Test: `EchoMnemaTests/PlaybackTimelineTests.swift`
 
 ## Steps
 

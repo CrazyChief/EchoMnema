@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/Fb2Importer.swift`
-- Test: `BookReaderTests/Fb2ImporterTests.swift`
-- Create fixtures: `BookReaderTests/Fixtures/fb2/{utf8.fb2,cp1251.fb2}`
+- Create: `EchoMnema/Ingestion/Fb2Importer.swift`
+- Test: `EchoMnemaTests/Fb2ImporterTests.swift`
+- Create fixtures: `EchoMnemaTests/Fixtures/fb2/{utf8.fb2,cp1251.fb2}`
 
 ## Steps
 

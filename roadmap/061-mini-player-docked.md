@@ -20,9 +20,9 @@
 
 ## Files
 
-- Modify: `BookReader/App/RootTabView.swift` (`safeAreaInset` placement)
-- Create: `BookReader/Features/Player/MiniPlayerBar.swift`
-- Modify: `BookReader/Speech/NowPlayingController.swift` (dismissed state — never a stop)
+- Modify: `EchoMnema/App/RootTabView.swift` (`safeAreaInset` placement)
+- Create: `EchoMnema/Features/Player/MiniPlayerBar.swift`
+- Modify: `EchoMnema/Speech/NowPlayingController.swift` (dismissed state — never a stop)
 - Modify: `design/index.html` (docked bar + dismiss affordance)
 - Modify: `docs/03-design-spec.md` (player chrome)
 

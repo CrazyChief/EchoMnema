@@ -20,14 +20,14 @@
 
 ## Files
 
-- Create: `BookReader/Features/Reader/PageLayoutEngine.swift`
-- Create: `BookReader/Features/Reader/PaginatedReaderView.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift` (mode switch; continuous mode untouched)
-- Modify: `BookReader/Domain/Models/BookSettings.swift` (reading mode per book)
+- Create: `EchoMnema/Features/Reader/PageLayoutEngine.swift`
+- Create: `EchoMnema/Features/Reader/PaginatedReaderView.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift` (mode switch; continuous mode untouched)
+- Modify: `EchoMnema/Domain/Models/BookSettings.swift` (reading mode per book)
 - Modify: `design/index.html` (paginated reader chrome + turn transition)
 - Modify: `docs/03-design-spec.md` (page counter, secondary printed-page label, transition, reduced-motion rule)
-- Create: `BookReaderTests/PageLayoutEngineTests.swift`
-- Modify: `BookReader/Features/Library/LibraryView.swift` (debug open-by-title hook for seeded evidence)
+- Create: `EchoMnemaTests/PageLayoutEngineTests.swift`
+- Modify: `EchoMnema/Features/Library/LibraryView.swift` (debug open-by-title hook for seeded evidence)
 - Create: `docs/evidence/065-paginated-reader.txt`
 
 ## Steps

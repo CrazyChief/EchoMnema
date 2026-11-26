@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/EncodingDetector.swift`
-- Test: `BookReaderTests/EncodingDetectorTests.swift`
-- Create fixtures: `BookReaderTests/Fixtures/encoding/{utf8,cp1251,cp866,utf16le}.txt`
+- Create: `EchoMnema/Ingestion/EncodingDetector.swift`
+- Test: `EchoMnemaTests/EncodingDetectorTests.swift`
+- Create fixtures: `EchoMnemaTests/Fixtures/encoding/{utf8,cp1251,cp866,utf16le}.txt`
 
 ## Steps
 

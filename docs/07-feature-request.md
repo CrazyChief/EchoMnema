@@ -6,7 +6,7 @@ when one is scheduled. Date: **2026-11-23**.
 
 ## FR-01 — macOS companion app: capture, train, stream
 
-**Request.** A macOS app that pairs with BookReader and owns the expensive voice
+**Request.** A macOS app that pairs with EchoMnema and owns the expensive voice
 work: corpus capture/import, quality checks, fine-tuning, model export, and
 streaming narration with larger models. iOS remains the reader, importer and
 local fallback.

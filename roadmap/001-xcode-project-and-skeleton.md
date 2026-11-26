@@ -11,14 +11,14 @@
 
 ## Files
 
-- Create: `BookReader.xcodeproj`
-- Create: `BookReader/{App,Domain,Ingestion,Speech,Translation,Models,Features,DesignSystem,Resources}`
+- Create: `EchoMnema.xcodeproj`
+- Create: `EchoMnema/{App,Domain,Ingestion,Speech,Translation,Models,Features,DesignSystem,Resources}`
 - Create: `.gitignore`
 
 ## Steps
 
-1. New iOS App, SwiftUI, SwiftData, product name `BookReader`, bundle id `com.crazychief.bookreader`, deployment target iOS 17.0.
-2. Create the folders above inside `BookReader/`; Xcode 16+ uses synchronized folders so files appear automatically.
+1. New iOS App, SwiftUI, SwiftData, product name `EchoMnema`, bundle id `com.crazychief.echomnema`, deployment target iOS 17.0.
+2. Create the folders above inside `EchoMnema/`; Xcode 16+ uses synchronized folders so files appear automatically.
 3. Add `UIBackgroundModes = [audio]` to the Info tab (needed by task 036).
 4. `git init && git add -A && git commit -m 'chore: project skeleton'`.
 5. `.gitignore`: `xcuserdata/`, `DerivedData/`, `.DS_Store`, `*.xcuserstate`.

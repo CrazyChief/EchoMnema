@@ -20,8 +20,8 @@
 
 ## Files
 
-- Create: `BookReader/Features/Reader/ChapterListSheet.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift`
+- Create: `EchoMnema/Features/Reader/ChapterListSheet.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift`
 
 ## Steps
 

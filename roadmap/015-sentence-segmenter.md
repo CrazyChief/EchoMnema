@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/SentenceSegmenter.swift`
-- Test: `BookReaderTests/SentenceSegmenterTests.swift`
+- Create: `EchoMnema/Ingestion/SentenceSegmenter.swift`
+- Test: `EchoMnemaTests/SentenceSegmenterTests.swift`
 
 ## Steps
 

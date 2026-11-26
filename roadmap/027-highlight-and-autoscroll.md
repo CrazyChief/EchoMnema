@@ -20,8 +20,8 @@
 
 ## Files
 
-- Create: `BookReader/Features/Reader/HighlightController.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift`
+- Create: `EchoMnema/Features/Reader/HighlightController.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift`
 
 ## Steps
 

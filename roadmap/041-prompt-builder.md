@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Translation/TranslationPrompt.swift`
-- Test: `BookReaderTests/TranslationPromptTests.swift`
+- Create: `EchoMnema/Translation/TranslationPrompt.swift`
+- Test: `EchoMnemaTests/TranslationPromptTests.swift`
 
 ## Steps
 

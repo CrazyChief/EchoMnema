@@ -20,11 +20,11 @@
 
 ## Files
 
-- Create: `BookReader/DesignSystem/Components/FLX{List,Item,Search,Picker,Slider,Toggle,Sheet,Empty,ProgressView,TextField,TextEditor,SegmentedControl,Skeleton,Toast}*.swift`
+- Create: `EchoMnema/DesignSystem/Components/FLX{List,Item,Search,Picker,Slider,Toggle,Sheet,Empty,ProgressView,TextField,TextEditor,SegmentedControl,Skeleton,Toast}*.swift`
 
 ## Steps
 
-1. From `BookReader/`: `npx shadcn@latest add` for each of: `ios-list ios-item ios-search ios-picker ios-slider ios-toggle ios-sheet ios-empty ios-progress-view ios-text-field ios-text-editor ios-segmented-control ios-skeleton ios-toast`.
+1. From `EchoMnema/`: `npx shadcn@latest add` for each of: `ios-list ios-item ios-search ios-picker ios-slider ios-toggle ios-sheet ios-empty ios-progress-view ios-text-field ios-text-editor ios-segmented-control ios-skeleton ios-toast`.
 2. Build after every 3–4 components.
 3. Confirm each component's usage example compiles on a scratch screen.
 

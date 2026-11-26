@@ -11,10 +11,10 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/PdfImporter.swift`
-- Test: `BookReaderTests/PdfImporterTests.swift`
-- Create fixtures: `BookReaderTests/Fixtures/pdf/{text.pdf,scanned.pdf}`
-- Modify: `BookReader/Features/Library/LibraryView.swift` (minimal PDF entry until T016 replaces it)
+- Create: `EchoMnema/Ingestion/PdfImporter.swift`
+- Test: `EchoMnemaTests/PdfImporterTests.swift`
+- Create fixtures: `EchoMnemaTests/Fixtures/pdf/{text.pdf,scanned.pdf}`
+- Modify: `EchoMnema/Features/Library/LibraryView.swift` (minimal PDF entry until T016 replaces it)
 
 ## Steps
 

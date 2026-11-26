@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Domain/Models/{Book,Chapter,ReadingProgress,Category,Tag,BookSettings,VoiceProfile,InstalledModel}.swift`
-- Create: `BookReader/Domain/Storage/ModelContainer+App.swift`
-- Test: `BookReaderTests/ModelSchemaTests.swift`
+- Create: `EchoMnema/Domain/Models/{Book,Chapter,ReadingProgress,Category,Tag,BookSettings,VoiceProfile,InstalledModel}.swift`
+- Create: `EchoMnema/Domain/Storage/ModelContainer+App.swift`
+- Test: `EchoMnemaTests/ModelSchemaTests.swift`
 
 ## Steps
 

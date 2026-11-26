@@ -41,9 +41,9 @@ Rules that keep this honest:
 ## 2. Xcode project layout
 
 ```
-book_reader/
-├── BookReader.xcodeproj
-├── BookReader/
+EchoMnema/
+├── EchoMnema.xcodeproj
+├── EchoMnema/
 │   ├── App/
 │   │   ├── BookReaderApp.swift
 │   │   ├── AppTheme.swift              // .flxTheme(.ember) applied here
@@ -90,8 +90,8 @@ book_reader/
 │   └── Resources/
 │       ├── models.json                 // manifest: ids, urls, sizes, sha256, RAM class, license
 │       └── Assets.xcassets             // AccentColor = #10B981
-├── BookReaderTests/
-├── BookReaderUITests/
+├── EchoMnemaTests/
+├── EchoMnemaUITests/
 └── docs/ (this folder)
 ```
 

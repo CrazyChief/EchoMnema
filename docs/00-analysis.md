@@ -1,6 +1,6 @@
 # 00 — Analysis: on-device multilingual audiobook reader for iOS
 
-**Project:** `book_reader` — personal iOS app: import books, read them aloud, translate on the fly, narrate in your own voice.
+**Project:** `EchoMnema` — personal iOS app: import books, read them aloud, translate on the fly, narrate in your own voice.
 **Date:** 2026-11-20 · **Revised:** 2026-11-20 (model re-selection, iPhone-first rule)
 **Target:** iPhone, personal install (free Apple Account + sideload), single user = owner.
 

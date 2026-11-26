@@ -20,11 +20,11 @@
 
 ## Files
 
-- Create: `BookReader/App/BookReaderApp.swift`
-- Create: `BookReader/App/RootTabView.swift`
-- Create: `BookReader/Features/Library/LibraryView.swift` (placeholder)
-- Create: `BookReader/Features/Player/ListeningView.swift` (placeholder)
-- Create: `BookReader/Features/Settings/SettingsView.swift` (placeholder)
+- Create: `EchoMnema/App/BookReaderApp.swift`
+- Create: `EchoMnema/App/RootTabView.swift`
+- Create: `EchoMnema/Features/Library/LibraryView.swift` (placeholder)
+- Create: `EchoMnema/Features/Player/ListeningView.swift` (placeholder)
+- Create: `EchoMnema/Features/Settings/SettingsView.swift` (placeholder)
 
 ## Steps
 

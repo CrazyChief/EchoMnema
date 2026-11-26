@@ -54,7 +54,7 @@ quality: a narrator that replaces “Мій брат живе в Києві вж
 2. **ONNX metadata.** Piper's export has no `sample_rate`, `n_speakers`,
    `language` or `comment`; sherpa aborts on load. `PiperEngine` now appends
    them with the BOS/PAD/EOS entries on first load
-   ([`PiperEngine.swift`](../BookReader/Speech/PiperEngine.swift)).
+   ([`PiperEngine.swift`](../EchoMnema/Speech/PiperEngine.swift)).
 
 These are compatibility findings for T049, not training-quality findings.
 

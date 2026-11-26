@@ -20,10 +20,10 @@
 
 ## Files
 
-- Create: `BookReader/Features/Reader/TypographySheet.swift`
-- Modify: `BookReader/DesignSystem/Tokens/FLXReading.swift` (already existed), `DesignSystem/Components/FLXSlider/FLXSlider.swift`, `Domain/Models/BookSettings.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift`, `ParagraphView.swift`, `Features/Library/CoverPlaceholder.swift`
-- Test: `BookReaderTests/TypographyTests.swift`
+- Create: `EchoMnema/Features/Reader/TypographySheet.swift`
+- Modify: `EchoMnema/DesignSystem/Tokens/FLXReading.swift` (already existed), `DesignSystem/Components/FLXSlider/FLXSlider.swift`, `Domain/Models/BookSettings.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift`, `ParagraphView.swift`, `Features/Library/CoverPlaceholder.swift`
+- Test: `EchoMnemaTests/TypographyTests.swift`
 - Evidence: `docs/evidence/029-typography.txt`
 
 ## Steps

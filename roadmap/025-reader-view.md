@@ -20,10 +20,10 @@
 
 ## Files
 
-- Create: `BookReader/Features/Reader/ReaderView.swift`
-- Create: `BookReader/Features/Reader/SentenceFlowLayout.swift`
-- Create: `BookReader/Features/Reader/ParagraphView.swift`
-- Test: `BookReaderTests/SentenceFlowLayoutTests.swift`
+- Create: `EchoMnema/Features/Reader/ReaderView.swift`
+- Create: `EchoMnema/Features/Reader/SentenceFlowLayout.swift`
+- Create: `EchoMnema/Features/Reader/ParagraphView.swift`
+- Test: `EchoMnemaTests/SentenceFlowLayoutTests.swift`
 
 ## Steps
 

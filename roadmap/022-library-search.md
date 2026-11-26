@@ -20,8 +20,8 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/LibrarySearch.swift`
-- Test: `BookReaderTests/SearchTests.swift`
+- Create: `EchoMnema/Features/Library/LibrarySearch.swift`
+- Test: `EchoMnemaTests/SearchTests.swift`
 
 ## Steps
 

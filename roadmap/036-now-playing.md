@@ -20,9 +20,9 @@
 
 ## Files
 
-- Create: `BookReader/Speech/NowPlayingController.swift`
-- Create: `BookReader/Features/Player/NowPlayingSheet.swift`
-- Modify: `BookReader/App/BookReaderApp.swift`
+- Create: `EchoMnema/Speech/NowPlayingController.swift`
+- Create: `EchoMnema/Features/Player/NowPlayingSheet.swift`
+- Modify: `EchoMnema/App/BookReaderApp.swift`
 
 ## Steps
 

@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Translation/TranslationEngine.swift`
-- Create: `BookReader/Translation/AppleTranslationEngine.swift`
-- Test: `BookReaderTests/TranslationContractTests.swift`
+- Create: `EchoMnema/Translation/TranslationEngine.swift`
+- Create: `EchoMnema/Translation/AppleTranslationEngine.swift`
+- Test: `EchoMnemaTests/TranslationContractTests.swift`
 
 ## Steps
 

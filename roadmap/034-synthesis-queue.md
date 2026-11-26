@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Speech/SynthesisQueue.swift`
-- Create: `BookReader/Speech/AudioCache.swift`
-- Test: `BookReaderTests/SynthesisQueueTests.swift`
+- Create: `EchoMnema/Speech/SynthesisQueue.swift`
+- Create: `EchoMnema/Speech/AudioCache.swift`
+- Test: `EchoMnemaTests/SynthesisQueueTests.swift`
 
 ## Steps
 

@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/TxtImporter.swift`
-- Test: `BookReaderTests/TxtImporterTests.swift`
-- Create fixture: `BookReaderTests/Fixtures/txt/uk-novel.txt`
+- Create: `EchoMnema/Ingestion/TxtImporter.swift`
+- Test: `EchoMnemaTests/TxtImporterTests.swift`
+- Create fixture: `EchoMnemaTests/Fixtures/txt/uk-novel.txt`
 
 ## Steps
 

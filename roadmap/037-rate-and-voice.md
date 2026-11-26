@@ -20,8 +20,8 @@
 
 ## Files
 
-- Modify: `BookReader/Domain/PlaybackCoordinator.swift`
-- Create: `BookReader/Features/Player/VoicePickerSheet.swift`
+- Modify: `EchoMnema/Domain/PlaybackCoordinator.swift`
+- Create: `EchoMnema/Features/Player/VoicePickerSheet.swift`
 
 ## Steps
 

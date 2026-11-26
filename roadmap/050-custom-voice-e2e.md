@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Speech/CustomVoiceEngine.swift`
-- Modify: `BookReader/Domain/PlaybackCoordinator.swift`
+- Create: `EchoMnema/Speech/CustomVoiceEngine.swift`
+- Modify: `EchoMnema/Domain/PlaybackCoordinator.swift`
 
 ## Steps
 

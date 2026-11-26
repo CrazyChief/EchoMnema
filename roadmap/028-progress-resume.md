@@ -20,10 +20,10 @@
 
 ## Files
 
-- Create: `BookReader/Domain/ProgressStore.swift`
-- Modify: `BookReader/Features/Library/BookDetailView.swift`, `BookTile.swift`, `LibraryView.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift`, `Domain/Storage/ModelContainer+App.swift`
-- Test: `BookReaderTests/ProgressTests.swift`, `ImportServiceTests.swift`
+- Create: `EchoMnema/Domain/ProgressStore.swift`
+- Modify: `EchoMnema/Features/Library/BookDetailView.swift`, `BookTile.swift`, `LibraryView.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift`, `Domain/Storage/ModelContainer+App.swift`
+- Test: `EchoMnemaTests/ProgressTests.swift`, `ImportServiceTests.swift`
 
 ## Steps
 

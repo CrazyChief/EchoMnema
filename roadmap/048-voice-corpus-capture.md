@@ -20,10 +20,10 @@
 
 ## Files
 
-- Create: `BookReader/Features/Voices/VoiceStudioView.swift`
-- Create: `BookReader/Features/Voices/CorpusRecorder.swift`
-- Create: `BookReader/Features/Voices/CorpusExporter.swift`
-- Create: `BookReader/Speech/AudioNormalizer.swift`
+- Create: `EchoMnema/Features/Voices/VoiceStudioView.swift`
+- Create: `EchoMnema/Features/Voices/CorpusRecorder.swift`
+- Create: `EchoMnema/Features/Voices/CorpusExporter.swift`
+- Create: `EchoMnema/Speech/AudioNormalizer.swift`
 
 ## Steps
 
@@ -66,7 +66,7 @@ longer depends on T050.
 ## Implementation notes (2026-11-23)
 
 Phone capture stays; the macOS app does not record the corpus. The guided set is
-bundled at `BookReader/Resources/corpus/passages.txt`: 236 short Ukrainian takes
+bundled at `EchoMnema/Resources/corpus/passages.txt`: 236 short Ukrainian takes
 (~7,375 words, ~49 min at 150 wpm, average 14 s) and 74 English takes
 (~22 min), both from public-domain works. Owner feedback after the first
 recording changed the take from a 5-minute passage to 2–3 sentences. The recorder writes `Voices/owner/corpus/wav/passage-<n>.wav`

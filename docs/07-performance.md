@@ -5,22 +5,22 @@ RAM envelope: [00-analysis.md](00-analysis.md) §2.3b · Raw output:
 [`docs/evidence/053-performance.txt`](evidence/053-performance.txt)
 
 **Measured, not aspirational.** Every number in this document came from
-[`BookReaderTests/PerformancePassDeviceTests.swift`](../BookReaderTests/PerformancePassDeviceTests.swift)
+[`EchoMnemaTests/PerformancePassDeviceTests.swift`](../EchoMnemaTests/PerformancePassDeviceTests.swift)
 running on a physical iPhone. The simulator was not used for any of it: it has no
 GPU path for the ONNX and llama.cpp runtimes, different memory accounting, and no
 thermal behaviour at all.
 
 ```sh
-xcodebuild build-for-testing -scheme BookReader \
+xcodebuild build-for-testing -scheme EchoMnema \
   -destination 'id=<device>' -allowProvisioningUpdates DEVELOPMENT_TEAM=<team>
 
-xcodebuild test-without-building -scheme BookReader -destination 'id=<device>' \
-  -only-testing:BookReaderTests/PerformancePassDeviceTests
+xcodebuild test-without-building -scheme EchoMnema -destination 'id=<device>' \
+  -only-testing:EchoMnemaTests/PerformancePassDeviceTests
 
 # Stack matrix: one stack per app launch (memory does not return to baseline
 # after an unload, so two stacks in one process charge the second for the first)
 TEST_RUNNER_T053_STACK='supertonic+qwen1.7b' xcodebuild test-without-building …
-  -only-testing:BookReaderTests/PerformancePassDeviceTests/measuresOneStackInAFreshProcess()
+  -only-testing:EchoMnemaTests/PerformancePassDeviceTests/measuresOneStackInAFreshProcess()
 ```
 
 ## 1. Device under test
@@ -131,7 +131,7 @@ for that tier in en → uk, so a twenty-minute session would hit it.
 `NarrationPipeline.translatedText` now speaks the **source sentence** when the
 translation fails and keeps the queue moving; `CancellationError` is still
 rethrown so a pause or seek can never turn into audio.
-`BookReaderTests/NarrationFallbackTests` covers it (the test fails with
+`EchoMnemaTests/NarrationFallbackTests` covers it (the test fails with
 `.emptyResponse` when the fallback is reverted).
 
 ## 5. Sentence-boundary gaps and the twenty-minute soak
@@ -235,7 +235,7 @@ Supertonic does the same for its ONNX sessions.
 
 ## 8. `ramClass` audit
 
-Every value in `BookReader/Resources/models.json`, against this pass’s measured
+Every value in `EchoMnema/Resources/models.json`, against this pass’s measured
 peak:
 
 | Model | `ramClass` | Measured peak (resident / footprint) | Verdict |

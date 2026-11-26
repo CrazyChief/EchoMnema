@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Speech/TTSEngine.swift`
-- Create: `BookReader/Speech/FakeTTSEngine.swift`
-- Test: `BookReaderTests/TTSEngineContractTests.swift`
+- Create: `EchoMnema/Speech/TTSEngine.swift`
+- Create: `EchoMnema/Speech/FakeTTSEngine.swift`
+- Test: `EchoMnemaTests/TTSEngineContractTests.swift`
 
 ## Steps
 

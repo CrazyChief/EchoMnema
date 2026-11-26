@@ -178,7 +178,7 @@ Copy the folder under the app's model root. The app looks for
 xcrun devicectl device copy to \
   --device 'the test iPhone' \
   --domain-type appDataContainer \
-  --domain-identifier com.crazychief.bookreader \
+  --domain-identifier com.crazychief.echomnema \
   --source model \
   --destination 'Library/Application Support/Models/piper-uk-custom'
 ```
@@ -186,9 +186,9 @@ xcrun devicectl device copy to \
 Then run the T047 gate test:
 
 ```sh
-xcodebuild test-without-building -scheme BookReader \
+xcodebuild test-without-building -scheme EchoMnema \
   -destination 'id=<device-udid>' \
-  -only-testing:BookReaderTests/PiperEngineTests
+  -only-testing:EchoMnemaTests/PiperEngineTests
 ```
 
 `fineTunedVoiceLoadsAndNarratesFasterThanRealtime()` prints `T047_RTF` per

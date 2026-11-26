@@ -11,10 +11,10 @@
 
 ## Files
 
-- Create: `BookReader/Speech/PiperEngine.swift`
-- Modify: `BookReader.xcodeproj` (add sherpa-onnx XCFramework)
-- Test: `BookReaderTests/PiperEngineTests.swift`
-- Add: `Vendor/SherpaOnnxC.xcframework` + `BookReader/Speech/SherpaOnnx.swift`, shared `Vendor/espeak-ng-data`, `piper-en-medium` manifest entry
+- Create: `EchoMnema/Speech/PiperEngine.swift`
+- Modify: `EchoMnema.xcodeproj` (add sherpa-onnx XCFramework)
+- Test: `EchoMnemaTests/PiperEngineTests.swift`
+- Add: `Vendor/SherpaOnnxC.xcframework` + `EchoMnema/Speech/SherpaOnnx.swift`, shared `Vendor/espeak-ng-data`, `piper-en-medium` manifest entry
 
 ## Steps
 

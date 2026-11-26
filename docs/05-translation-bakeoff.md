@@ -6,7 +6,7 @@ had to make to measure it at all), Qwen3-0.6B is demoted to a uk→en-only
 fallback, and **no quality tier ships** in this release.
 
 Every number below was measured on the development iPhone against the fixed
-corpus in [`BookReaderTests/Fixtures/translation/sample-20-sentences.json`](../BookReaderTests/Fixtures/translation/sample-20-sentences.json)
+corpus in [`EchoMnemaTests/Fixtures/translation/sample-20-sentences.json`](../EchoMnemaTests/Fixtures/translation/sample-20-sentences.json)
 (20 literary English + 20 literary Ukrainian sentences, proper names included).
 Raw output: [`docs/evidence/046-quality-bakeoff.txt`](evidence/046-quality-bakeoff.txt).
 
@@ -15,7 +15,7 @@ Raw output: [`docs/evidence/046-quality-bakeoff.txt`](evidence/046-quality-bakeo
 | Device | the test iPhone — iPhone 14 (`iPhone14,7`), iOS 27.2.1 (24B156) |
 | Measured RAM class | `physical_memory = 5 986 615 296` B → `ramClass 6` |
 | Run | `xcodebuild test-without-building -scheme BookReader -destination 'id=3BA5A80F-…' -only-testing:BookReaderTests/TranslationBakeoffDeviceTests` |
-| Harness | [`BookReaderTests/TranslationBakeoffTests.swift`](../BookReaderTests/TranslationBakeoffTests.swift) |
+| Harness | [`EchoMnemaTests/TranslationBakeoffTests.swift`](../EchoMnemaTests/TranslationBakeoffTests.swift) |
 | Corpus | 20 EN → uk, 20 UK → en, one `translate` call per sentence, `temperature 0.2` |
 | Run time | 207 s for 120 translations, whole suite |
 
@@ -83,7 +83,7 @@ the app would read the word “thinking” aloud.
 
 Fix (this branch): skip a ` thinking` / `Thinking` line while looking for the
 first answer; regression test `bareThinkTagIsNotTheAnswer` in
-[`LlamaRunnerTests.swift`](../BookReaderTests/LlamaRunnerTests.swift) (it failed
+[`LlamaRunnerTests.swift`](../EchoMnemaTests/LlamaRunnerTests.swift) (it failed
 before the change, passes after). The numbers above are the post-fix run; the
 pre-fix run is kept as
 [`docs/evidence/046-raw-before-parse-fix.log`](evidence/046-raw-before-parse-fix.log).

@@ -29,6 +29,6 @@
 
 ## Notes
 
-Identity changed on 2026-11-24: the app and its bundle ID are EchoMnema / `com.crazychief.echomnema`, and the old `com.crazychief.bookreader` app must not be described here. The new bundle ID is a separate app ID on the free account; the install doc must say so, because the owner's ten-app-ID budget now has two entries.
+Identity changed on 2026-11-24: the app and its bundle ID are EchoMnema / `com.crazychief.echomnema`, and the pre-rename bundle ID must not be described here. The new bundle ID is a separate app ID on the free account; the install doc must say so, because the owner's ten-app-ID budget now has two entries.
 
 Data survives re-signing; the app is only re-provisioned. Do not tell the user to 'reinstall' — that wording implies data loss and it is wrong.

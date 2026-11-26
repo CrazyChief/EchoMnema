@@ -12,7 +12,7 @@
 ## Files
 
 - Create: `docs/05-translation-bakeoff.md`
-- Create: `BookReaderTests/Fixtures/translation/sample-20-sentences.json`
+- Create: `EchoMnemaTests/Fixtures/translation/sample-20-sentences.json`
 
 ## Steps
 

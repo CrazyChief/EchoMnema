@@ -11,8 +11,8 @@
 
 ## Files
 
-- Modify: `BookReader/Ingestion/PdfImporter.swift` (`repeatedLines` → zone-based removal)
-- Create: `BookReaderTests/RunningHeadTests.swift`
+- Modify: `EchoMnema/Ingestion/PdfImporter.swift` (`repeatedLines` → zone-based removal)
+- Create: `EchoMnemaTests/RunningHeadTests.swift`
 
 ## Steps
 

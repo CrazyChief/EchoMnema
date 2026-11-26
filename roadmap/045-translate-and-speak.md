@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Domain/NarrationPipeline.swift`
-- Modify: `BookReader/Domain/PlaybackCoordinator.swift`
+- Create: `EchoMnema/Domain/NarrationPipeline.swift`
+- Modify: `EchoMnema/Domain/PlaybackCoordinator.swift`
 
 ## Steps
 

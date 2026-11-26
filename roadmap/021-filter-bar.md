@@ -20,10 +20,10 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/FilterBar.swift`
-- Create: `BookReader/Features/Library/FilterState.swift`
-- Test: `BookReaderTests/FilterQueryTests.swift`
-- Create: `BookReader/Features/Library/FiltersSheet.swift`
+- Create: `EchoMnema/Features/Library/FilterBar.swift`
+- Create: `EchoMnema/Features/Library/FilterState.swift`
+- Test: `EchoMnemaTests/FilterQueryTests.swift`
+- Create: `EchoMnema/Features/Library/FiltersSheet.swift`
 
 ## Steps
 

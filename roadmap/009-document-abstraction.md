@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/BookDocument.swift`
-- Create: `BookReader/Domain/Cursor.swift`
-- Test: `BookReaderTests/BookDocumentTests.swift`
+- Create: `EchoMnema/Ingestion/BookDocument.swift`
+- Create: `EchoMnema/Domain/Cursor.swift`
+- Test: `EchoMnemaTests/BookDocumentTests.swift`
 
 ## Steps
 

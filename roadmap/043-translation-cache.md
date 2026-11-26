@@ -11,11 +11,11 @@
 
 ## Files
 
-- Create: `BookReader/Translation/TranslationCache.swift`
-- Create: `BookReader/Features/Reader/TranslationInstructionsSheet.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift`
-- Modify: `BookReader/Domain/TranslationPrefetcher.swift`
-- Test: `BookReaderTests/TranslationCacheTests.swift`
+- Create: `EchoMnema/Translation/TranslationCache.swift`
+- Create: `EchoMnema/Features/Reader/TranslationInstructionsSheet.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift`
+- Modify: `EchoMnema/Domain/TranslationPrefetcher.swift`
+- Test: `EchoMnemaTests/TranslationCacheTests.swift`
 
 ## Steps
 

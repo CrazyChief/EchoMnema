@@ -20,13 +20,13 @@
 
 ## Files
 
-- Create (via CLI): `BookReader/DesignSystem/Tokens/*` and `BookReader/DesignSystem/Theme/*`
+- Create (via CLI): `EchoMnema/DesignSystem/Tokens/*` and `EchoMnema/DesignSystem/Theme/*`
 
 ## Steps
 
-1. `cd BookReader` (the folder with the app's Swift files) and run `npx shadcn@latest add @swiftui-flx/foundation`.
+1. `cd EchoMnema` (the folder with the app's Swift files) and run `npx shadcn@latest add @swiftui-flx/foundation`.
 2. If Node is unavailable, copy each file from https://swiftui.flexnative.com/docs/installation.md by hand, respecting the paths.
-3. If the project was created before Xcode 16, add the new files with File > Add Files to "BookReader". Never edit `project.pbxproj` by hand.
+3. If the project was created before Xcode 16, add the new files with File > Add Files to "EchoMnema". Never edit `project.pbxproj` by hand.
 4. Build.
 
 ## Verification
@@ -37,6 +37,6 @@
 
 ## Notes
 
-Run the CLI from inside `BookReader/`, not from the folder holding the `.xcodeproj`, or the files land outside the target.
+Run the CLI from inside `EchoMnema/`, not from the folder holding the `.xcodeproj`, or the files land outside the target.
 
 The live registry ships colour tokens as `FLXColorTokens` instance properties read through `theme.colors`. `Tokens/FLXColorTokens+Default.swift` adds the static `background` default the task verifies, without altering the 10 generated files.

@@ -11,11 +11,11 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/EpubImporter.swift`
-- Create: `BookReader/Ingestion/HTMLTextExtractor.swift`
-- Test: `BookReaderTests/EpubImporterTests.swift`
-- Create fixtures: `BookReaderTests/Fixtures/epub/{epub2.epub,epub3.epub}`
-- Modify: `BookReader.xcodeproj` (add the ZIPFoundation package)
+- Create: `EchoMnema/Ingestion/EpubImporter.swift`
+- Create: `EchoMnema/Ingestion/HTMLTextExtractor.swift`
+- Test: `EchoMnemaTests/EpubImporterTests.swift`
+- Create fixtures: `EchoMnemaTests/Fixtures/epub/{epub2.epub,epub3.epub}`
+- Modify: `EchoMnema.xcodeproj` (add the ZIPFoundation package)
 
 ## Steps
 

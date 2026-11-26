@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Domain/TranslationPrefetcher.swift`
-- Test: `BookReaderTests/TranslationPrefetcherTests.swift`
+- Create: `EchoMnema/Domain/TranslationPrefetcher.swift`
+- Test: `EchoMnemaTests/TranslationPrefetcherTests.swift`
 
 ## Steps
 

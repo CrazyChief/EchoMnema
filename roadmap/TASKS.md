@@ -6,6 +6,8 @@ Each task is one focused work session: a single objective, the files it touches,
 
 **Rule:** a task is done when every box under *Verification* is ticked with real output, not when the code compiles.
 
+**Naming.** The product, Swift module and source root are **EchoMnema**; the bundle ID is `com.crazychief.echomnema` and tests live in `EchoMnemaTests/`. Evidence recorded before T066 — every `[x]` verification block, measurement tables, merge-gate and deferral notes, T066 itself, and every file in `docs/evidence/` — keeps the old name and the old bundle ID on purpose: it records what was run then and is not current guidance.
+
 ---
 
 ## Phase overview
@@ -196,7 +198,7 @@ Implemented: **001–053** (047 a historical gate; **048–050 blocked**, do not
 4. **069** ship the chosen icon and the in-app mark.
 
 **Ops**
-5. **054** sideload and refresh docs — needs the new bundle ID, so it runs after 066 (a doc written against `com.crazychief.bookreader` would be wrong on the first line).
+5. **054** sideload and refresh docs — needs the new bundle ID, so it runs after 066 (a doc written against the pre-rename bundle ID would be wrong on the first line).
 6. **055** acceptance walkthrough — covers **R1–R27** and now includes the home-screen identity check: the app appears as EchoMnema with the chosen icon.
 
 ## Critical path

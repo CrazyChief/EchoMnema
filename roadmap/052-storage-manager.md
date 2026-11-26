@@ -11,9 +11,9 @@
 
 ## Files
 
-- Create: `BookReader/Domain/StorageManager.swift`
-- Modify: `BookReader/Features/Settings/SettingsSections.swift` (storage rows use it)
-- Test: `BookReaderTests/StorageManagerTests.swift`
+- Create: `EchoMnema/Domain/StorageManager.swift`
+- Modify: `EchoMnema/Features/Settings/SettingsSections.swift` (storage rows use it)
+- Test: `EchoMnemaTests/StorageManagerTests.swift`
 
 ## Steps
 

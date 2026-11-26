@@ -1,4 +1,4 @@
-# book_reader — specification
+# EchoMnema — specification
 
 An iOS app that reads books to you: import EPUB/TXT/PDF/FB2, narrate on device in English and Ukrainian, translate on the fly with an optional context prompt, and narrate in **your own voice** through a voice trained on the Mac and imported as an ONNX model.
 

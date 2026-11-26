@@ -20,13 +20,13 @@
 
 ## Files
 
-- Modify: `BookReader/Ingestion/BookDocument.swift` (`Paragraph` gains `page: Int?`, plus page lookups)
-- Modify: `BookReader/Ingestion/PdfImporter.swift` (carry the page index)
-- Modify: `BookReader/Ingestion/TxtImporter.swift` (pages stay `nil`)
-- Modify: `BookReader/Ingestion/ImportService.swift` (decode compatibility, re-extraction)
-- Modify: `BookReader/Features/Reader/ReaderView.swift` (page in the header)
-- Modify: `BookReader/Features/Player/NowPlayingSheet.swift` (page in the transport)
-- Create: `BookReaderTests/PageModelTests.swift`
+- Modify: `EchoMnema/Ingestion/BookDocument.swift` (`Paragraph` gains `page: Int?`, plus page lookups)
+- Modify: `EchoMnema/Ingestion/PdfImporter.swift` (carry the page index)
+- Modify: `EchoMnema/Ingestion/TxtImporter.swift` (pages stay `nil`)
+- Modify: `EchoMnema/Ingestion/ImportService.swift` (decode compatibility, re-extraction)
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift` (page in the header)
+- Modify: `EchoMnema/Features/Player/NowPlayingSheet.swift` (page in the transport)
+- Create: `EchoMnemaTests/PageModelTests.swift`
 
 ## Steps
 

@@ -4,8 +4,8 @@ Parent: [AGENTS.md](../../AGENTS.md)
 
 ## Project
 
-- iOS 17.0, SwiftUI + SwiftData, product `BookReader`, bundle id `com.crazychief.bookreader` (T001).
-- Xcode 16+ synchronized folders: create files in `BookReader/` and they join the target. Never hand-edit `project.pbxproj`; use File > Add Files when needed.
+- iOS 17.0, SwiftUI + SwiftData, product `EchoMnema`, bundle id `com.crazychief.echomnema` (T001).
+- Xcode 16+ synchronized folders: create files in `EchoMnema/` and they join the target. Never hand-edit `project.pbxproj`; use File > Add Files when needed.
 - `UIBackgroundModes = [audio]` belongs in Info from T001 (used by T036).
 - `.gitignore` from T001: `xcuserdata/`, `DerivedData/`, `.DS_Store`, `*.xcuserstate`.
 
@@ -20,12 +20,12 @@ Parent: [AGENTS.md](../../AGENTS.md)
 Nothing builds until T001 creates the project.
 
 ```sh
-xcodebuild -scheme BookReader -destination 'generic/platform=iOS Simulator' build
-xcodebuild test -only-testing:BookReaderTests/<SuiteName>
-npx shadcn@latest add @swiftui-flx/foundation   # run inside BookReader/
+xcodebuild -scheme EchoMnema -destination 'generic/platform=iOS Simulator' build
+xcodebuild test -only-testing:EchoMnemaTests/<SuiteName>
+npx shadcn@latest add @swiftui-flx/foundation   # run inside EchoMnema/
 Scripts/design-lint.sh                           # from T004; also the first Run Script build phase
 ```
 
-- Run the FlexNative CLI from inside `BookReader/`, not from the folder holding `BookReader.xcodeproj`, or files land outside the target (T002).
+- Run the FlexNative CLI from inside `EchoMnema/`, not from the folder holding `EchoMnema.xcodeproj`, or files land outside the target (T002).
 - Design lint fails the build on its banned patterns; see [design.md](design.md).
 - Do not add the "Increased Memory Limit" entitlement in T001; that decision belongs to T053.

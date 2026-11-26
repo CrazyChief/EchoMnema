@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Speech/AudioGraph.swift`
-- Create: `BookReader/Domain/PlaybackCoordinator.swift`
+- Create: `EchoMnema/Speech/AudioGraph.swift`
+- Create: `EchoMnema/Domain/PlaybackCoordinator.swift`
 
 ## Steps
 

@@ -20,11 +20,11 @@
 
 ## Files
 
-- Modify: `BookReader/Features/Library/LibraryView.swift`
-- Create: `BookReader/Features/Library/ContinueCard.swift`
-- Create: `BookReader/Domain/ReadingPosition.swift`
-- Create: `BookReader/Features/Reader/ResumeView.swift`
-- Test: `BookReaderTests/ReadingPositionTests.swift`
+- Modify: `EchoMnema/Features/Library/LibraryView.swift`
+- Create: `EchoMnema/Features/Library/ContinueCard.swift`
+- Create: `EchoMnema/Domain/ReadingPosition.swift`
+- Create: `EchoMnema/Features/Reader/ResumeView.swift`
+- Test: `EchoMnemaTests/ReadingPositionTests.swift`
 
 ## Steps
 

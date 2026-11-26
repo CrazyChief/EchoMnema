@@ -11,8 +11,8 @@
 
 ## Files
 
-- Create: `BookReader/Speech/SupertonicEngine.swift`
-- Modify: `BookReader/Resources/models.json`
+- Create: `EchoMnema/Speech/SupertonicEngine.swift`
+- Modify: `EchoMnema/Resources/models.json`
 
 ## Steps
 

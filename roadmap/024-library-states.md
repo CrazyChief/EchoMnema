@@ -20,8 +20,8 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/LibraryEmptyViews.swift`
-- Modify: `BookReader/Features/Library/LibraryView.swift`
+- Create: `EchoMnema/Features/Library/LibraryEmptyViews.swift`
+- Modify: `EchoMnema/Features/Library/LibraryView.swift`
 
 ## Steps
 

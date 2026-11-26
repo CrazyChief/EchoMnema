@@ -20,9 +20,9 @@
 
 ## Files
 
-- Create: `BookReader/DesignSystem/Theme/Presets/FLXTheme+Ember.swift`
-- Modify: `BookReader/DesignSystem/Theme/FLXThemeEnvironment.swift` (default value)
-- Modify: `BookReader/Resources/Assets.xcassets/AccentColor`
+- Create: `EchoMnema/DesignSystem/Theme/Presets/FLXTheme+Ember.swift`
+- Modify: `EchoMnema/DesignSystem/Theme/FLXThemeEnvironment.swift` (default value)
+- Modify: `EchoMnema/Resources/Assets.xcassets/AccentColor`
 
 ## Steps
 

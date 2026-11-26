@@ -11,12 +11,12 @@
 
 ## Files
 
-- Create: `BookReader/Ingestion/PdfChapterDetector.swift`
-- Modify: `BookReader/Ingestion/PdfImporter.swift` (build chapters instead of one chapter at index 0)
-- Modify: `BookReader/Ingestion/ImportService.swift` (carry the chapter count into the import report)
-- Modify: `BookReader/Features/Library/LibraryView.swift` (show the chapter count or "no chapters found")
-- Create: `BookReaderTests/PdfChapterDetectorTests.swift`
-- Modify: `BookReaderTests/TranslationWindowTests.swift` (the real Ukrainian PDF is no longer one chapter)
+- Create: `EchoMnema/Ingestion/PdfChapterDetector.swift`
+- Modify: `EchoMnema/Ingestion/PdfImporter.swift` (build chapters instead of one chapter at index 0)
+- Modify: `EchoMnema/Ingestion/ImportService.swift` (carry the chapter count into the import report)
+- Modify: `EchoMnema/Features/Library/LibraryView.swift` (show the chapter count or "no chapters found")
+- Create: `EchoMnemaTests/PdfChapterDetectorTests.swift`
+- Modify: `EchoMnemaTests/TranslationWindowTests.swift` (the real Ukrainian PDF is no longer one chapter)
 
 ## Steps
 

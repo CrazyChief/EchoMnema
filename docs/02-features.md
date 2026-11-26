@@ -395,7 +395,7 @@ Known gaps (ordinals, currency, times, ranges, full gender agreement) are tracke
 
 **Acceptance.** A clean install shows EchoMnema with the chosen icon; the built `Info.plist` reports `CFBundleDisplayName = EchoMnema` and `CFBundleIdentifier = com.crazychief.echomnema`; the full test suite passes under the renamed module; no document refers to the old project path.
 
-**Edge cases.** An alpha-bearing icon is rejected by validation; a stale scheme name breaks every `xcodebuild -scheme` call while Xcode still builds; a stale `BookReader.app` in DerivedData can be installed instead of the new product.
+**Edge cases.** An alpha-bearing icon is rejected by validation; a stale scheme name breaks every `xcodebuild -scheme` call while Xcode still builds; a stale product in DerivedData can be installed instead of the new build.
 
 **Tasks.** T066 · T067 · T068 · T069
 

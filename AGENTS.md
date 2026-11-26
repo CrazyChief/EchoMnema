@@ -1,6 +1,13 @@
 # AGENTS.md
 
-BookReader is an iOS 17 SwiftUI app (bundle `com.crazychief.bookreader`) that imports EPUB/TXT/PDF/FB2, narrates on device in English and Ukrainian, and translates on the fly.
+EchoMnema is an iOS 17 SwiftUI app (bundle `com.crazychief.echomnema`) that imports EPUB/TXT/PDF/FB2, narrates on device in English and Ukrainian, and translates on the fly.
+
+## Naming
+
+- Product, Swift module and source root: **EchoMnema**.
+- Bundle ID: `com.crazychief.echomnema` (tests: `com.crazychief.echomnema.tests`).
+- App sources live in `EchoMnema/`, tests in `EchoMnemaTests/`.
+- The old name survives only in git history, in the pre-rename app still installed under the old bundle ID, and inside evidence and records written before T066 (verification blocks, measurement tables, merge-gate and deferral notes, the rename task itself, `docs/evidence/`) — those record what was run then and are not current guidance.
 
 **This repo is specification-only: no code exists yet.** Work from a roadmap task file, starting at T001.
 
@@ -20,8 +27,8 @@ BookReader is an iOS 17 SwiftUI app (bundle `com.crazychief.bookreader`) that im
 SwiftPM inside Xcode; there is no root `Package.swift`. `xcodebuild` is the only runner (nothing to run until T001):
 
 ```sh
-xcodebuild -scheme BookReader -destination 'generic/platform=iOS Simulator' build
-xcodebuild test -only-testing:BookReaderTests/<SuiteName>
+xcodebuild -scheme EchoMnema -destination 'generic/platform=iOS Simulator' build
+xcodebuild test -only-testing:EchoMnemaTests/<SuiteName>
 ```
 
 ## Git

@@ -20,11 +20,11 @@
 
 ## Files
 
-- Create: `BookReader/DesignSystem/Components/FLX{Button,Card,Badge,TabView}*.swift`
+- Create: `EchoMnema/DesignSystem/Components/FLX{Button,Card,Badge,TabView}*.swift`
 
 ## Steps
 
-1. From `BookReader/`: `npx shadcn@latest add @swiftui-flx/ios-button @swiftui-flx/ios-card @swiftui-flx/ios-badge @swiftui-flx/ios-tab-view` (add one at a time if the CLI rejects the batch).
+1. From `EchoMnema/`: `npx shadcn@latest add @swiftui-flx/ios-button @swiftui-flx/ios-card @swiftui-flx/ios-badge @swiftui-flx/ios-tab-view` (add one at a time if the CLI rejects the batch).
 2. Build after each component so a failure is attributable.
 3. Add a scratch screen (not shipped) showing every button variant to confirm `.primary` is emerald with a black label and `.outline` draws a hairline.
 

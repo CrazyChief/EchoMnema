@@ -20,8 +20,8 @@
 
 ## Files
 
-- Create: `BookReader/Features/Settings/SettingsView.swift`
-- Create: `BookReader/Features/Settings/SettingsSections.swift`
+- Create: `EchoMnema/Features/Settings/SettingsView.swift`
+- Create: `EchoMnema/Features/Settings/SettingsSections.swift`
 
 ## Steps
 

@@ -20,9 +20,9 @@
 
 ## Files
 
-- Create: `BookReader/Features/Reader/TranslatedParagraphView.swift`
-- Modify: `BookReader/Features/Reader/ReaderView.swift`
-- Create: `BookReader/Features/Reader/TranslationSettingsSheet.swift`
+- Create: `EchoMnema/Features/Reader/TranslatedParagraphView.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift`
+- Create: `EchoMnema/Features/Reader/TranslationSettingsSheet.swift`
 
 ## Steps
 

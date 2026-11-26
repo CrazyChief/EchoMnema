@@ -20,9 +20,9 @@
 
 ## Files
 
-- Modify: `BookReader/Features/Reader/ReaderView.swift` (the `for sentence in sentences` loop at ~422)
-- Modify: `BookReader/Domain/TranslationPrefetcher.swift` (bounded display window, cancel on cursor move)
-- Create: `BookReaderTests/TranslationWindowTests.swift`
+- Modify: `EchoMnema/Features/Reader/ReaderView.swift` (the `for sentence in sentences` loop at ~422)
+- Modify: `EchoMnema/Domain/TranslationPrefetcher.swift` (bounded display window, cancel on cursor move)
+- Create: `EchoMnemaTests/TranslationWindowTests.swift`
 
 ## Steps
 

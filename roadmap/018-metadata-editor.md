@@ -20,9 +20,9 @@
 
 ## Files
 
-- Create: `BookReader/Features/Library/BookDetailView.swift`
-- Create: `BookReader/Features/Library/MetadataEditorView.swift`
-- Modify: `BookReader/Ingestion/ImportService.swift` (re-extract entry point)
+- Create: `EchoMnema/Features/Library/BookDetailView.swift`
+- Create: `EchoMnema/Features/Library/MetadataEditorView.swift`
+- Modify: `EchoMnema/Ingestion/ImportService.swift` (re-extract entry point)
 
 ## Steps
 
