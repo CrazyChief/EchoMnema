@@ -34,7 +34,7 @@
 - [x] `grep -rn "Projects/book[_]reader" . --exclude-dir=.git --exclude-dir=debug` → no matches
   `grep` exits 1 with no output. The task file writes the pattern with a character class so the command does not match its own text.
 - [x] `grep -rlnE "\bBook[R]eader\b" docs roadmap design README.md AGENTS.md Scripts` → only files listed in the evidence as frozen historical records
-  46 files: `docs/evidence/` (33), the closed verification blocks in `roadmap/001, 002, 003, 005, 006, 007, 017, 018, 029`, `roadmap/048` (deferral note), `roadmap/053` (merge-gate note), `roadmap/066` (the rename record), and the pre-rename Run row in `docs/05`. The **Naming** line in `TASKS.md` declares them.
+  45 files: `docs/evidence/` (33), the closed verification blocks in `roadmap/001, 002, 003, 005, 006, 007, 017, 018, 029`, `roadmap/048` (deferral note), `roadmap/053` (merge-gate note), and `roadmap/066` (the rename record). The **Naming** line in `TASKS.md` declares them.
 - [x] `README.md` and `AGENTS.md` both open with EchoMnema and state `com.crazychief.echomnema`
   `README.md:1: # EchoMnema — specification`; `AGENTS.md:3: EchoMnema is an iOS 17 SwiftUI app (bundle \`com.crazychief.echomnema\`) …`; `AGENTS.md` carries the Naming block.
 - [x] `grep -n "scheme" Scripts/train-voice/README.md` shows `EchoMnema`; `Scripts/design-lint.sh` points at `$root/EchoMnema` and passes
