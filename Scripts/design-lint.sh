@@ -3,7 +3,7 @@
 set -u
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-app="$root/BookReader"
+app="$root/EchoMnema"
 status=0
 
 # check <extended-regex> [<file-path-regex to exempt>]

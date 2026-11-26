@@ -5,7 +5,7 @@
 | Phase | P11 — Identity |
 | Depends on | 001 |
 | Unblocks | — |
-| Status | `todo` |
+| Status | `done` |
 
 **Objective.** The project, targets, product, Swift module, source folders and bundle identifiers are EchoMnema / com.crazychief.echomnema; the app builds, the whole test suite passes, and it installs on the phone as EchoMnema with a fresh, empty container.
 
@@ -37,12 +37,18 @@
 
 ## Verification
 
-- [ ] `xcodebuild -project EchoMnema.xcodeproj -scheme EchoMnema build` succeeds at the iOS 17 deployment target (paste the tail of the log)
-- [ ] `xcodebuild test -scheme EchoMnema` runs the full suite; the pass count is ≥ the pre-rename count, including the ONNX and downloader tests (record both numbers)
-- [ ] `grep -rn "@testable import BookReader" EchoMnemaTests` → no matches; `grep -rn "bookreader" EchoMnema.xcodeproj` → only the two new identifiers
-- [ ] Built product on disk is `EchoMnema.app`, and its `Info.plist` reports `CFBundleDisplayName = EchoMnema` and `CFBundleIdentifier = com.crazychief.echomnema`
-- [ ] It installs on the iPhone 14 as “EchoMnema”, launches, imports one PDF from `debug/books`, and narrates a sentence (the container starts empty — that is expected, not a bug)
-- [ ] The design-lint build phase still runs and passes after `Scripts/design-lint.sh` points at the new folder
+- [x] `xcodebuild -project EchoMnema.xcodeproj -scheme EchoMnema build` succeeds at the iOS 17 deployment target (paste the tail of the log)
+  `IPHONEOS_DEPLOYMENT_TARGET = 17.0` (both configurations). Simulator (`generic/platform=iOS Simulator`) and device (`platform=iOS,id=3BA5A80F…`, `DEVELOPMENT_TEAM=<redacted-team-id> CODE_SIGN_STYLE=Automatic`) both end with `** BUILD SUCCEEDED **`.
+- [x] `xcodebuild test -scheme EchoMnema` runs the full suite; the pass count is ≥ the pre-rename count, including the ONNX and downloader tests (record both numbers)
+  Pre-rename `master` worktree: `Test run with 289 tests in 49 suites passed after 143.980 seconds.` Post-rename: `Test run with 289 tests in 49 suites passed after 150.363 seconds.` `Model downloader`, `Piper engine` and `Supertonic engine` suites all `passed`.
+- [x] `grep -rn "@testable import BookReader" EchoMnemaTests` → no matches; `grep -rn "bookreader" EchoMnema.xcodeproj` → only the two new identifiers
+  Both greps exit 1 (no matches). `PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema` and `com.crazychief.echomnema.tests` only.
+- [x] Built product on disk is `EchoMnema.app`, and its `Info.plist` reports `CFBundleDisplayName = EchoMnema` and `CFBundleIdentifier = com.crazychief.echomnema`
+  `.../Debug-iphonesimulator/EchoMnema.app/Info.plist`: `CFBundleDisplayName=EchoMnema`, `CFBundleIdentifier=com.crazychief.echomnema`, `CFBundleExecutable=EchoMnema`.
+- [x] It installs on the iPhone 14 as “EchoMnema”, launches, imports one PDF from `debug/books`, and narrates a sentence (the container starts empty — that is expected, not a bug)
+  `devicectl` lists the fresh install as `EchoMnema / com.crazychief.echomnema`. Container was empty; copied `The Lean Startup - Erick Ries.pdf` into `Documents` and launched with `BOOKREADER_IMPORT_FILES` → `Library/Application Support/Books/375695E8-…/text.json` (968 KB). Narration with a seeded Supertonic model (`BOOKREADER_SUPERTONIC_MODEL_ROOT`, test seeding only — no old library or user models copied): `Library/Application Support/Audio/375695E8-…/` holds 7 WAVs; the largest is `18.236708 sec`, `24000 Hz`, `1 ch`, `Int16` (`afinfo`). Old `BookReader` app and container left untouched.
+- [x] The design-lint build phase still runs and passes after `Scripts/design-lint.sh` points at the new folder
+  Build log: `design-lint: clean`. Standalone `bash Scripts/design-lint.sh` → `design-lint: clean` (exit 0).`debug/build` and the `BookReader-*` DerivedData folders were deleted before installing.
 
 ## Notes
 

@@ -1,0 +1,566 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0B1D2E3F4A5B6C7D8E9F0A12 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 3E4F5A6B7C8D9E0F1A2B3C45 /* ZIPFoundation */; };
+		4A404C4C414D410000000003 /* LlamaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 4A404C4C414D410000000002 /* LlamaSwift */; };
+		A1B2C3D4E5F60718293A4B5C /* SherpaOnnxC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */; };
+		A1B2C3D4E5F60718293A4B5D /* espeak-ng-data in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */; };
+		A1B2C3D4E5F60718293A4B71 /* SherpaOnnxC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B2C3D4E5F60718293A4B5C6E /* onnxruntime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* onnxruntime.xcframework */; };
+		B2C3D4E5F60718293A4B5C6F /* onnxruntime.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* onnxruntime.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3DAD21667B9716B87E227FD5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B964C429D9BE89FAF2A2F8BA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E72438A1B6C05D13572136B6;
+			remoteInfo = EchoMnema;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1B2C3D4E5F60718293A4B70 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				A1B2C3D4E5F60718293A4B71 /* SherpaOnnxC.xcframework in Embed Frameworks */,
+				B2C3D4E5F60718293A4B5C6F /* onnxruntime.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0AA3869243ECDBE76564DB87 /* EchoMnema.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EchoMnema.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = SherpaOnnxC.xcframework; path = Vendor/SherpaOnnxC.xcframework; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "espeak-ng-data"; path = "Vendor/espeak-ng-data"; sourceTree = "<group>"; };
+		B2C3D4E5F60718293A4B5C6D /* onnxruntime.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = onnxruntime.xcframework; path = Vendor/onnxruntime.xcframework; sourceTree = "<group>"; };
+		EF8600B49B4A7B791620535E /* EchoMnemaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EchoMnemaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		862E5401E3055FF8FD176884 /* Exceptions for "EchoMnema" folder in "EchoMnema" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DesignSystem/.gitkeep,
+				Domain/.gitkeep,
+				Features/.gitkeep,
+				Ingestion/.gitkeep,
+				Models/.gitkeep,
+				Resources/.gitkeep,
+				Resources/Info.plist,
+				Speech/.gitkeep,
+				Translation/.gitkeep,
+			);
+			target = E72438A1B6C05D13572136B6 /* EchoMnema */;
+		};
+		FBD3E6AC555567BDD6FA61C5 /* Exceptions for "EchoMnemaTests" folder in "EchoMnemaTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				.gitkeep,
+			);
+			target = 7D65FC401122E192E1613BBA /* EchoMnemaTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		3D7490BF8EE791B286317B4C /* EchoMnema */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				862E5401E3055FF8FD176884 /* Exceptions for "EchoMnema" folder in "EchoMnema" target */,
+			);
+			path = EchoMnema;
+			sourceTree = "<group>";
+		};
+		A2DB8957CBDF3EF729410602 /* EchoMnemaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				FBD3E6AC555567BDD6FA61C5 /* Exceptions for "EchoMnemaTests" folder in "EchoMnemaTests" target */,
+			);
+			path = EchoMnemaTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1C2D3E4F5A6B7C8D9E0F1A23 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B1D2E3F4A5B6C7D8E9F0A12 /* ZIPFoundation in Frameworks */,
+				4A404C4C414D410000000003 /* LlamaSwift in Frameworks */,
+				A1B2C3D4E5F60718293A4B5C /* SherpaOnnxC.xcframework in Frameworks */,
+				B2C3D4E5F60718293A4B5C6E /* onnxruntime.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		34D394A3CA5E6B94FF337E4C = {
+			isa = PBXGroup;
+			children = (
+				3D7490BF8EE791B286317B4C /* EchoMnema */,
+				A2DB8957CBDF3EF729410602 /* EchoMnemaTests */,
+				A1B2C3D4E5F60718293A4B60 /* Vendor */,
+				C9F4CBB2D05F0D9EBFF33A6F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B60 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F60718293A4B5E /* SherpaOnnxC.xcframework */,
+				A1B2C3D4E5F60718293A4B5F /* espeak-ng-data */,
+				B2C3D4E5F60718293A4B5C6D /* onnxruntime.xcframework */,
+			);
+			name = Vendor;
+			sourceTree = "<group>";
+		};
+		C9F4CBB2D05F0D9EBFF33A6F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0AA3869243ECDBE76564DB87 /* EchoMnema.app */,
+				EF8600B49B4A7B791620535E /* EchoMnemaTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7D65FC401122E192E1613BBA /* EchoMnemaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B341F2242E3187106D9B85F6 /* Build configuration list for PBXNativeTarget "EchoMnemaTests" */;
+			buildPhases = (
+				8FD59FD72E3719B427F7D264 /* Sources */,
+				60284821D8770B37CA10C57E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9853D511B5B4214946B5715F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A2DB8957CBDF3EF729410602 /* EchoMnemaTests */,
+			);
+			name = EchoMnemaTests;
+			packageProductDependencies = (
+			);
+			productName = EchoMnemaTests;
+			productReference = EF8600B49B4A7B791620535E /* EchoMnemaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E72438A1B6C05D13572136B6 /* EchoMnema */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 813D0C7B965630D79BEA72E4 /* Build configuration list for PBXNativeTarget "EchoMnema" */;
+			buildPhases = (
+				5A1D9C0E4F2B7A6D8C3E1F04 /* Design lint */,
+				C4D373A88AE706F5AD9922DB /* Sources */,
+				1C2D3E4F5A6B7C8D9E0F1A23 /* Frameworks */,
+				A1B2C3D4E5F60718293A4B70 /* Embed Frameworks */,
+				F423D0B5B48E845C7B62DE47 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				3D7490BF8EE791B286317B4C /* EchoMnema */,
+			);
+			name = EchoMnema;
+			packageProductDependencies = (
+				3E4F5A6B7C8D9E0F1A2B3C45 /* ZIPFoundation */,
+				4A404C4C414D410000000002 /* LlamaSwift */,
+			);
+			productName = EchoMnema;
+			productReference = 0AA3869243ECDBE76564DB87 /* EchoMnema.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B964C429D9BE89FAF2A2F8BA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = 2E55FF14DF44DE4DB7447F14 /* Build configuration list for PBXProject "EchoMnema" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 34D394A3CA5E6B94FF337E4C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2D3E4F5A6B7C8D9E0F1A2B34 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+				4A404C4C414D410000000001 /* XCRemoteSwiftPackageReference "llama.swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C9F4CBB2D05F0D9EBFF33A6F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E72438A1B6C05D13572136B6 /* EchoMnema */,
+				7D65FC401122E192E1613BBA /* EchoMnemaTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		60284821D8770B37CA10C57E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F423D0B5B48E845C7B62DE47 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F60718293A4B5D /* espeak-ng-data in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		5A1D9C0E4F2B7A6D8C3E1F04 /* Design lint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Design lint";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"${SRCROOT}/Scripts/design-lint.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8FD59FD72E3719B427F7D264 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4D373A88AE706F5AD9922DB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9853D511B5B4214946B5715F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E72438A1B6C05D13572136B6 /* EchoMnema */;
+			targetProxy = 3DAD21667B9716B87E227FD5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3DCB17EAA10AE870A76B2660 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4B36A3FAD70685A18DCD21EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EchoMnema.app/EchoMnema";
+			};
+			name = Release;
+		};
+		61327FB11382A7D438DB8CDA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9AF8720279EBEFABF340ABE0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Vendor";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"SPM_BUILD=1",
+				);
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/EchoMnema/Speech/ONNX/include";
+				INFOPLIST_FILE = EchoMnema/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lc++";
+				PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema;
+				PRODUCT_NAME = EchoMnema;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "EchoMnema/Support/EchoMnema-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BBC26C6F44052571A819FF39 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EchoMnema.app/EchoMnema";
+			};
+			name = Debug;
+		};
+		E8738CF9F0F1B4FB6C9D721F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Vendor";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"SPM_BUILD=1",
+				);
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/EchoMnema/Speech/ONNX/include";
+				INFOPLIST_FILE = EchoMnema/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lc++";
+				PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema;
+				PRODUCT_NAME = EchoMnema;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "EchoMnema/Support/EchoMnema-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2E55FF14DF44DE4DB7447F14 /* Build configuration list for PBXProject "EchoMnema" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				61327FB11382A7D438DB8CDA /* Debug */,
+				3DCB17EAA10AE870A76B2660 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		813D0C7B965630D79BEA72E4 /* Build configuration list for PBXNativeTarget "EchoMnema" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E8738CF9F0F1B4FB6C9D721F /* Debug */,
+				9AF8720279EBEFABF340ABE0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B341F2242E3187106D9B85F6 /* Build configuration list for PBXNativeTarget "EchoMnemaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BBC26C6F44052571A819FF39 /* Debug */,
+				4B36A3FAD70685A18DCD21EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2D3E4F5A6B7C8D9E0F1A2B34 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.19;
+			};
+		};
+		4A404C4C414D410000000001 /* XCRemoteSwiftPackageReference "llama.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mattt/llama.swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10446.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3E4F5A6B7C8D9E0F1A2B3C45 /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2D3E4F5A6B7C8D9E0F1A2B34 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+		4A404C4C414D410000000002 /* LlamaSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4A404C4C414D410000000001 /* XCRemoteSwiftPackageReference "llama.swift" */;
+			productName = LlamaSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B964C429D9BE89FAF2A2F8BA /* Project object */;
+}
