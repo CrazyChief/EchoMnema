@@ -107,4 +107,4 @@ does, A does.
 
 ---
 
-Decision: ______________________________________  ·  2026-11-26
+Decision: **A · Echo arcs** — owner, 2026-11-26. B and C are closed; 069 ships A.
