@@ -379,6 +379,28 @@ Known gaps (ordinals, currency, times, ranges, full gender agreement) are tracke
 
 ---
 
+---
+
+## F20 — Identity: name, bundle, icon
+
+**What.** The product is **EchoMnema** everywhere a person or a build can see it: home screen, Settings/About, project, module, bundle identifier, docs. It has an icon, which it has never had. Owner decision 2026-11-24 — a full internal rename with a **new bundle ID**, accepting a fresh app container.
+
+**Rules.**
+- Name: product and Swift module `EchoMnema`; display name `EchoMnema`; source roots `EchoMnema/` and `EchoMnemaTests/`; project `EchoMnema.xcodeproj`; scheme `EchoMnema`.
+- Bundle identifiers: `com.crazychief.echomnema` (app) and `com.crazychief.echomnema.tests`. A new ID is a new container — books, positions, models and audio cache do not carry over.
+- The old name survives only in git history and in frozen evidence recorded before the rename; evidence is never rewritten to look consistent.
+- The icon is one 1024×1024 PNG with **no alpha**, in the single universal slot; legacy sizes are derived by Xcode, not hand-made.
+- The mark lives on charcoal with emerald as its only light. It never sits on an emerald fill, needs 25 % clear space, and is never smaller than 24 pt in-app or 29 pt as an icon.
+- Layered `Icon Composer` variants are not in this pass (FI-08).
+
+**Acceptance.** A clean install shows EchoMnema with the chosen icon; the built `Info.plist` reports `CFBundleDisplayName = EchoMnema` and `CFBundleIdentifier = com.crazychief.echomnema`; the full test suite passes under the renamed module; no document refers to the old project path.
+
+**Edge cases.** An alpha-bearing icon is rejected by validation; a stale scheme name breaks every `xcodebuild -scheme` call while Xcode still builds; a stale `BookReader.app` in DerivedData can be installed instead of the new product.
+
+**Tasks.** T066 · T067 · T068 · T069
+
+---
+
 ## Traceability (R → F → T)
 
 | R | F | Tasks |
@@ -406,4 +428,5 @@ Known gaps (ordinals, currency, times, ranges, full gender agreement) are tracke
 | R24 import as a header affordance | F1 | T060 |
 | R25 player bar clear of the tab bar | F10 | T061 |
 | R26 page-flip reading mode | F19 | T065 |
+| R27 identity: name and icon | F20 | T066, T067, T068, T069 |
 | (enabler) import/read UI | F2, Reader | T025–T030 |

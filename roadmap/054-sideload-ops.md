@@ -3,16 +3,16 @@
 | | |
 |---|---|
 | Phase | P7 — Ops & polish |
-| Depends on | 016 |
+| Depends on | 016, 066 |
 | Unblocks | 055 |
 | Status | `todo` |
 
-**Objective.** The app can be installed and refreshed on the owner's iPhone without a paid account, with the procedure written down.
+**Objective.** The app — **EchoMnema**, bundle `com.crazychief.echomnema` (task 066) — can be installed and refreshed on the owner's iPhone without a paid account, with the procedure written down.
 
 ## Files
 
 - Create: `docs/08-install-and-refresh.md`
-- Modify: `BookReader.xcodeproj` (signing settings)
+- Modify: `EchoMnema.xcodeproj` (signing settings)
 
 ## Steps
 
@@ -28,5 +28,7 @@
 - [ ] The doc states what breaks when the profile lapses (app will not launch until re-signed)
 
 ## Notes
+
+Identity changed on 2026-11-24: the app and its bundle ID are EchoMnema / `com.crazychief.echomnema`, and the old `com.crazychief.bookreader` app must not be described here. The new bundle ID is a separate app ID on the free account; the install doc must say so, because the owner's ten-app-ID budget now has two entries.
 
 Data survives re-signing; the app is only re-provisioned. Do not tell the user to 'reinstall' — that wording implies data loss and it is wrong.

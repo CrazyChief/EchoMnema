@@ -13,6 +13,8 @@ Started **2026-11-23**, from the field-fix pass (roadmap tasks 056–065).
 | FI-05 | 2026-11-23 | **Custom voice (cloning / fine-tune)** | Deferred by owner on quality grounds; T047's Piper gate failed on Ukrainian output. Details in [`06-voice-finetune.md`](06-voice-finetune.md), tasks T048–T050 stay blocked | A Supertonic 3 cloning or fine-tune path with Ukrainian output worth listening to exists |
 | FI-06 | 2026-11-23 | **De-hyphenation for languages other than Ukrainian/Russian** | T056's lowercase-letter rule is script-agnostic but its test table is Cyrillic-first; Latin compounds (`self-\nesteem`) behave the same way and are covered, but German `Silbentrennung` and similar are untested | A non-Cyrillic book narrates with a broken word |
 | FI-07 | 2026-11-23 | **PDF chapter detection beyond outline and headings** | T064 accepts outline first, heading heuristic second, nothing third. Books with unnumbered decorative headings will import as one chapter | A repeated need: a PDF whose chapters are not detected and cannot be fixed by extending the heading shapes |
+| FI-08 | 2026-11-24 | **Layered `Icon Composer` icon** — dark, tinted and clear variants on top of the flat 1024 PNG | Owner chose a single 1024 PNG master: works from iOS 17 up, zero tooling risk, and iOS 26 tints it automatically | The flat icon looks wrong next to system apps that adapt, or an App Store submission asks for the layered asset |
+| FI-09 | 2026-11-24 | **Rescuing the pre-rename library** — books, positions and models from the old `com.crazychief.bookreader` container | The new bundle ID means a new container; the owner accepted a fresh start. The old app remains installed until the new build is verified, so the data still exists | The old library turns out to be worth keeping: pull `Application Support/{Models,Audio}` and the SwiftData store out of the old container before deleting that app |
 
 ## Entries in detail
 
@@ -23,6 +25,14 @@ Owner's words: *"let's cover cardinals, decimals, scale pluralisation, and femin
 ### FI-03 — Print-faithful pagination (owner decision, 2026-11-23)
 
 Owner chose **page flip** over page-awareness for the reader. T065 delivers a paginated reading mode with its own page breaks: page N of M at the current type size, turning by tap or swipe, narration turning the page itself. That page number is *not* the printed page number, and the UI will never pretend otherwise — the printed source page from T062 stays a secondary label. Matching print exactly is a different problem (fixed metrics, printed bounds) and waits here.
+
+### FI-08 — Layered icon (owner decision, 2026-11-24)
+
+Owner's words: *"1024 px PNG master only — works from iOS 17 up, auto-tints on iOS 26, zero tooling risk."* T069 ships exactly that. A hand-built multi-variant icon set is how icon sets rot, so the layered path waits here rather than being improvised.
+
+### FI-09 — The old container (owner decision, 2026-11-24)
+
+The rename changes the bundle ID, so iOS treats EchoMnema as a new app and the old container is no longer read. Nothing is destroyed by the rename itself: the container stays on disk while the old app is installed. This entry exists so that "my old library is gone" has a documented answer — and so nobody deletes the old app before deciding.
 
 ### FI-05 — Custom voice
 

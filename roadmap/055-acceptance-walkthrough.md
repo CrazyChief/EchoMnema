@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Phase | P7 — Ops & polish |
-| Depends on | 051, 052, 053, 054, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065 |
+| Depends on | 051, 052, 053, 054, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065, 066, 067, 068, 069 |
 | Unblocks | — |
 | Status | `todo` |
 
-**Objective.** A script that proves each of R1–R26 works on device, with a pass/fail per line.
+**Objective.** A script that proves each of R1–R27 works on device, with a pass/fail per line.
 
 ## Design contract
 
@@ -31,7 +31,8 @@
 
 ## Verification
 
-- [ ] Every R1–R26 has a recorded result
+- [ ] Every R1–R27 has a recorded result
+- [ ] **R27 identity:** on a clean install the home screen shows “EchoMnema” with the chosen icon, and Settings/About shows the same mark and name
 - [ ] Any failure is filed as a task, not noted and forgotten
 - [ ] Matches `design/index.html` › Anti-slop rules and five-dimension review — same order, same states, tonal separation without borders
 

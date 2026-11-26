@@ -1,4 +1,4 @@
-# Roadmap — 65 tasks
+# Roadmap — 69 tasks
 
 Each task is one focused work session: a single objective, the files it touches, numbered steps, and verification you can actually run. Tasks are deliberately small enough that a model with no context beyond its own task file can complete one without guessing.
 
@@ -23,6 +23,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | P8 — Narration quality | 056–058 | 3 |
 | P9 — Library and player chrome | 059–061 | 3 |
 | P10 — Pages and PDF structure | 062–065 | 4 |
+| P11 — Identity | 066–069 | 4 |
 
 ---
 
@@ -30,9 +31,9 @@ Each task is one focused work session: a single objective, the files it touches,
 
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
-| [001](001-xcode-project-and-skeleton.md) | Create the Xcode project and folder skeleton | — | 002, 007 |
+| [001](001-xcode-project-and-skeleton.md) | Create the Xcode project and folder skeleton | — | 002, 007, 066 |
 | [002](002-add-flx-foundation.md) | Add the FlexNative design-system foundation | 001 | 003, 005 |
-| [003](003-ember-theme-preset.md) | Create the FLXTheme+Ember preset (charcoal + emerald + milk) | 002 | 004 |
+| [003](003-ember-theme-preset.md) | Create the FLXTheme+Ember preset (charcoal + emerald + milk) | 002 | 004, 068 |
 | [004](004-shadow-token.md) | Add the FLXShadow token and `.flxShadow` modifier | 003 | — |
 | [005](005-flx-components-batch-1.md) | Install FLX components: button, card, badge, tab view | 002 | 006, 008 |
 | [006](006-flx-components-batch-2.md) | Install the remaining FLX components | 005 | 008 |
@@ -115,11 +116,11 @@ Each task is one focused work session: a single objective, the files it touches,
 
 | # | Task | Depends on | Unblocks |
 |---|---|---|---|
-| [051](051-settings-screen.md) | Build the settings screen | 032, 037, 044 | 052, 055 |
+| [051](051-settings-screen.md) | Build the settings screen | 032, 037, 044 | 052, 055, 069 |
 | [052](052-storage-manager.md) | Storage accounting and cache purges | 043, 051 | 053, 055 |
 | [053](053-performance-pass.md) | Performance and memory pass on device | 045, 052, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065 | 055 |
-| [054](054-sideload-ops.md) | IPA export and sideloading workflow | 016 | 055 |
-| [055](055-acceptance-walkthrough.md) | Acceptance walkthrough: every requirement verified | 051, 052, 053, 054, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065 | — |
+| [054](054-sideload-ops.md) | IPA export and sideloading workflow | 016, 066 | 055 |
+| [055](055-acceptance-walkthrough.md) | Acceptance walkthrough: every requirement verified | 051, 052, 053, 054, 056, 057, 058, 059, 060, 061, 062, 063, 064, 065, 066, 067, 068, 069 | — |
 
 **P6 status 2026-11-23:** 047 done as a historical desktop gate; **048–050 blocked/deferred**. 053 no longer waits for 050 — it now waits on the P8–P10 field fixes instead, so performance is measured on the fixed build.
 
@@ -148,6 +149,18 @@ Each task is one focused work session: a single objective, the files it touches,
 | [064](064-pdf-chapters.md) | Detect real chapters in a PDF | 062 | 053, 055 |
 | [065](065-paginated-reader.md) | Add a paginated reading mode with page turning | 062, 027, 029 | 053, 055 |
 
+
+## P11 — Identity
+
+The project and app are **EchoMnema** (Echo + μνήμη, memory). Owner decision 2026-11-24: full internal rename with a **new bundle ID** `com.crazychief.echomnema`, accepting that the phone sees a new app — imported books, reading positions, the ~1 GB model set and the audio cache do not carry over. The app has never had an icon (`AppIcon.appiconset` declares a 1024 slot and contains no image), so the logo arrives with the rename.
+
+| # | Task | Depends on | Unblocks |
+|---|---|---|---|
+| [066](066-rename-build-identity.md) | Rename the build identity to EchoMnema and change the bundle ID | 001 | 054, 055, 067, 068 |
+| [067](067-rename-docs-and-scripts.md) | Sweep the new name through docs, roadmap and scripts | 066 | 055 |
+| [068](068-logo-concepts.md) | Render three logo directions for the owner to pick | 066, 003 | 055, 069 |
+| [069](069-ship-icon.md) | Ship the chosen icon and the in-app mark | 068, 051 | 055 |
+
 ---
 
 ## Field fixes (2026-11-23)
@@ -174,32 +187,17 @@ Order matters here: 062 gates 063, 064 and 065 (you cannot strip a band, split c
 
 ## Execution order (from 2026-11-24)
 
-Numeric order is not execution order: 056–065 are field fixes that must land **before** the performance and acceptance gates. Follow this sequence, one task per session, one commit per task.
+Implemented: **001–053** (047 a historical gate; **048–050 blocked**, do not start). Remaining work is the identity pass, then the two ops tasks.
 
-**Stage 1 — narration correctness** (no schema change, ships in one build each)
-1. **056** hyphen-wrapped words — first, because it changes extraction, and 063/064 will re-extract later against it
-2. **057** Ukrainian number words (needs 056's normaliser)
-3. **058** translation window — independent, smallest fix in the set
+**Identity — in this order**
+1. **066** rename the build identity — folders, project, module, bundle ID. Everything else waits on it; nothing else can even be named correctly before it.
+2. **067** sweep docs, roadmap and scripts — may run any time after 066, independent of the logo.
+3. **068** render the three logo directions → **owner picks**. This is a stop-and-decide gate: 069 must not start without a recorded choice.
+4. **069** ship the chosen icon and the in-app mark.
 
-**Stage 2 — chrome** (independent of the data model)
-4. **059** search visible
-5. **060** import FAB
-6. **061** mini player docked (needs the slot 060 frees)
-
-**Stage 3 — structure**
-7. **062** page model — the only schema change; after it, re-extract the PDFs once so pages exist
-8. **063** running heads
-9. **064** PDF chapters — then **one** re-import pass over `debug/books` validates 056 + 063 + 064 together
-10. **065** paginated reader (needs 062; the mode is opt-in, continuous stays the default)
-
-**Stage 4 — ops**
-11. **051** settings · 12. **052** storage · 13. **053** performance pass (measures the fixed build) · 14. **055** acceptance walkthrough
-
-**Parallel at any point:** **054** (sideload docs) is documentation only. **047** is already done; **048–050** stay blocked — do not start them.
-
-Why the gates: 062 blocks 063, 064 and 065 (no pages, no bands or pagination) · 060 blocks 061 · 053 and 055 depend on every fix, so performance and acceptance are measured on the build the owner actually hears.
-
----
+**Ops**
+5. **054** sideload and refresh docs — needs the new bundle ID, so it runs after 066 (a doc written against `com.crazychief.bookreader` would be wrong on the first line).
+6. **055** acceptance walkthrough — covers **R1–R27** and now includes the home-screen identity check: the app appears as EchoMnema with the chosen icon.
 
 ## Critical path
 
@@ -239,6 +237,8 @@ The shortest chain that determines when a book can be listened to end to end:
 064 PDF chapters
 065 paginated reader
 053 performance pass
+066 rename to EchoMnema
+069 icon
 055 acceptance
 ```
 
@@ -253,7 +253,7 @@ Everything else either feeds this chain or can run in parallel:
 
 ## Definition of done (project level)
 
-1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R26, **including the five-dimension design review**.
+1. `docs/09-acceptance.md` (task 055) has a recorded pass for every requirement R1–R27, **including the five-dimension design review**.
 2. A CP1251 Ukrainian novel is imported, translated to English (or read directly), and listened to for 30 minutes with the screen locked, resuming exactly where it stopped after a force-quit.
 3. The app reinstalls and re-signs on the owner's iPhone by following `docs/08-install-and-refresh.md` alone.
 4. Every model in `models.json` carries a `ramClass` that task 053 confirmed by measurement — no capability is offered on a device class where it does not fit.
