@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 
 @main
-struct BookReaderApp: App {
+struct EchoMnemaApp: App {
     private let container: ModelContainer
     @StateObject private var nowPlaying = NowPlayingController()
 

@@ -135,7 +135,7 @@ No parallax, confetti, spring overshoot, looping badges or animated backgrounds.
 FlexNative owns the component vocabulary; Ember owns the theme and one reading extension. Feature views **compose**, never fork.
 
 ```swift
-struct BookReaderApp: App {
+struct EchoMnemaApp: App {
   var body: some Scene {
     WindowGroup { RootTabView().flxTheme(.ember) }   // themed once, at the root
   }

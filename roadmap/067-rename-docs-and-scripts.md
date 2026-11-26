@@ -16,6 +16,7 @@
 - Modify: `roadmap/*.md` (65 task files + `TASKS.md`)
 - Modify: `design/index.html` (brand line)
 - Modify: `Scripts/train-voice/README.md` (scheme and `-only-testing` target)
+- Rename: `EchoMnema/App/BookReaderApp.swift` → `EchoMnema/App/EchoMnemaApp.swift`; `struct BookReaderApp` → `struct EchoMnemaApp`
 
 ## Steps
 
@@ -39,8 +40,16 @@
   `189:xcodebuild test-without-building -scheme EchoMnema \`; `6:app="$root/EchoMnema"`; `bash Scripts/design-lint.sh` → `design-lint: clean`, exit 0.
 - [x] The diff was read, not just applied: no upstream project, Apple API or third-party name was renamed (list three spots checked)
   1. `roadmap/012`, `033`, `040`: `ZIPFoundation`, `sherpa-onnx` and `llama.swift` are unchanged.
-  2. `EchoMnema/App/BookReaderApp.swift:6` still defines `struct BookReaderApp`; `docs/01-architecture.md`, `docs/03-design-spec.md` and the `design/index.html` sample keep that SwiftUI type name, and only the folder path changed.
+  2. `EchoMnema/App/EchoMnemaApp.swift:6` now defines `struct EchoMnemaApp`; `docs/01-architecture.md`, `docs/03-design-spec.md` and the `design/index.html` sample name the same type, so the design sample matches the real Swift entry point.
   3. `docs/evidence/036-now-playing.txt` keeps its pre-rename source path in the recorded output; `docs/10-future-improvements.md` FI-09 keeps the old bundle ID for the container rescue. Both are records, not current paths.
+
+### Merge gate (2026-11-26, branch tip)
+
+- `xcodebuild test -scheme EchoMnema -destination 'platform=iOS Simulator,id=1909DB7A-…'` → `Test run with 289 tests in 49 suites passed` and `** TEST SUCCEEDED **` (150.013 s, then 150.272 s on the docs-final tip).
+- `bash Scripts/design-lint.sh` → `design-lint: clean` (exit 0).
+- Diff scope: docs, roadmap, `README.md`, `AGENTS.md`, `design/index.html`, `Scripts/train-voice/README.md`, plus the `BookReaderApp` → `EchoMnemaApp` type/file rename in app and test sources. No third-party, upstream or Apple API name was touched.
+- The two reviewer findings — missing test evidence and the stale `BookReaderApp` design sample — are resolved: the Swift type is renamed and the docs name it, and the suite passed on the tip.
+
 
 ## Notes
 

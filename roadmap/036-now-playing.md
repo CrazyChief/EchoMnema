@@ -22,7 +22,7 @@
 
 - Create: `EchoMnema/Speech/NowPlayingController.swift`
 - Create: `EchoMnema/Features/Player/NowPlayingSheet.swift`
-- Modify: `EchoMnema/App/BookReaderApp.swift`
+- Modify: `EchoMnema/App/EchoMnemaApp.swift`
 
 ## Steps
 

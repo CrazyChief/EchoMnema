@@ -44,6 +44,6 @@
 
 `AccentColor` is the only handle the theme has on system-drawn surfaces (alerts, pickers). If it is wrong, those controls will look off-brand while everything else looks right.
 
-`UIColor.tintColor` does not reach `UIAlertController` buttons on iOS 17.5 on its own; `BookReaderApp.init` sets `UIView.appearance().tintColor` from the asset so alerts and pickers pick it up. Both appearance slots in the asset are identical charcoal/emerald, and `UIUserInterfaceStyle = Dark` keeps a light system surface unreachable.
+`UIColor.tintColor` does not reach `UIAlertController` buttons on iOS 17.5 on its own; `EchoMnemaApp.init` sets `UIView.appearance().tintColor` from the asset so alerts and pickers pick it up. Both appearance slots in the asset are identical charcoal/emerald, and `UIUserInterfaceStyle = Dark` keeps a light system surface unreachable.
 
 `warning` (`#FFB648`) and `emeraldDim` (`#0C8A61`) from the reference table have no slot in FlexNative's generated `FLXColorTokens`; they arrive with the components that need them rather than by editing the generated registry here.

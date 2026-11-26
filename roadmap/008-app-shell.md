@@ -20,7 +20,7 @@
 
 ## Files
 
-- Create: `EchoMnema/App/BookReaderApp.swift`
+- Create: `EchoMnema/App/EchoMnemaApp.swift`
 - Create: `EchoMnema/App/RootTabView.swift`
 - Create: `EchoMnema/Features/Library/LibraryView.swift` (placeholder)
 - Create: `EchoMnema/Features/Player/ListeningView.swift` (placeholder)

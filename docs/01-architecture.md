@@ -45,7 +45,7 @@ EchoMnema/
 ├── EchoMnema.xcodeproj
 ├── EchoMnema/
 │   ├── App/
-│   │   ├── BookReaderApp.swift
+│   │   ├── EchoMnemaApp.swift
 │   │   ├── AppTheme.swift              // .flxTheme(.ember) applied here
 │   │   └── RootTabView.swift
 │   ├── DesignSystem/                   // FLX foundation + components (unmodified source)

@@ -4,7 +4,7 @@ import UIKit
 
 /// Root shell. Each tab owns its mini-player inset so the bar sits above the
 /// tab bar instead of over its labels. The Ember theme is applied once above
-/// this view, in `BookReaderApp`.
+/// this view, in `EchoMnemaApp`.
 struct RootTabView: View {
     @Environment(\.flxTheme) private var theme
     @Environment(\.modelContext) private var modelContext
