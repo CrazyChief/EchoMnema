@@ -400,7 +400,7 @@ struct SettingsView: View {
                 FLXItemContent {
                     FLXItemTitle("Signature and refresh")
                     Text(
-                        "This build is installed outside the App Store. A free Apple Account signs it for 7 days. SideStore can refresh that signature on this iPhone through a local VPN; AltStore needs AltServer awake on the same network. If the profile lapses, the app will not launch until it is signed again. Re-signing keeps books, progress, models and caches — the app is re-provisioned, not reinstalled."
+                        "This build is installed outside the App Store. A free Apple Account normally signs it for 7 days; the profile's own date is in docs/08-install-and-refresh.md. SideStore can refresh that signature on this iPhone through a local VPN; AltStore needs AltServer awake on the same network. If the profile lapses, the app will not launch until it is signed again. Re-signing keeps books, progress, models and caches — the app is re-provisioned, not reinstalled."
                     )
                     .flxFont(.footnote)
                     .foregroundStyle(theme.colors.mutedForeground)
