@@ -15,6 +15,10 @@ Started **2026-11-23**, from the field-fix pass (roadmap tasks 056–065).
 | FI-07 | 2026-11-23 | **PDF chapter detection beyond outline and headings** | T064 accepts outline first, heading heuristic second, nothing third. Books with unnumbered decorative headings will import as one chapter | A repeated need: a PDF whose chapters are not detected and cannot be fixed by extending the heading shapes |
 | FI-08 | 2026-11-24 | **Layered `Icon Composer` icon** — dark, tinted and clear variants on top of the flat 1024 PNG | Owner chose a single 1024 PNG master: works from iOS 17 up, zero tooling risk, and iOS 26 tints it automatically | The flat icon looks wrong next to system apps that adapt, or an App Store submission asks for the layered asset |
 | FI-09 | 2026-11-24 | **Rescuing the pre-rename library** — books, positions and models from the old pre-rename bundle container | The new bundle ID means a new container; the owner accepted a fresh start. The old app remains installed until the new build is verified, so the data still exists | The old library turns out to be worth keeping: pull `Application Support/{Models,Audio}` and the SwiftData store out of the old container before deleting that app |
+| FI-10 | 2026-11-27 | **Native 44.1 kHz audio path** — carry the engine's own rate through cache, graph and file writer instead of resampling to 24 kHz | T071 resamples at the engine boundary so playback, cache headers and highlight code stay unchanged; a per-engine rate touches all three | Someone hears the downsample, or a second 44.1 kHz engine arrives |
+| FI-11 | 2026-11-27 | **`full_mr` decoder as a quality tier** — the 2.2 GB `zac.gguf` instead of the 452 MB `keep2` | 4.9× the download for a quality difference nobody has measured; T073 judges the pruned decoder first | T073 lands close and a listener blames the decoder, or storage stops being the constraint |
+| FI-12 | 2026-11-27 | **Zero-shot cloning from a raw 60-second reference** — `zac-encoder` + `ssl-teacher`, 5.58 GB | Needs the encoder pair on device; shipped voice packs carry precomputed codes and embeddings, which need neither | A reader wants their own voice and accepts a 5.6 GB download |
+| FI-13 | 2026-11-27 | **Paragraph-level generation with span-follow timings** — one generation per paragraph instead of per sentence, word highlighting from the model | Per-sentence generation is what the cache, queue and highlight cursor assume; changing it changes what a "sentence" means to `AudioCache` | Cross-sentence prosody is judged poor in T073, or word-level highlighting is asked for |
 
 ## Entries in detail
 
@@ -37,3 +41,23 @@ The rename changes the bundle ID, so iOS treats EchoMnema as a new app and the o
 ### FI-05 — Custom voice
 
 The full reasoning, measurements and the gate that failed live in [`06-voice-finetune.md`](06-voice-finetune.md). This entry exists so the deferral is visible from the roadmap side without reading a report.
+
+### FI-10 — Native 44.1 kHz (2026-11-27)
+
+T071's adapter resamples Zonos output 44.1 → 24 kHz with vDSP because `TTSAudioFormat.sampleRate = 24_000` is baked into the cache header, the graph's format and the WAV writer. Nothing is lost that matters for speech, but the resample is a tax paid by every engine to accommodate the one that was first. A per-engine rate belongs in the cache header as a field, not in a constant.
+
+### FI-11 — `full_mr` decoder (2026-11-27)
+
+`zac-keep2.gguf` is 452 MB and roughly 3× faster to decode than the full multi-resolution decoder; `zac.gguf` is 2.2 GB. T073 decides whether the pruned decoder is good enough before anyone spends 4.9× the download on the alternative.
+
+### FI-12 — Raw-reference cloning (2026-11-27)
+
+The 45 MB `spk-encoder.gguf` turns a 60-second clip into a 192-dimensional speaker embedding. Cloning from arbitrary audio without that step needs `zac-encoder.gguf` plus `ssl-teacher.gguf` — 5.58 GB — which is why the shipped voice packs carry precomputed codes and embeddings instead.
+
+### FI-13 — Paragraph-level generation (2026-11-27)
+
+Zonos can generate ten minutes in one pass and streams its first audio after a single frame, but the app synthesises per sentence because that is what `AudioCache` keys, `SynthesisQueue` scheduling and the highlight cursor are built on. If T073 hears clipped prosody at full stops, the answer is paragraph chunks with timings taken from the model's own span locator — a change to what a "sentence" means, not a flag.
+
+### FI-05 — partly superseded (2026-11-27)
+
+Appended under the rule that nothing is deleted: if F21 ships, zero-shot cloning from a 60-second reference replaces the fine-tune chain entirely — `spk-encoder.gguf` produces a speaker embedding on device with no training run. The entry stays for the record until F21 is verified on hardware; T048–T050 stay blocked either way.

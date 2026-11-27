@@ -1,4 +1,4 @@
-# Roadmap — 69 tasks
+# Roadmap — 74 tasks
 
 Each task is one focused work session: a single objective, the files it touches, numbered steps, and verification you can actually run. Tasks are deliberately small enough that a model with no context beyond its own task file can complete one without guessing.
 
@@ -26,6 +26,7 @@ Each task is one focused work session: a single objective, the files it touches,
 | P9 — Library and player chrome | 059–061 | 3 |
 | P10 — Pages and PDF structure | 062–065 | 4 |
 | P11 — Identity | 066–069 | 4 |
+| P12 — EchoMnema narrator (**postponed**) | 070–074 | 5 |
 
 ---
 
@@ -165,6 +166,20 @@ The project and app are **EchoMnema** (Echo + μνήμη, memory). Owner decisio
 
 ---
 
+## P12 — EchoMnema narrator (ZONOS3-Mini) — **POSTPONED**
+
+Specified 2026-11-27, deliberately **not started**. Owner decision the same day: the app has visible inconsistencies to fix first, and nothing here is implemented until that pass is finished and the identity tasks (066–069) have landed. The investigation behind these five tasks is [`../docs/11-zonos3-mini-assessment.md`](../docs/11-zonos3-mini-assessment.md), the feature is F21.
+
+The model is a **1.16 GB download, not the 30.9 GB repository**, and it runs through a C++/ggml engine with a Metal backend that has no iOS target upstream — we would own that port. **T073 is a gate:** if Zonos does not beat Supertonic on Ukrainian text, the row stays opt-in and 074 closes unfunded.
+
+| # | Task | Depends on | Unblocks |
+|---|---|---|---|
+| [070](070-zonos3-build-pipeline.md) | Build the Zonos3 iOS engine: a reproducible `xcframework` | 001 | 071, 072 |
+| [071](071-zonos3-engine.md) | `Zonos3Engine`: narrate through the C surface | 070 | 073, 074 |
+| [072](072-zonos3-model-row.md) | Model row, voice pack and notices | 070 | 073 |
+| [073](073-zonos3-quality-bakeoff.md) | GATE: does Zonos actually sound better here? | 071, 072 | 074 |
+| [074](074-zonos3-memory-policy.md) | Memory and thermal policy for a second resident model | 071, 073 | — |
+
 ## Field fixes (2026-11-23)
 
 Nine tasks from listening to real Ukrainian books on the owner's iPhone 14 (iOS 27.2.1). Each one names the cause in the code, not just the symptom — the diagnosis was done before the task was written:
@@ -200,6 +215,9 @@ Implemented: **001–053** (047 a historical gate; **048–050 blocked**, do not
 **Ops**
 5. **054** sideload and refresh docs — needs the new bundle ID, so it runs after 066 (a doc written against the pre-rename bundle ID would be wrong on the first line).
 6. **055** acceptance walkthrough — covers **R1–R27** and now includes the home-screen identity check: the app appears as EchoMnema with the chosen icon.
+
+**Postponed — do not start (owner decision, 2026-11-27)**
+7. **070–074** the Zonos 3 Mini narrator. Specified, linked and deliberately unscheduled: the owner is fixing app inconsistencies first. When it does start: 070 → (071 ∥ 072) → **073 gate** → 074.
 
 ## Critical path
 

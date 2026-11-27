@@ -401,6 +401,28 @@ Known gaps (ordinals, currency, times, ranges, full gender agreement) are tracke
 
 ---
 
+## F21 — Optional Zonos 3 Mini narrator
+
+**What.** A third narration engine, downloaded rather than bundled, using Zyphra's ZONOS3-Mini: an 800 M-parameter MoE backbone with ~100 M active per token, one forward pass per frame at 15 frames per second of audio, 44.1 kHz output, Apache-2.0 weights.
+
+**Rules.**
+- On device only, behind the existing `TTSEngine` seam. No server dependency, no fallback to a hosted API.
+- The install is **1.16 GB** — backbone, `keep2` decoder, speaker encoder and a voice pack. The other 29.7 GB of the upstream repository (PyTorch checkpoints, browser builds, the full-size decoder, the encoder/SSL pair) is never downloaded.
+- 44.1 kHz is resampled to the app's 24 kHz at the engine boundary, so playback, cache headers and highlight code stay untouched.
+- A book's voice is pinned by a seed derived from book and voice, so timbre does not drift between sentences.
+- Never the default narrator until T073 measures it against Supertonic on our own Ukrainian text.
+- Co-residency with the translation model is governed by T074 — the two must not both hold their weights blindly.
+
+**Acceptance.** The engine installs from the storage screen, narrates a chapter offline with no audible seam, cancels cleanly, unloads, and survives an hour alongside lookahead translation.
+
+**Edge cases.** A 4 GB device shows the row as incompatible rather than offering it. A corrupted partial download fails its checksum instead of loading. Ukrainian text normalisation is our own stage, not assumed from the model.
+
+**Status.** Postponed 2026-11-27 by owner decision — specified, not scheduled. Investigation: [`11-zonos3-mini-assessment.md`](11-zonos3-mini-assessment.md).
+
+**Tasks.** T070 · T071 · T072 · T073 · T074
+
+---
+
 ## Traceability (R → F → T)
 
 | R | F | Tasks |
@@ -429,4 +451,5 @@ Known gaps (ordinals, currency, times, ranges, full gender agreement) are tracke
 | R25 player bar clear of the tab bar | F10 | T061 |
 | R26 page-flip reading mode | F19 | T065 |
 | R27 identity: name and icon | F20 | T066, T067, T068, T069 |
+| R28 optional Zonos narrator | F21 | T070–T074 (**postponed**) |
 | (enabler) import/read UI | F2, Reader | T025–T030 |
