@@ -86,3 +86,14 @@ Full reasoning in `docs/00-analysis.md` §6. These are settled; changing one is 
 - **Two measured contrast corrections** to the visual reference: `accentForeground` on `accent` is 6.08:1 (not 7.4:1) and black on `emeraldDim` is 4.82:1 (not 5.6:1). Both remain AA; `docs/03-design-spec.md` §9 lists them.
 - **Sentence is the unit** of cursor, TTS chunk, translation and cache key — that is what makes "the cursor moves" feel right instead of lagging a paragraph behind.
 - **Translation must run ahead of the voice**, so it is a prefetch pipeline with a 12-sentence window, not an on-demand call.
+
+---
+
+## Licence
+
+The code, specification and roadmap here are **MIT** — see [`LICENSE`](LICENSE). Use them, fork them, learn from them; keep the copyright notice. Two things sit outside that grant:
+
+- **The name and the marks.** *EchoMnema*, the logo and the app icon are not licensed by MIT. Fork the code freely; do not ship a fork under the same name or mark.
+- **The models.** Every model is downloaded at runtime, never bundled, and each carries its own licence — OpenRAIL-M for Supertonic 3, Apache-2.0 for Qwen 3 and ZONOS3-Mini, the Gemma Terms of Use for Gemma 4, CC0-1.0 and MIT for the Piper voices. `EchoMnema/Resources/models.json` records the licence beside every entry and is the authoritative list.
+
+Bundled third-party components — ONNX Runtime, sherpa-onnx, espeak-ng, two Swift packages — are listed with their texts in [`docs/third-party-notices.md`](docs/third-party-notices.md). One of them, espeak-ng, is GPL-3.0, which matters if you distribute a built app rather than the source.

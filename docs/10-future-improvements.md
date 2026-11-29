@@ -19,6 +19,7 @@ Started **2026-11-23**, from the field-fix pass (roadmap tasks 056–065).
 | FI-11 | 2026-11-27 | **`full_mr` decoder as a quality tier** — the 2.2 GB `zac.gguf` instead of the 452 MB `keep2` | 4.9× the download for a quality difference nobody has measured; T073 judges the pruned decoder first | T073 lands close and a listener blames the decoder, or storage stops being the constraint |
 | FI-12 | 2026-11-27 | **Zero-shot cloning from a raw 60-second reference** — `zac-encoder` + `ssl-teacher`, 5.58 GB | Needs the encoder pair on device; shipped voice packs carry precomputed codes and embeddings, which need neither | A reader wants their own voice and accepts a 5.6 GB download |
 | FI-13 | 2026-11-27 | **Paragraph-level generation with span-follow timings** — one generation per paragraph instead of per sentence, word highlighting from the model | Per-sentence generation is what the cache, queue and highlight cursor assume; changing it changes what a "sentence" means to `AudioCache` | Cross-sentence prosody is judged poor in T073, or word-level highlighting is asked for |
+| FI-14 | 2026-11-27 | **espeak-ng (GPL-3.0) compiled into the vendored sherpa-onnx framework** — any public binary distribution (TestFlight, App Store, a released IPA) attaches GPL-3.0 obligations to the whole app, and GPL-3.0 is widely held to be incompatible with the App Store's terms | The app has only ever been sideloaded to one iPhone, and that is not distribution, so nothing is owed today. Fixing it properly means replacing the phonemiser or shipping complete corresponding source, and neither is worth doing for a personal install | A build leaves the owner's phone — TestFlight, App Store, a shared IPA, a paid release — or the App Store question becomes real |
 
 ## Entries in detail
 
@@ -61,3 +62,7 @@ Zonos can generate ten minutes in one pass and streams its first audio after a s
 ### FI-05 — partly superseded (2026-11-27)
 
 Appended under the rule that nothing is deleted: if F21 ships, zero-shot cloning from a 60-second reference replaces the fine-tune chain entirely — `spk-encoder.gguf` produces a speaker embedding on device with no training run. The entry stays for the record until F21 is verified on hardware; T048–T050 stay blocked either way.
+
+### FI-14 — The GPL-3.0 component (2026-11-27)
+
+`Vendor/SherpaOnnxC.xcframework` exports espeak symbols: espeak-ng's *code* is compiled into the framework, and `Vendor/espeak-ng-data` adds its data on top. espeak-ng is GPL-3.0, and the GPL binds the **distributed binary**, not this source tree — so a repository under MIT and a phone that runs a sideloaded build owe nothing today. It becomes a real constraint the moment a build reaches another person: GPL-3.0 wants complete corresponding source for the combined work, and the App Store's terms are widely held to be incompatible with it. The two ways out are a different phonemiser for TTS, or distribution that ships source and satisfies the licence. Both cost more than the problem costs now, which is why the honest answer is "recorded, not fixed". Listed in [`third-party-notices.md`](third-party-notices.md).
