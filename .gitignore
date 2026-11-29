@@ -3,3 +3,9 @@ DerivedData/
 .DS_Store
 *.xcuserstate
 debug
+# Build and packaging artefacts
+.build/
+*.xcresult
+.swiftpm/
+*.ipa
+*.dSYM
