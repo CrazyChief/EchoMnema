@@ -198,11 +198,11 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					E72438A1B6C05D13572136B6 = {
-						DevelopmentTeam = <redacted-team-id>;
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					7D65FC401122E192E1613BBA = {
-						DevelopmentTeam = <redacted-team-id>;
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -364,7 +364,7 @@
 					"@loader_path/Frameworks",
 				);
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = <redacted-team-id>;
+				DEVELOPMENT_TEAM = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -442,7 +442,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = <redacted-team-id>;
+				DEVELOPMENT_TEAM = "";
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Vendor";
@@ -477,7 +477,7 @@
 					"@loader_path/Frameworks",
 				);
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = <redacted-team-id>;
+				DEVELOPMENT_TEAM = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.crazychief.echomnema.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -492,7 +492,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = <redacted-team-id>;
+				DEVELOPMENT_TEAM = "";
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/Vendor";
