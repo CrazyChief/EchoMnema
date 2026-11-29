@@ -176,7 +176,7 @@ Copy the folder under the app's model root. The app looks for
 
 ```sh
 xcrun devicectl device copy to \
-  --device 'the test iPhone' \
+  --device '<your iPhone name>' \
   --domain-type appDataContainer \
   --domain-identifier com.crazychief.echomnema \
   --source model \
