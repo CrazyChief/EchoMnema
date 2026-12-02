@@ -118,6 +118,16 @@ Every claim in those documents is sourced. Model sizes were read from the Huggin
 - **Sync, accounts, cloud, analytics.** By design. There is no server to sync with.
 - **Languages other than English and Ukrainian.** Narration and translation both run `en` and `uk` only — the engine can speak more, but two voices are what is wired, tested and shipped.
 
+## Supporting the project
+
+EchoMnema is one person's work. No company, no ads, no subscription, no upsell — the models come from Hugging Face, so there is no hosting bill to pay. What support actually buys is time, and occasionally a device to test on.
+
+If the app earns a place on your phone, you can buy me a coffee. If you would rather not, nothing changes: the app is identical either way, and it stays MIT.
+
+<p align="center">
+  <a href="https://www.buymeacoffee.com/crazychiefv" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+</p>
+
 ## Licence
 
 Code, specification and roadmap are **MIT** — see [`LICENSE`](LICENSE). The name, logo and app icon are not part of that grant, and the models keep their own licences (OpenRAIL-M, Apache-2.0, Gemma Terms), recorded per entry in [`EchoMnema/Resources/models.json`](EchoMnema/Resources/models.json). Bundled third-party components and their texts are listed in [`docs/third-party-notices.md`](docs/third-party-notices.md).
