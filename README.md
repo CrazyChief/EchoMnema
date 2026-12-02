@@ -54,7 +54,7 @@ Everything heavy is native C/C++ behind a thin Swift seam: ONNX Runtime and sher
 
 | Layer | Engine | Weight on disk |
 |---|---|---|
-| Narration, primary | Supertonic 3 (ONNX, 31 languages incl. `uk`) | 401 MB |
+| Narration, primary | Supertonic 3 (ONNX; `en` and `uk` of its 31 languages wired up) | 401 MB |
 | Narration, fallback | Piper `uk` + `en` voices via sherpa-onnx | 77 + 63 MB |
 | Translation, default | Apple Translation framework (iOS 18+) | none, built into iOS |
 | Translation, promptable | Qwen3-1.7B IQ4_XS via llama.cpp | ~1.0 GB |
@@ -82,7 +82,14 @@ Then open the app, import a book, and download a voice from the storage screen. 
 
 A working app, not a release. **63 of 74 roadmap tasks are done**: all four importers, the library, the reader, gapless bilingual narration, translation ahead of the voice, background audio with lock-screen controls, and a RAM-aware model manager. 33,000 lines of Swift, and 289 tests in 49 suites that run green on the simulator in about two and a half minutes.
 
-Known gaps, stated plainly:
+**Known limitations, with fixes in flight:**
+
+- **Translation stalls on Qwen3-0.6B.** The smallest translator can hang mid-book. Picking Apple Translation or Qwen3-1.7B gets around it.
+- **Narration stalls while translation is on.** With any translation engine active, playback can stop mid-sentence and stay stopped; stopping and restarting the narration recovers it.
+- **The caret can lag behind the voice, or not appear at all**, when playback starts on a book already in progress. Known-good path: **Continue listening → Open book → Continue from XX%** — narration resumes from there and the highlight follows.
+- **English and Ukrainian only**, for narration and translation alike.
+
+Also true today:
 
 - **iOS 17 does not launch.** The project targets 17.0, but Apple's `Translation` framework is `@available(iOS 18.0, *)` and is used unguarded — on a 17.x simulator the app dies before the first frame. Either the target moves to 18.0 or the translation layer gains an availability fallback. Until then, treat 18.0 as the real floor.
 - **A UI consistency pass is in progress.** Spacing, borders and type are converging on the design specification; screens may shift.
@@ -109,7 +116,7 @@ Every claim in those documents is sourced. Model sizes were read from the Huggin
 - **OCR for scanned PDFs.** Detected and refused rather than pretended.
 - **Voice cloning.** It does not fit an iPhone's memory envelope; the app says so instead of offering a feature that would crash.
 - **Sync, accounts, cloud, analytics.** By design. There is no server to sync with.
-- **Languages outside the model's 31.** Narration is bounded by what the engine speaks.
+- **Languages other than English and Ukrainian.** Narration and translation both run `en` and `uk` only — the engine can speak more, but two voices are what is wired, tested and shipped.
 
 ## Licence
 
