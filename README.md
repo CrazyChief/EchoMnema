@@ -13,10 +13,6 @@
 </p>
 </div>
 
-<!-- Hero image once the logo lands (T068 → T069):
-<p align="center"><img src="assets/banner.png" alt="EchoMnema" width="70%"></p>
--->
-
 EchoMnema reads your books to you. Import a file, tap a sentence, and the phone starts speaking from that point — the highlight moving with the voice, the way your finger would if you were reading it yourself. It works on a plane, in a tunnel, in a language you do not read.
 
 Ukrainian is why it exists. Most narrators either skip the language or answer with a cloud API that wants your book's text on someone else's server. Here the voice runs on the phone, and so does everything else.
