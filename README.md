@@ -81,7 +81,7 @@ Then open the app, import a book, and download a voice from the storage screen. 
 
 ## Status
 
-A working app, not a release. **63 of 74 roadmap tasks are done**: all four importers, the library, the reader, gapless bilingual narration, translation ahead of the voice, background audio with lock-screen controls, and a RAM-aware model manager. 33,000 lines of Swift, and 289 tests in 49 suites that run green on the simulator in about two and a half minutes.
+A working app, not a release. **63 of 74 roadmap tasks are done**: all four importers, the library, the reader, gapless bilingual narration, translation ahead of the voice, background audio with lock-screen controls, and a RAM-aware model manager. 33,000 lines of Swift, and 290 tests in 49 suites that go green on the simulator in about two and a half minutes and on a GitHub runner for every push.
 
 **Known limitations, with fixes in flight:**
 
