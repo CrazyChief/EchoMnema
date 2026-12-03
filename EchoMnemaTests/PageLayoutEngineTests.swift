@@ -145,7 +145,7 @@ struct PageLayoutEngineTests {
         #expect(PageLabels.screen(page: 7, of: 41, ukrainian: false) != PageLabels.printed(page: 7, ukrainian: false))
     }
 
-    @Test func largestBookChapterLaysOutInMeasuredTime() throws {
+    @Test(.enabled(if: TestFixtures.hasBooks)) func largestBookChapterLaysOutInMeasuredTime() throws {
         let url = repositoryRoot.appendingPathComponent("debug/books/48 законів влади.pdf")
         let data = try Data(contentsOf: url)
         let document = try PdfImporter.parse(

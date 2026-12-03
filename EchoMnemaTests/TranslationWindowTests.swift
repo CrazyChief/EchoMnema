@@ -227,7 +227,7 @@ struct TranslationWindowTests {
 
     /// The reported book: 380+ pages across many outline chapters, so a chapter-wide
     /// loop would translate far beyond the window.
-    @Test func pdfOpeningTranslatesOnlyTheWindow() async throws {
+    @Test(.enabled(if: TestFixtures.hasBooks)) func pdfOpeningTranslatesOnlyTheWindow() async throws {
         let pdf = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()

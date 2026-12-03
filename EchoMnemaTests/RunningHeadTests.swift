@@ -135,7 +135,7 @@ struct RunningHeadTests {
         #expect(report.removedLineCount == 5)
     }
 
-    @Test func realPDFsContainNoPageNumberOnlyParagraph() throws {
+    @Test(.enabled(if: TestFixtures.hasBooks)) func realPDFsContainNoPageNumberOnlyParagraph() throws {
         let names = [
             "48 законів влади",
             "ФУНДАМЕНТАЛЬНИЙ ТА ТЕХНІЧНИЙ АНАЛІЗИ МІЖНАРОДНИХ РИНКІВ",

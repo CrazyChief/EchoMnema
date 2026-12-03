@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a capability the reader does not have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Describe the reading task that does not work today, not the feature you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would try
+  - type: markdown
+    attributes:
+      value: |
+        Two constraints the project holds to: everything runs on the device (no account,
+        no telemetry, no cloud), and the sentence stays the unit of the cursor, the audio
+        cache and the translation request. Proposals that respect both are far likelier
+        to land.

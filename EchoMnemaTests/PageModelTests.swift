@@ -6,7 +6,7 @@ import Testing
 import UIKit
 @testable import EchoMnema
 
-@Suite("Page model")
+@Suite("Page model", .enabled(if: TestFixtures.hasBooks))
 @MainActor
 struct PageModelTests {
     private final class BundleToken {}

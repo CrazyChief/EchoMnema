@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in the app misbehaves or stalls
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: the known limitations are listed in the README (translation stall on
+        Qwen3-0.6B, narration stall while translating, the caret on resume). Those are
+        known and tracked; anything else is worth a ticket.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engines in use
+      multiple: true
+      options:
+        - Apple Translation
+        - Qwen3-0.6B
+        - Qwen3-1.7B
+        - Gemma 4 E2B
+        - Supertonic 3 narration
+        - Piper narration
+  - type: input
+    id: device
+    attributes:
+      label: Device and iOS version
+      placeholder: iPhone 14 (6 GB), iOS 18.2
+    validations:
+      required: true
+  - type: dropdown
+    id: book
+    attributes:
+      label: Book format
+      options: [EPUB, FB2, PDF, TXT, more than one]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      description: Xcode console excerpt or a crash report, if you have one.
+      render: shell

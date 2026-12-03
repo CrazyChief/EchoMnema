@@ -5,7 +5,7 @@ import Testing
 import UIKit
 @testable import EchoMnema
 
-@Suite("PdfChapterDetector")
+@Suite("PdfChapterDetector", .enabled(if: TestFixtures.hasBooks))
 struct PdfChapterDetectorTests {
     private let bookID = UUID(uuidString: "00000000-0000-0000-0000-000000000064")!
 
