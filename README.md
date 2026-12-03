@@ -5,6 +5,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DA639?style=flat-square" alt="MIT licence"></a>
+  <a href="https://github.com/CrazyChief/EchoMnema/actions/workflows/tests.yml"><img src="https://github.com/CrazyChief/EchoMnema/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/iOS-18%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS 18 or newer">
   <img src="https://img.shields.io/badge/Swift-5-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5">
   <img src="https://img.shields.io/badge/on--device-no%20account%20%C2%B7%20no%20telemetry-8957E5?style=flat-square" alt="Runs on device">
