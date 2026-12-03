@@ -52,6 +52,7 @@ same limitation T046 recorded, and thermals were not measured on 8 GB either.
 | **Translation throughput** | Mean warm translation seconds per sentence ÷ mean audio duration of that sentence in the target language. Below 1.0 the prefetcher keeps up; above 1.0 the lookahead drains and playback stalls. |
 | **Thermal** | `ProcessInfo.thermalState` sampled every 5 s for twenty minutes. |
 | **Battery** | `UIDevice.batteryLevel` before and after the soak, projected to %/hour. |
+| **Import cost** | A 5 MB Ukrainian `.txt` (2.75 M characters) through `TxtImporter.parse`, timed against one plain character scan of the same bytes in the same process — a ratio, because a wall clock on shared hardware measures the machine. Laptop: 45 ms to scan, 1.69–1.76 s to import, **~37 scans**. A 3-core CI runner needed 3.2 s for the same file on an earlier absolute budget, which is why the suite now asserts the ratio (< 100 scans) and 1-vs-4 MB scaling (~4×, not ~16×) instead. |
 
 ## 3. The RAM envelope
 
