@@ -62,7 +62,7 @@ Everything heavy is native C/C++ behind a thin Swift seam: ONNX Runtime and sher
 
 ## Getting it running
 
-You need an iPhone on iOS 18 or newer, a Mac with Xcode 16, and about ten minutes. A free Apple Account is enough — no paid developer programme.
+You need an iPhone on iOS 18 or newer, a Mac with Xcode 26, and about ten minutes. A free Apple Account is enough — no paid developer programme.
 
 ```sh
 git clone <this repository> echomnema && cd echomnema

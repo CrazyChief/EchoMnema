@@ -13,7 +13,11 @@ concurrency:
 jobs:
   test:
     name: Swift Testing on iOS Simulator
-    runs-on: macos-15
+    # macos-15 defaults to Xcode 16.4, whose SDK cannot compile this app: the Liquid
+    # Glass paths sit behind `if #available(iOS 26, *)` and an older SDK does not know
+    # the API at all, availability fence or not. macos-26 ships Xcode 26 as the default.
+    # No untrusted input reaches any `run:` step below, so there is no injection surface.
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +27,18 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes | grep -i ios || true
 
+      # Device names change with every image; resolve one instead of naming it.
+      - name: Pick a simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone [0-9][^(]*\([0-9A-F-]{36}\)" | head -1)
+          echo "Using $DEVICE"
+          echo "DEVICE_ID=$(echo "$DEVICE" | grep -oE "[0-9A-F-]{36}")" >> "$GITHUB_ENV"
+
       - name: Test
         run: |
           set -o pipefail
           xcodebuild test \
             -project EchoMnema.xcodeproj \
             -scheme EchoMnema \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
-            -skipPackagePluginValidation \
+            -destination "id=$DEVICE_ID" \
             CODE_SIGNING_ALLOWED=NO
