@@ -7,6 +7,34 @@ enum CategoryFilter: Hashable {
     case unsorted
     case category(Category)
 
+    // Conformance is written out because `Category` is a SwiftData model: whether it
+    // synthesises `Hashable` depends on the SDK, so letting the compiler infer this
+    // enum's conformance makes the file compile on one toolchain and not another.
+    // Identity is `persistentModelID`, which is what the library already treats as
+    // the category's identity (see the stale-filter check in `LibraryView`).
+    static func == (lhs: CategoryFilter, rhs: CategoryFilter) -> Bool {
+        switch (lhs, rhs) {
+        case (.all, .all), (.unsorted, .unsorted):
+            return true
+        case let (.category(left), .category(right)):
+            return left.persistentModelID == right.persistentModelID
+        default:
+            return false
+        }
+    }
+
+    func hash(into hasher: inout Hasher) {
+        switch self {
+        case .all:
+            hasher.combine(0)
+        case .unsorted:
+            hasher.combine(1)
+        case .category(let category):
+            hasher.combine(2)
+            hasher.combine(category.persistentModelID)
+        }
+    }
+
     func matches(_ book: Book) -> Bool {
         switch self {
         case .all: true
