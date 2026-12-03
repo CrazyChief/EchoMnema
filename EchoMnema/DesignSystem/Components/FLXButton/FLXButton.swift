@@ -93,7 +93,15 @@ extension FLXButton where Label == SwiftUI.Label<Text, Image> {
         action: @escaping () -> Void
     ) {
         self.init(role: role, variant: variant, action: action) {
-            SwiftUI.Label(titleResource, systemImage: systemImage)
+            // Built from Text + Image rather than `Label(resource, systemImage:)`:
+            // that convenience initialiser only exists in newer SDKs, and the
+            // deployment target is iOS 18, so the label has to compile against the
+            // iOS 18 SDK as well as the one shipping today.
+            SwiftUI.Label {
+                Text(titleResource)
+            } icon: {
+                Image(systemName: systemImage)
+            }
         }
     }
 
